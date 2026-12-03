@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chris Wallace</title>
-<meta name="description" content="Chris Wallace is a designer, technologist and founder who designs digital products that define new categories.">
+<meta name="description" content="Chris Wallace is a creative technologist who takes on uniquely challenging problems to build incredible digital products.">
 <link rel="canonical" href="https://chriswallace.net/">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://chriswallace.net/">
 <meta property="og:title" content="Chris Wallace">
-<meta property="og:description" content="I design digital products that define new categories.">
+<meta property="og:description" content="I’m a creative technologist. I take on uniquely challenging problems to build incredible digital products.">
 <meta property="og:image" content="https://chriswallace.net/assets/images/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -398,6 +398,42 @@ ol { padding: 0; list-style: none; }
   transition: --warm 900ms ease-out, --lamp 300ms ease-out;
 }
 .iie-ok #iie { display: block; }
+/* On a touch screen the machine's keys are too small to type on, so its commands stand under it as keys of their own.
+   A tap on one makes the machine type that command itself. They need the script, and show only while the machine is live. */
+#iie-cmds {
+  display: none;
+  position: fixed; top: 0; left: 0; z-index: 3;
+  gap: 6px;
+  margin: 0; padding: 0;
+  max-width: 420px;
+  opacity: 0; pointer-events: none;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: none) and (pointer: coarse) {
+  .iie-ok #iie-cmds { display: flex; }
+}
+#iie-cmds[hidden] { display: none; }
+#iie-cmds.is-live { pointer-events: auto; }
+#iie-cmds button {
+  appearance: none; -webkit-appearance: none;
+  flex: 1 1 auto;                    /* one row, shared out by the length of each word */
+  min-width: 44px; min-height: 44px;
+  margin: 0; padding: 0 6px;
+  border: 0; border-radius: 5px;
+  background: linear-gradient(#5c5249, #473e37);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 4px 0 #29231e, 0 6px 10px rgb(0 5 60 / 0.45);
+  color: #f1ebdd;
+  font: 700 11px/1 "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  letter-spacing: 0.06em;
+  touch-action: manipulation;
+  transition: transform 60ms linear, box-shadow 60ms linear;
+}
+#iie-cmds button:active {
+  transform: translateY(3px);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 1px 0 #29231e, 0 2px 4px rgb(0 5 60 / 0.45);
+}
+#iie-cmds button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { #iie-cmds button { transition: none; } }
 #iie.is-power { --lamp: 1; }
 #iie.is-on { --warm: 1; }
 #iie .iie-view { position: absolute; inset: 0; perspective: 340cqw; perspective-origin: 50% 40%; }
@@ -1359,6 +1395,14 @@ html:not(.js) .reel { position: relative; }
 <div id="pulse" aria-hidden="true"></div>
 <canvas id="frame" aria-hidden="true"></canvas>
 <p id="frame-label" aria-hidden="true"></p>
+<!-- The computer's commands as keys to tap, for a touch screen. The script places them under the machine. -->
+<div id="iie-cmds" role="group" aria-label="Commands for the computer" hidden>
+  <button type="button" data-cmd="HELLO">HELLO</button>
+  <button type="button" data-cmd="CATALOG">CATALOG</button>
+  <button type="button" data-cmd="RUN">RUN</button>
+  <button type="button" data-cmd="LIST">LIST</button>
+  <button type="button" data-cmd="HELP">HELP</button>
+</div>
 <a class="skip" href="#next">Skip to contact</a>
 
 <header class="top">
@@ -1398,7 +1442,8 @@ html:not(.js) .reel { position: relative; }
   <section class="seg" data-state="open">
     <div class="panel panel--words panel--xl">
       <div class="lines">
-        <h1 class="say">I design digital products that define new categories.</h1>
+        <h1 class="say">I’m a creative technologist.</h1>
+        <p class="say">I take on uniquely challenging problems to build incredible digital products.</p>
       </div>
     </div>
   </section>
@@ -1419,8 +1464,8 @@ html:not(.js) .reel { position: relative; }
     <div class="panel panel--story">
       <div class="stage" aria-hidden="true"></div>
       <div class="text lines">
-        <h2 class="say">Most of my work starts as a question.</h2>
-        <p class="say" data-state="sync">How can fans deepen connection to their favorite IP?</p>
+        <h2 class="say">The problems I like best start as a question nobody has answered.</h2>
+        <p class="say" data-state="sync">How can fans get closer to the stories they love?</p>
         <p class="say" data-state="character">What if they could own a piece of it?</p>
         <p class="say" data-state="lift">What if every small business had a COO in their pocket?</p>
       </div>
@@ -1431,9 +1476,9 @@ html:not(.js) .reel { position: relative; }
     <div class="panel panel--story">
       <div class="stage" aria-hidden="true"></div>
       <div class="text lines">
-        <h2 class="say">My process is to experiment and iterate on new ideas.</h2>
-        <p class="say" data-state="answers">Those questions became a companion app for TV series, an animated short film, and an always-on AI assistant.</p>
-        <p class="say" data-state="journey">Each idea goes through many rounds of sketches and tests.</p>
+        <h2 class="say">I answer them by building.</h2>
+        <p class="say" data-state="answers">Those three became a companion app for TV, an animated short film, and an always-on AI assistant.</p>
+        <p class="say" data-state="journey">Each one took many rounds of sketches and tests.</p>
       </div>
     </div>
   </section>
@@ -1459,7 +1504,7 @@ html:not(.js) .reel { position: relative; }
   <section class="seg" data-state="quiet">
     <div class="panel panel--words">
       <div class="lines">
-        <h2 class="say">My professional journey is paved with curiosity and collaboration.</h2>
+        <h2 class="say">Here’s the short version of how I got here.</h2>
       </div>
     </div>
   </section>
@@ -1470,7 +1515,7 @@ html:not(.js) .reel { position: relative; }
       <div class="text lines">
         <h2 class="say" data-state="storysync">In 2009, I founded Lift UX, a product design agency.</h2>
         <p class="say" data-state="storysync">Our Story Sync apps for The Walking Dead and Breaking Bad earned an Emmy nomination.</p>
-        <p class="say" data-state="madmen">Mad Men: The Fan Cut earned another. Fans remade the first episode, scene by scene.</p>
+        <p class="say" data-state="madmen">Mad Men: The Fan Cut earned another.</p>
         <p class="say">In 2017, 10up acquired Lift UX.</p>
       </div>
     </div>
@@ -1481,8 +1526,7 @@ html:not(.js) .reel { position: relative; }
       <div class="stage" aria-hidden="true"></div>
       <div class="text lines">
         <h2 class="say" data-state="team">At <a href="https://10up.com" target="_blank" rel="noopener">10up</a>, I grew our design team from 5 people to 25.</h2>
-        <p class="say" data-state="dmv">I led design projects for Microsoft, Starbucks, the California DMV.</p>
-        <p class="say" data-state="lead">My favorite moments were watching designers grow, take the lead, and push each other.</p>
+        <p class="say" data-state="dmv">We designed for Microsoft, Starbucks and the California DMV.</p>
       </div>
     </div>
   </section>
@@ -1491,9 +1535,8 @@ html:not(.js) .reel { position: relative; }
     <div class="panel panel--story">
       <div class="stage" aria-hidden="true"></div>
       <div class="text lines">
-        <h2 class="say" data-state="ultradao">Next, at UltraDAO Studios, I built a creative studio from scratch.</h2>
-        <p class="say" data-state="ultradao">We earned $2.6M with our first release.</p>
-        <p class="say" data-state="ring">I’m more proud of how we worked: everyone brought their best ideas forward.</p>
+        <h2 class="say" data-state="ultradao">Next, I built UltraDAO Studios, a creative studio, from scratch.</h2>
+        <p class="say" data-state="ultradao">Our first release earned $2.6M.</p>
       </div>
     </div>
   </section>
@@ -1522,9 +1565,8 @@ html:not(.js) .reel { position: relative; }
     <div class="panel panel--story">
       <div class="stage" aria-hidden="true"></div>
       <div class="text lines">
-        <h2 class="say">From characters to avatars: at <a href="https://www.roblox.com" target="_blank" rel="noopener">Roblox</a>, I designed avatar tools for 3D creators.</h2>
-        <p class="say">I researched creator workflows and designed tools to meet their needs.</p>
-        <p class="say">My goal: less frustration, more creativity.</p>
+        <h2 class="say">At <a href="https://www.roblox.com" target="_blank" rel="noopener">Roblox</a>, I designed avatar tools for 3D creators.</h2>
+        <p class="say">The goal: less frustration, more creativity.</p>
       </div>
     </div>
   </section>
@@ -1532,8 +1574,8 @@ html:not(.js) .reel { position: relative; }
   <section class="seg" data-state="quiet">
     <div class="panel panel--words">
       <div class="lines">
-        <h2 class="say">Working with incredible teams taught me this single truth.</h2>
-        <p class="say">Breakthrough products are made by people who leave their comfort zone.</p>
+        <h2 class="say">Every one of these began as a problem with no playbook.</h2>
+        <p class="say">Breakthrough products come from leaving your comfort zone.</p>
       </div>
     </div>
   </section>
@@ -1542,11 +1584,10 @@ html:not(.js) .reel { position: relative; }
     <div class="panel panel--story">
       <div class="stage" aria-hidden="true"></div>
       <div class="text lines">
-        <h2 class="say" data-state="assistant">Which brings me back to that question about helping small business owners.</h2>
+        <h2 class="say" data-state="assistant">Which brings me back to that question about small businesses.</h2>
         <p class="say" data-state="assistant">Now I’m leading design for <a href="https://joinhomebase.com" target="_blank" rel="noopener">Homebase Assistant</a>.</p>
-        <p class="say" data-state="week">The vision is to be an operational partner for small business owners.</p>
-        <p class="say" data-state="week">It’s the hardest work I’ve done, and the best.</p>
-        <p class="say" data-state="shop">Small businesses are near and dear to me.</p>
+        <p class="say" data-state="week">It’s an operational partner for the people who run them.</p>
+        <p class="say" data-state="week">It’s the hardest problem I’ve worked on, and the best.</p>
       </div>
     </div>
   </section>
@@ -2686,6 +2727,7 @@ html:not(.js) .reel { position: relative; }
     var rig = el.querySelector(".iie-rig"), keysBox = el.querySelector(".iie-keys"), cv = el.querySelector("canvas"), pen = cv.getContext("2d");
     var bays = Array.prototype.slice.call(el.querySelectorAll(".bay")), monKey = el.querySelector(".m-power");
     var cssTurn = CSS.supports("animation-timeline: view()") && CSS.supports("timeline-scope: --a");   // where the scroll turns it in CSS
+    var cmds = document.getElementById("iie-cmds");
 
     // the keys, a row at a time. One letter is a key; two are a key with a second mark over the first; a word is a key with a name.
     var LAYOUT = [
@@ -2798,8 +2840,10 @@ html:not(.js) .reel { position: relative; }
         return 0;
       };
     }
-    function auto(cmd) {               // the machine types a command itself
-      queue.push(pause(320));
+    function taps() { return cmds && touch.matches; }   // a touch screen, where the commands stand under the machine as keys
+    function auto(cmd, fresh) {        // the machine types a command itself. `fresh` rubs out a half-typed line first
+      if (fresh) queue.push(function () { while (asking && line) { line = line.slice(0, -1); cx--; text[cy] = text[cy].slice(0, cx); } return 0; });
+      queue.push(pause(fresh ? 80 : 320));
       cmd.split("").forEach(function (ch, i) { queue.push(typed(ch), pause(54 + (i * 37) % 40)); });
       queue.push(pause(140), typed("\n"));
       go();
@@ -2816,13 +2860,13 @@ html:not(.js) .reel { position: relative; }
         FACE.forEach(function (row, y) {
           out.push(function () { for (var x = 0; x < row.length; x++) if (row[x] !== ".") plots.push([x, y, row[x] === "#"]); return 75; });
         });
-        out.push(pause(200), say("TRY IT: TYPE HELP"));
+        out.push(pause(200), say(taps() ? "TRY IT: TAP A KEY" : "TRY IT: TYPE HELP"));
       } else if (cmd === "LIST") {
         out.push(words);
         ["", "10 REM MAKER", "20 GR", "30 FOR Y = 0 TO 13", "40 GOSUB 100: NEXT", "50 PRINT \"TRY IT\"", "60 END", ""].forEach(function (s) { out.push(say(s, 70)); });
       } else if (cmd === "HELP") {
         out.push(words);
-        ["", "TYPE ONE OF THESE:", "", " HELLO    CATALOG", " RUN      LIST", " HOME     GR", ""].forEach(function (s) { out.push(say(s, 60)); });
+        ["", taps() ? "TAP ONE BELOW, OR" : "TYPE ONE OF THESE:", taps() ? "TYPE ON MY KEYS:" : "", " HELLO    CATALOG", " RUN      LIST", " HOME     GR", ""].forEach(function (s) { out.push(say(s, 60)); });
       }
       else if (cmd === "WOODIES" || cmd === "WOODIE") {   // not in HELP: for the reader who tries it
         if (bays[1].classList.contains("is-open")) return [pause(500), say(""), say("I/O ERROR"), bell];   // their disk is in the second drive
@@ -2946,6 +2990,14 @@ html:not(.js) .reel { position: relative; }
       }
       if (t === monKey) { monitor = !monitor; el.classList.toggle("is-on", powered && monitor); }
     });
+    // the commands under the machine on a touch screen: a tap makes the machine type that command itself
+    if (cmds) cmds.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("button[data-cmd]");
+      if (!b || !powered) return;
+      if (!monitor) { monitor = true; el.classList.add("is-on"); }   // a command on a dark screen would do nothing the reader can see
+      if (queue.length > 40) return;                                 // it is still busy with the last few taps
+      auto(b.getAttribute("data-cmd"), true);
+    });
     // the reader's own keyboard, while the machine is on screen. Space is left to the page, which scrolls with it.
     var live = false;
     window.addEventListener("keydown", function (e) {
@@ -2978,6 +3030,10 @@ html:not(.js) .reel { position: relative; }
           el.style.transform = "translate(" + Math.round(t.x) + "px, " + Math.round(t.y) + "px)";
           el.style.width = Math.round(t.w) + "px";
           el.style.height = Math.round(t.h) + "px";
+          if (cmds) {                  // under the machine, from its left edge, no wider than it is
+            cmds.style.width = Math.round(t.w) + "px";
+            cmds.style.transform = "translate(" + Math.round(t.x) + "px, " + Math.round(t.y + t.h + 10) + "px)";
+          }
         }
         if (!cssTurn) rig.style.setProperty("--turn", p.toFixed(3));
       }
@@ -2988,6 +3044,7 @@ html:not(.js) .reel { position: relative; }
         el.style.display = k > 0.01 ? "" : "none";     // off the page altogether while unseen: each of its faces is a layer of its own
         live = k > 0.6;
         el.classList.toggle("is-live", live);
+        if (cmds) { cmds.hidden = k <= 0.01; cmds.style.opacity = k.toFixed(3); cmds.classList.toggle("is-live", live); }
       }
       if (k > 0.5 && !powered) power(true); else if (k < 0.01 && powered) power(false);
       if (p === null || !powered) return;
@@ -3256,7 +3313,7 @@ html:not(.js) .reel { position: relative; }
     // The frame sits on the grid. Its left edge is the stage's left edge: column 7 on a wide screen, the side margin
     // on a narrow one, where the words start too. It is as wide as the stage if its height allows, so a wide frame
     // ends at the right margin, under the contact link, or a little before the ticks where they sit inside that margin. The frame and its label are centred in the height they have.
-    var LABEL = 34;                              // room for the label under the frame
+    var LABEL = st === STATES.hello.box && touch.matches ? 74 : 34;   // room for the label under the frame, or for the computer's command keys on a touch screen
     var margin = topBar.getBoundingClientRect().left;   // the side margin
     var x0 = wide.matches ? region.x : margin;
     var room = navRoom(x0, wide.matches ? region.w : vw - 2 * margin, region.y + (wide.matches ? 0 : 8));   // clear of the chapter navigation
