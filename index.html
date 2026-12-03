@@ -685,6 +685,27 @@ ol { padding: 0; list-style: none; }
 @media (max-width: 899px) {
   #frame-label { white-space: normal; max-width: calc(100vw - 3.5rem); }   /* a long label wraps on a narrow screen */
 }
+/* The scroll hint: the word, then three pixel arrowheads pointing down. One lights at a time, top to bottom, in hard steps, like the arrows on a site from 2000. */
+#frame-label.is-scroll { display: grid; justify-items: start; gap: 10px; }
+#frame-label.is-scroll::after {
+  content: "";
+  width: 21px;
+  height: 42px;
+  background: linear-gradient(var(--ink), var(--ink)) 0 0 / 100% 33.4% no-repeat, rgb(255 255 255 / 0.3);
+  -webkit-mask: var(--arrows) 0 0 / 100% 100% no-repeat;
+  mask: var(--arrows) 0 0 / 100% 100% no-repeat;
+  --arrows: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 14' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h2v1h1v1h1v-1h1v-1h2v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1zM0 5h2v1h1v1h1v-1h1v-1h2v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1zM0 10h2v1h1v1h1v-1h1v-1h2v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z'/%3E%3C/svg%3E");
+  animation: scroll-arrows 1.2s step-end infinite;
+}
+@keyframes scroll-arrows {
+  0%   { background-position: 0 0, 0 0; background-size: 100% 33.4%, auto; }
+  25%  { background-position: 0 50%, 0 0; }
+  50%  { background-position: 0 100%, 0 0; }
+  75%  { background-size: 100% 0, auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #frame-label.is-scroll::after { animation: none; background: var(--ink); }
+}
 
 .skip {
   position: absolute;
@@ -1594,7 +1615,7 @@ html:not(.js) .reel { position: relative; }
   "use strict";
   var canvas = document.getElementById("frame");
   var tag = document.getElementById("frame-label");
-  var opener = document.querySelector('.seg[data-state="open"] .say');   // the first line: its "Scroll" label sits under it
+  var opener = document.querySelector('.seg[data-state="open"] .say');   // the first line: the scroll hint lines up with its left edge
   var plate = document.getElementById("plate");
   var brood = Array.prototype.slice.call(document.querySelectorAll("#brood img"));
   // where each one settles, as fractions of the drawing area, with its size and tilt
@@ -3192,6 +3213,7 @@ html:not(.js) .reel { position: relative; }
         var ex = Math.min(eb.left, wb2.left), ey = Math.min(eb.top, wb2.top);
         also = { x: ex, y: ey, w: Math.max(eb.right, wb2.right) - ex, h: Math.max(eb.bottom, wb2.bottom) - ey, k: 1 };
       }
+      if (!also && active === "open") { var lb = tag.getBoundingClientRect(); also = { x: lb.left, y: lb.top, w: lb.width, h: lb.height, k: 1 }; }   // the scroll hint, down where the clouds are
       sky.set([
         { x: avoid[0].x, y: avoid[0].y, w: avoid[0].w, h: Math.min(avoid[0].h, endBox.top - avoid[0].y), k: 1 },   // less whatever the close has covered
         fr && { x: fr.x, y: fr.y, w: fr.w, h: fr.h, k: 0.85 },
@@ -4316,14 +4338,15 @@ html:not(.js) .reel { position: relative; }
     var st = STATES[active], k = presence[active];
     var text = active === "end" ? "Your screen, " + vw + " × " + vh : st.label || "";
     if (tag.textContent !== text) tag.textContent = text;
+    tag.classList.toggle("is-scroll", active === "open");   // the scroll hint has its arrows
     tag.style.opacity = text ? k * shown : 0;
     if (st.ratio) {
       // a long label is pulled left so it never runs off the screen
       tag.style.transform = "translate(" + Math.round(Math.max(12, Math.min(rect.x, vw - tag.offsetWidth - 16))) + "px, " + Math.round(rect.y + rect.h + 8) + "px)";
     } else if (active === "open" && opener) {
-      // the first label sits under the first line, lined up with its left edge
-      var ob = opener.getBoundingClientRect();
-      tag.style.transform = "translate(" + Math.round(ob.left) + "px, " + Math.round(ob.bottom + 44) + "px)";
+      // the scroll hint sits at the foot of the frame, lined up with the words' left edge and as far from the frame's foot as from its side
+      var ob = opener.getBoundingClientRect(), pad = Math.max(16, ob.left - rect.x);
+      tag.style.transform = "translate(" + Math.round(ob.left) + "px, " + Math.round(rect.y + rect.h - tag.offsetHeight - pad) + "px)";
     } else {
       tag.style.transform = "translate(" + Math.round(rect.x + rect.w - tag.offsetWidth - 16) + "px, " + Math.round(rect.y + rect.h - tag.offsetHeight - 12) + "px)";
     }
