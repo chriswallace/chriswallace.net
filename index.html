@@ -521,7 +521,7 @@ html:not(.js) .win-bar { cursor: default; }
 <main class="desk" id="desk">
 
   <!-- The about: a few sentences, opened from the shelf or the mascot's menu, not at the start. -->
-  <section class="win" id="readme" tabindex="-1" aria-labelledby="t-readme" data-w="400" data-dx="-366" data-dy="10">
+  <section class="win" id="readme" tabindex="-1" aria-labelledby="t-readme" data-w="400">
     <header class="win-bar"><button type="button" class="win-box win-close" aria-label="Close About"></button><span class="win-title" id="t-readme">About</span><button type="button" class="win-box win-zoom" aria-label="Zoom About"></button></header>
     <div class="win-body">
       <div class="doc">
@@ -534,7 +534,7 @@ html:not(.js) .win-bar { cursor: default; }
   </section>
 
   <!-- The machine from 1983, now a window: its screen is 20 letters by 12 lines of lit dots, drawn by the script. -->
-  <section class="win win--fit" id="terminal" tabindex="-1" aria-labelledby="t-terminal" data-tone="crt" data-w="308" data-dx="0" data-dy="-20">
+  <section class="win win--fit" id="terminal" tabindex="-1" aria-labelledby="t-terminal" data-tone="crt" data-w="308">
     <header class="win-bar"><button type="button" class="win-box win-close" aria-label="Close Terminal"></button><span class="win-title" id="t-terminal">Terminal</span><button type="button" class="win-box win-zoom" aria-label="Zoom Terminal"></button></header>
     <div class="win-body">
       <div class="crt" tabindex="0" role="group" aria-label="chris //e terminal. Type a command, or press a key below.">
@@ -554,7 +554,7 @@ html:not(.js) .win-bar { cursor: default; }
     </div>
   </section>
 
-  <section class="win" id="work" tabindex="-1" aria-labelledby="t-work" data-w="480" data-max="520" data-dx="-40" data-dy="-10">
+  <section class="win" id="work" tabindex="-1" aria-labelledby="t-work" data-w="480" data-max="520">
     <header class="win-bar"><button type="button" class="win-box win-close" aria-label="Close Work"></button><span class="win-title" id="t-work">Work</span><button type="button" class="win-box win-zoom" aria-label="Zoom Work"></button></header>
     <div class="win-body">
       <div class="doc">
@@ -593,7 +593,7 @@ html:not(.js) .win-bar { cursor: default; }
   </section>
 
   <!-- Interplay, drawn live by its own renderer the first time the window opens. -->
-  <section class="win" id="art" tabindex="-1" aria-labelledby="t-art" data-tone="paper" data-w="580" data-max="520" data-dx="60" data-dy="10">
+  <section class="win" id="art" tabindex="-1" aria-labelledby="t-art" data-tone="paper" data-w="580" data-max="520">
     <header class="win-bar"><button type="button" class="win-box win-close" aria-label="Close Art"></button><span class="win-title" id="t-art">Art</span><button type="button" class="win-box win-zoom" aria-label="Zoom Art"></button></header>
     <div class="win-body">
       <div class="art">
@@ -612,7 +612,7 @@ html:not(.js) .win-bar { cursor: default; }
     </div>
   </section>
 
-  <section class="win" id="woodies" tabindex="-1" aria-labelledby="t-woodies" data-tone="night" data-w="460" data-max="540" data-dx="120" data-dy="-10">
+  <section class="win" id="woodies" tabindex="-1" aria-labelledby="t-woodies" data-tone="night" data-w="460" data-max="540">
     <header class="win-bar"><button type="button" class="win-box win-close" aria-label="Close Woodies"></button><span class="win-title" id="t-woodies">Woodies</span><button type="button" class="win-box win-zoom" aria-label="Zoom Woodies"></button></header>
     <div class="win-body">
       <div class="doc">
@@ -640,7 +640,7 @@ html:not(.js) .win-bar { cursor: default; }
     </div>
   </section>
 
-  <section class="win" id="homebase" tabindex="-1" aria-labelledby="t-homebase" data-w="440" data-max="520" data-dx="-110" data-dy="20">
+  <section class="win" id="homebase" tabindex="-1" aria-labelledby="t-homebase" data-w="440" data-max="520">
     <header class="win-bar"><button type="button" class="win-box win-close" aria-label="Close Homebase"></button><span class="win-title" id="t-homebase">Homebase</span><button type="button" class="win-box win-zoom" aria-label="Zoom Homebase"></button></header>
     <div class="win-body">
       <div class="doc">
@@ -658,7 +658,7 @@ html:not(.js) .win-bar { cursor: default; }
     </div>
   </section>
 
-  <section class="win win--fit" id="now" tabindex="-1" aria-labelledby="t-now" data-w="380" data-dx="200" data-dy="60">
+  <section class="win win--fit" id="now" tabindex="-1" aria-labelledby="t-now" data-w="380">
     <header class="win-bar"><button type="button" class="win-box win-close" aria-label="Close Now"></button><span class="win-title" id="t-now">Now</span><button type="button" class="win-box win-zoom" aria-label="Zoom Now"></button></header>
     <div class="win-body">
       <div class="doc">
@@ -673,7 +673,7 @@ html:not(.js) .win-bar { cursor: default; }
     </div>
   </section>
 
-  <section class="win win--fit" id="mail" tabindex="-1" aria-labelledby="t-mail" data-w="300" data-dx="0" data-dy="30">
+  <section class="win win--fit" id="mail" tabindex="-1" aria-labelledby="t-mail" data-w="300">
     <header class="win-bar"><button type="button" class="win-box win-close" aria-label="Close Mail"></button><span class="win-title" id="t-mail">Mail</span><button type="button" class="win-box win-zoom" aria-label="Zoom Mail"></button></header>
     <div class="win-body">
       <div class="doc">
@@ -1081,7 +1081,7 @@ html:not(.js) .win-bar { cursor: default; }
   /* ---------- the windows ---------- */
   // Each `.win` is an app. It is closed until it is opened from the shelf, a menu, a link in another window or the
   // address (`#woodies`). On a wide screen a window is as wide as its `data-w` (px) and as tall as what is in it, up to
-  // `data-max` (px) or the desktop's own height, and it opens `data-dx` and `data-dy` px from the middle of the desktop.
+  // `data-max` (px) or the desktop's own height, and it opens in the middle of the desktop, over the windows already open.
   // It can be dragged by its title bar, and comes to the front when pressed. On a small screen every window is the whole
   // screen between the bar and the shelf, and the one in front is the one seen.
   var deskEl = document.getElementById("desk");
@@ -1116,10 +1116,9 @@ html:not(.js) .win-bar { cursor: default; }
     var w = Math.min(+el.getAttribute("data-w") || 440, dw - 24);
     s.width = w + "px";
     s.maxHeight = Math.min(+el.getAttribute("data-max") || 9999, dh - 24) + "px";     // no taller than its words need, nor than the desktop
-    if (fresh || app.x === null) {                    // its own place: so far right and down from the middle of the desktop
-      var h = el.offsetHeight;
-      app.x = between(Math.round(dw / 2 + (+el.getAttribute("data-dx") || 0) - w / 2), 12, Math.max(12, dw - w - 18));
-      app.y = between(Math.round(dh / 2 + (+el.getAttribute("data-dy") || 0) - h / 2), 12, Math.max(12, dh - h - 18));
+    if (fresh || app.x === null) {                    // every window opens in the middle of the desktop, over the ones already there
+      app.x = Math.max(12, Math.round((dw - w) / 2));
+      app.y = Math.max(12, Math.round((dh - el.offsetHeight) / 2));
     }
     app.x = between(app.x, 80 - w, dw - 80);          // some of the title bar is always in reach
     app.y = between(app.y, 0, dh - 28);
