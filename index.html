@@ -436,7 +436,9 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 @media (max-width: 899px), (max-height: 519px) {
   :root { --bar-h: 36px; --drop: 0px; --dock-h: 76px; --display-size: 1.375rem; --body-size: 1.0625rem; --label-size: 0.8125rem; --cell: calc((100vw - 12px) / 8); --obj: min(40px, calc((100vw - 12px) / 8 - 6px)); }
   .js .win:not(.is-front) { visibility: hidden; }   /* the windows behind are covered, so they are out of reach too */
-  .js .win { inset: 0 !important; width: auto !important; height: auto !important; max-height: none !important; border-width: 0; box-shadow: none; }
+  .js .win:not(.is-float) { inset: 0 !important; width: auto !important; height: auto !important; max-height: none !important; border-width: 0; box-shadow: none; }
+  .js .win.is-float { box-shadow: 4px 4px 0 var(--deep); }      /* a window whose contents fit: it keeps its own size, in the middle of the screen */
+  .js .win.is-float .win-body { padding-bottom: var(--s6); }
   .win-bar { height: 40px; cursor: default; touch-action: auto; }
   .win-box { width: 20px; height: 20px; }
   .win-zoom { visibility: hidden; }
@@ -1082,8 +1084,8 @@ html:not(.js) .win-bar { cursor: default; }
   // Each `.win` is an app. It is closed until it is opened from the shelf, a menu, a link in another window or the
   // address (`#woodies`). On a wide screen a window is as wide as its `data-w` (px) and as tall as what is in it, up to
   // `data-max` (px) or the desktop's own height, and it opens in the middle of the desktop, over the windows already open.
-  // It can be dragged by its title bar, and comes to the front when pressed. On a small screen every window is the whole
-  // screen between the bar and the shelf, and the one in front is the one seen.
+  // It can be dragged by its title bar, and comes to the front when pressed. On a small screen only the window in front is seen: one whose contents fit keeps
+  // its own size in the middle of the screen (`.is-float`), and a longer one is the whole screen between the bar and the shelf.
   var deskEl = document.getElementById("desk");
   var apps = {}, order = [], frontId = null, booted = false;
   var hooks = { open: {}, close: {} };
@@ -1111,8 +1113,21 @@ html:not(.js) .win-bar { cursor: default; }
 
   function fit(app, fresh) {
     var el = app.el, s = el.style;
-    if (small.matches) { s.left = s.top = s.width = s.maxHeight = ""; return; }
     var dw = deskEl.clientWidth, dh = deskEl.clientHeight;
+    if (small.matches) {                                // a small screen: a window whose contents fit keeps its own size, in the middle
+      app.x = app.y = null;
+      el.classList.add("is-float");
+      var fw = Math.min(dw - 24, 420);
+      s.width = fw + "px";
+      s.maxHeight = "none";
+      s.left = s.top = "0px";
+      var fh = el.offsetHeight;
+      if (fh <= dh - 24) { s.left = Math.round((dw - fw) / 2) + "px"; s.top = Math.round((dh - fh) / 2) + "px"; return; }
+      el.classList.remove("is-float");                  // a longer one takes the whole screen and scrolls
+      s.left = s.top = s.width = s.maxHeight = "";
+      return;
+    }
+    el.classList.remove("is-float");
     var w = Math.min(+el.getAttribute("data-w") || 440, dw - 24);
     s.width = w + "px";
     s.maxHeight = Math.min(+el.getAttribute("data-max") || 9999, dh - 24) + "px";     // no taller than its words need, nor than the desktop
