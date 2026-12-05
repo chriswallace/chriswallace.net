@@ -59,9 +59,9 @@
   /* type: a grotesque for what is read, and the same family drawn on a pixel grid for headings and for what the machine says */
   --font: "Geist", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --ui: "Geist Pixel", ui-monospace, "SF Mono", Menlo, monospace;
-  --display-size: 1.75rem;
-  --title-size: 1.1875rem;
-  --body-size: 0.9375rem;
+  --body-size: 0.9375rem;                  /* one size for nearly everything in a window */
+  --title-size: var(--body-size);          /* a section's heading: the same size, in the pixel face */
+  --display-size: 1.25rem;                 /* a window's first heading: a little larger */
   --pad: 1.25rem;          /* the margin inside a window */
   --label-size: 0.8125rem;
   --small-size: 0.625rem;
@@ -260,12 +260,12 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 /* ---------- what is read in a window ---------- */
 .doc { max-width: 38rem; }
 .doc > * + * { margin-top: var(--s3); }
-.doc h1 { font: 400 var(--display-size)/1.12 var(--ui); letter-spacing: -0.01em; text-wrap: balance; }
-.doc h2 { font: 400 var(--title-size)/1.25 var(--ui); text-wrap: balance; }
-.doc h1 + p { margin-top: var(--s4); }
+.doc h1 { font: 400 var(--display-size)/1.25 var(--ui); text-wrap: balance; }
+.doc h2 { font: 400 var(--title-size)/1.4 var(--ui); text-wrap: balance; }
+.doc h1 + p { margin-top: var(--s3); }
 .doc > h2:not(:first-child) { margin-top: var(--s8); }
-.doc h3 { margin-top: var(--s8); padding-top: var(--s3); border-top: var(--line) solid currentColor; font: 400 var(--label-size)/1.2 var(--ui); }
-.doc h2.doc-lead { font-size: var(--display-size); line-height: 1.12; letter-spacing: -0.01em; }
+.doc h3 { margin-top: var(--s8); padding-top: var(--s3); border-top: var(--line) solid currentColor; font: 400 var(--title-size)/1.4 var(--ui); }
+.doc h2.doc-lead, .doc > h2:first-child { font-size: var(--display-size); line-height: 1.25; }
 .doc p, .doc li { text-wrap: pretty; }
 .doc a { text-decoration-line: underline; text-decoration-thickness: 0.07em; text-underline-offset: 0.16em; }
 .doc a:active { background: var(--signal); color: var(--surface); }
@@ -362,7 +362,7 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 /* ---------- Now ---------- */
 .projects { margin-top: var(--s4) !important; border-top: var(--line) solid var(--signal); }
 .projects a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s1) var(--s4); align-items: baseline; padding: var(--s2) var(--s2) var(--s3); border-bottom: var(--line) solid var(--signal); text-decoration: none; }
-.project-name { font: 400 var(--title-size)/1.2 var(--ui); }
+.project-name { font: 400 var(--title-size)/1.4 var(--ui); }
 .project-state { display: inline-flex; align-items: center; gap: var(--s2); font: 400 var(--label-size)/1 var(--ui); }
 .project-state::before { content: ""; width: 0.6em; height: 0.6em; background: var(--live); outline: 1px solid var(--deep); }   /* live, in the page's one live colour */
 .project-what { grid-column: 1 / -1; max-width: 40ch; }
@@ -452,7 +452,7 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 
 /* ---------- a small screen: one window at a time, the whole screen between the bar and the shelf ---------- */
 @media (max-width: 899px), (max-height: 519px) {
-  :root { --bar-h: 36px; --drop: 0px; --dock-h: 76px; --display-size: clamp(1.75rem, 1.3rem + 2vw, 2.25rem); --title-size: 1.3125rem; --body-size: 1.0625rem; --label-size: 0.8125rem; --cell: calc((100vw - 12px) / 8); --obj: min(40px, calc((100vw - 12px) / 8 - 6px)); }
+  :root { --bar-h: 36px; --drop: 0px; --dock-h: 76px; --display-size: 1.375rem; --body-size: 1.0625rem; --label-size: 0.8125rem; --cell: calc((100vw - 12px) / 8); --obj: min(40px, calc((100vw - 12px) / 8 - 6px)); }
   .js .win:not(.is-front) { visibility: hidden; }   /* the windows behind are covered, so they are out of reach too */
   .js .win { inset: 0 !important; width: auto !important; height: auto !important; max-height: none !important; border-width: 0; box-shadow: none; }
   .win-bar { height: 40px; cursor: default; touch-action: auto; }
