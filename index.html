@@ -53,8 +53,8 @@
   --live: #ffe600;        /* the one live mark: what is open, what is focused */
   --night: #05060d;       /* the Woodies window */
   --paper: #161631;       /* the Art window: the Interplay piece's own paper */
-  --crt: #060a07;         /* the terminal's tube */
-  --phos: #5dff8c;        /* its green */
+  --tube: #00073f;        /* the terminal's screen: the page's blue at night */
+  --glow: rgb(197 204 255 / 0.4);   /* the light round its letters */
 
   /* type: a grotesque for what is read, and the same family drawn on a pixel grid for headings and for what the machine says */
   --font: "Geist", "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -253,9 +253,9 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 }
 
 /* a window with a dark page of its own */
-.win[data-tone="night"] .win-body { background: var(--night); color: var(--surface); scrollbar-color: var(--ink-soft) var(--night); padding-top: 0; }
+.win[data-tone="night"] .win-body { background: var(--night); color: var(--surface); scrollbar-color: var(--ink-soft) var(--night); }
 .win[data-tone="paper"] .win-body { background: var(--paper); color: var(--surface); scrollbar-color: var(--ink-soft) var(--paper); }
-.win[data-tone="crt"] .win-body { display: flex; flex-direction: column; background: var(--crt); padding: 0; overflow: hidden; }
+.win[data-tone="crt"] .win-body { display: flex; flex-direction: column; background: var(--tube); padding: 0; overflow: hidden; }
 
 /* ---------- what is read in a window ---------- */
 .doc { max-width: 38rem; }
@@ -327,13 +327,8 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 .film.is-begun .film-start { display: none; }
 
 /* ---------- Woodies ---------- */
-.wall { height: 6.5rem; margin: 0 calc(var(--pad) * -1) var(--s6); background: #0b0d14 center / auto 13rem repeat-x; border-bottom: var(--line) solid rgb(255 255 255 / 0.32); }
-.win.is-near .wall { background-image: url(assets/images/woodies/sheet.webp); }
 .brood { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--s2); align-items: end; margin-top: var(--s4) !important; margin-bottom: var(--s6); }
 .brood img { width: 100%; height: auto; }
-.reel { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s1); }
-.reel .clip { width: 100%; height: auto; background: #000; }
-@container (max-width: 30rem) { .reel { grid-template-columns: repeat(2, 1fr); } }
 .model { max-width: 15rem; margin-top: var(--s4) !important; }
 .model canvas {   /* a studio backdrop in the forest's green, so the model stands in its own space */
   width: 100%;
@@ -369,20 +364,20 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 .projects a:active { background: var(--signal); color: var(--surface); }
 
 /* ---------- the terminal ---------- */
-.crt { flex: 1 0 auto; padding: var(--s3); background: var(--crt); cursor: text; }
-.crt canvas { width: 100%; height: auto; image-rendering: pixelated; filter: drop-shadow(0 0 5px rgb(93 255 140 / 0.45)); }
-.crt.is-bell canvas { filter: brightness(1.7) drop-shadow(0 0 10px var(--phos)); }
+.crt { flex: 1 0 auto; padding: var(--s3); background: var(--tube); cursor: text; }
+.crt canvas { width: 100%; height: auto; image-rendering: pixelated; filter: drop-shadow(0 0 4px var(--glow)); }
+.crt.is-bell canvas { filter: brightness(1.5) drop-shadow(0 0 10px var(--glow)); }
 .crt:focus-visible { outline-offset: -4px; box-shadow: none; }
-.term-foot { flex: none; border-top: var(--line) solid var(--deep); background: #cfd0c8; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s3); padding: var(--s2) var(--s3); color: #2b2c2f; }
-.term-keys { display: flex; flex-wrap: wrap; gap: var(--s1); }
-.term-keys button { min-height: 30px; padding: 0 6px; background: #ecebe2; border: var(--line) solid #2b2c2f; box-shadow: 0 3px 0 #2b2c2f; font: 400 0.75rem/1 var(--ui); color: #2b2c2f; transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
-.term-keys button:active { transform: translateY(2px); box-shadow: 0 1px 0 #2b2c2f; }
+.term-foot { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s3); padding: var(--s2) var(--s3); border-top: var(--line) solid var(--deep); background: var(--surface); color: var(--signal); }
+.term-keys { display: flex; flex-wrap: wrap; gap: 6px; }
+.term-keys button { min-height: 30px; padding: 0 6px; background: var(--surface); border: var(--line) solid var(--signal); box-shadow: 0 3px 0 var(--signal); font: 400 0.75rem/1 var(--ui); color: var(--signal); transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
+.term-keys button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--signal); }
 .term-mark { display: flex; align-items: center; gap: var(--s2); font: 400 0.75rem/1 var(--ui); white-space: nowrap; }
 .term-mark b { font-weight: 400; }
-.stripes { width: 12px; height: 12px; border-radius: 2px; background: linear-gradient(180deg, #61bb46 0 16.67%, #fdb827 0 33.33%, #f5821f 0 50%, #e03a3e 0 66.67%, #963d97 0 83.33%, #009ddc 0); }
+.stripes { width: 12px; height: 10px; background: repeating-linear-gradient(180deg, var(--signal) 0 2px, var(--surface) 2px 4px); }   /* the title bar's rules, as a maker's mark */
 .term-drive { display: inline-flex; align-items: center; gap: var(--s1); margin-left: var(--s1); }
-.term-led { width: 8px; height: 8px; background: #5a1512; outline: 1px solid #2b2c2f; }
-.term-led.is-busy { background: #ff3b2f; }
+.term-led { width: 8px; height: 8px; background: var(--surface); outline: var(--line) solid var(--signal); outline-offset: -2px; }
+.term-led.is-busy { background: var(--live); }     /* a drive is reading */
 
 /* ---------- the shelf ---------- */
 .dock { position: fixed; left: 0; right: 0; bottom: calc(var(--s3) + var(--foot) + env(safe-area-inset-bottom)); z-index: 40; display: flex; justify-content: center; pointer-events: none; }
@@ -447,7 +442,7 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
   .win-box:hover { background: var(--wash); }
   .film-key:hover { background: var(--wash); }
   .film-key[aria-pressed="true"]:hover { background: var(--deep); }
-  .term-keys button:hover { background: var(--surface); }
+  .term-keys button:hover { background: var(--wash); }
 }
 
 /* ---------- a small screen: one window at a time, the whole screen between the bar and the shelf ---------- */
@@ -462,7 +457,6 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
   .btn, .write { min-height: 44px; padding-inline: var(--s6); font-size: 1rem; }
   .doc > * + * { margin-top: var(--s4); }
   .doc > h2:not(:first-child), .doc h3 { margin-top: var(--s12); }
-  .wall { height: 9rem; background-size: auto 18rem; }
   .model { max-width: 20rem; }
   .plate--tall { max-width: 20rem; }
   .doc, .art { margin-inline: auto; }
@@ -482,7 +476,6 @@ html:not(.js) .desk { position: static; padding: calc(var(--bar-h) + var(--s6)) 
 html:not(.js) .win { position: static; display: flex; max-width: 46rem; margin: 0 auto var(--s8); }
 html:not(.js) .win-box, html:not(.js) #terminal, html:not(.js) .menu-key:not(.menu-key--pal), html:not(.js) .model, html:not(.js) canvas.piece { display: none; }
 html:not(.js) .win-bar { cursor: default; }
-html:not(.js) .wall { background-image: url(assets/images/woodies/sheet.webp); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -649,10 +642,9 @@ html:not(.js) .wall { background-image: url(assets/images/woodies/sheet.webp); }
     </div>
   </section>
 
-  <section class="win" id="woodies" tabindex="-1" aria-labelledby="t-woodies" data-tone="night" data-w="520" data-max="540" data-dx="120" data-dy="-10">
+  <section class="win" id="woodies" tabindex="-1" aria-labelledby="t-woodies" data-tone="night" data-w="460" data-max="540" data-dx="120" data-dy="-10">
     <header class="win-bar"><button type="button" class="win-box win-close" aria-label="Close Woodies"></button><span class="win-title" id="t-woodies">Woodies</span><button type="button" class="win-box win-zoom" aria-label="Zoom Woodies"></button></header>
     <div class="win-body">
-      <div class="wall" role="img" aria-label="A wall of generative Woodies, each one different"></div>
       <div class="doc">
         <h2>We made <a href="https://woodiesofficial.com" target="_blank" rel="noopener">Woodies</a>, characters that began on the blockchain. Then they outgrew it.</h2>
         <ul class="brood" aria-label="Five Woodies stickers">
@@ -663,21 +655,11 @@ html:not(.js) .wall { background-image: url(assets/images/woodies/sheet.webp); }
           <li><img src="assets/images/woodies/sticker-5.webp" alt="A Woodie sticker" width="484" height="520" loading="lazy" decoding="async"></li>
         </ul>
 
-        <p><a href="https://www.youtube.com/watch?v=encMCWoBc3o" target="_blank" rel="noopener">Woodies: Origin</a> put them in a short film.</p>
+        <p><a href="https://www.youtube.com/watch?v=encMCWoBc3o" target="_blank" rel="noopener">Woodies: Origin</a> put them in a short film. It was an official selection at the Aesthetica Short Film Festival in 2023.</p>
         <!-- The whole film, with its sound. It is 22 MB, so nothing of it is fetched until play is pressed. -->
         <figure class="plate film" data-manual data-sound data-name="Woodies: Origin">
           <video src="assets/video/woodies-origin.mp4" poster="assets/video/woodies-origin-still.webp" playsinline preload="none" controls width="1280" height="720" aria-label="Woodies: Origin, the short film"></video>
         </figure>
-        <p>It was an official selection at the Aesthetica Short Film Festival in 2023.</p>
-        <div class="reel" role="group" aria-label="Six short loops from Woodies: Origin">
-          <video class="clip" src="assets/video/woodies/clip-1.mp4" muted loop playsinline preload="none" width="480" height="270" aria-label="A loop from the film"></video>
-          <video class="clip" src="assets/video/woodies/clip-2.mp4" muted loop playsinline preload="none" width="480" height="270" aria-label="A loop from the film"></video>
-          <video class="clip" src="assets/video/woodies/clip-3.mp4" muted loop playsinline preload="none" width="480" height="270" aria-label="A loop from the film"></video>
-          <video class="clip" src="assets/video/woodies/clip-4.mp4" muted loop playsinline preload="none" width="480" height="270" aria-label="A loop from the film"></video>
-          <video class="clip" src="assets/video/woodies/clip-5.mp4" muted loop playsinline preload="none" width="480" height="270" aria-label="A loop from the film"></video>
-          <video class="clip" src="assets/video/woodies/clip-6.mp4" muted loop playsinline preload="none" width="480" height="270" aria-label="A loop from the film"></video>
-        </div>
-        <p><button type="button" class="btn btn--quiet reel-key" aria-pressed="false" hidden>Pause the loops</button></p>
 
         <p>We released them as 3D characters in the metaverse.</p>
         <figure class="model">
@@ -1416,7 +1398,7 @@ html:not(.js) .wall { background-image: url(assets/images/woodies/sheet.webp); }
   // The machine from 1983, as a window. It comes on when its window opens and starts up from its first drive. Then it
   // types two commands itself: HELLO, and RUN, which draws the page's mascot a row at a time. After that it is the
   // reader's: they type on their own keyboard, or press a key under the screen. HELP lists the commands, APPS lists
-  // the windows, and OPEN opens one. One command is in no list: WOODIES brings a real Woodie up on the screen from
+  // the windows, OPEN opens one, and COLOR changes the screen's colours. One command is in no list: WOODIES brings a real Woodie up on the screen from
   // the second drive, a new one each time.
   // The screen is 20 letters by 12 lines, each letter five dots by seven in a cell of seven by nine, drawn on a
   // canvas three canvas pixels to the dot with every third row left dark, as the lines of a tube are.
@@ -1433,7 +1415,21 @@ html:not(.js) .wall { background-image: url(assets/images/woodies/sheet.webp); }
     // the mascot, as the program draws it: # is a lit square, o a half-lit one
     var FACE = ["........o.......", "........#.......", "....########....", "..############..", ".##############.", ".####.#####.###.", ".###..####..###.", ".###..####..###.", ".##############.", ".####.####.####.", ".#####....#####.", ".##############.", "..############..", "...###....###..."];
     var COLS = 20, ROWS = 12, DOT = 3, SIDE = 5;   // letters across, lines down, canvas pixels to a dot, dots to a square of the picture
-    var PHOS = css.getPropertyValue("--phos").trim() || "#5dff8c";
+    // The screen's colours. `ink` is the letters, `hot` the cursor and the pictures. COLOR steps through them.
+    var TUBES = [
+      { name: "NIGHT", bg: "#00073f", ink: "#ffffff", hot: LIVE, glow: "rgb(197 204 255 / 0.4)" },      // the page's own: white on its blue at night, with the live yellow
+      { name: "PAPER", bg: "#ffffff", ink: SIGNAL, hot: SIGNAL, glow: "rgb(0 25 255 / 0)" },            // a window's colours: blue on white
+      { name: "AMBER", bg: "#140a00", ink: "#ffb000", hot: "#ffd98a", glow: "rgb(255 176 0 / 0.4)" },
+      { name: "GREEN", bg: "#060a07", ink: "#5dff8c", hot: "#5dff8c", glow: "rgb(93 255 140 / 0.45)" }  // the tube of 1983
+    ];
+    var tube = TUBES[0], tubeAt = 0;
+    function colour(n) {
+      tubeAt = n % TUBES.length;
+      tube = TUBES[tubeAt];
+      win.style.setProperty("--tube", tube.bg);
+      win.style.setProperty("--glow", tube.glow);
+      show();
+    }
     var PW = 87, PH = 90;              // a picture from a disk, in dots: it has the first ten lines of the screen
     var STICKERS = ["assets/images/woodies/sticker-1.webp", "assets/images/woodies/sticker-4.webp", "assets/images/woodies/sticker-2.webp"];   // the three that read as dots
     var NAMES = { README: "readme", ABOUT: "readme", TERMINAL: "terminal", WORK: "work", ART: "art", INTERPLAY: "art", WOODIES: "woodies", HOMEBASE: "homebase", NOW: "now", PROJECTS: "now", MAIL: "mail", CONTACT: "mail" };
@@ -1444,7 +1440,7 @@ html:not(.js) .wall { background-image: url(assets/images/woodies/sheet.webp); }
     function paint() {
       painting = 0;
       pen.clearRect(0, 0, cv.width, cv.height);
-      pen.fillStyle = PHOS;
+      pen.fillStyle = tube.hot;
       var i, r, c, x, y, g;
       if (pic) for (y = 0; y < picRows; y++) for (x = 0; x < PW; x++) {     // the rows of the picture that are in so far, a run of lit dots at a time
         if (!pic[y * PW + x]) continue;
@@ -1455,11 +1451,13 @@ html:not(.js) .wall { background-image: url(assets/images/woodies/sheet.webp); }
       if (plots) for (i = 0; i < plots.length; i++) {
         for (y = 0; y < SIDE; y++) for (x = 0; x < SIDE; x++) if (plots[i][2] || (x + y) % 2 === 0) dot(30 + plots[i][0] * SIDE + x, 5 + plots[i][1] * SIDE + y);
       }
+      pen.fillStyle = tube.ink;
       for (r = top; r < ROWS; r++) for (c = 0; c < text[r].length; c++) {
         g = GLYPH[text[r].charCodeAt(c) - 32];
         if (!g) continue;
         for (y = 0; y < 7; y++) for (x = 0; x < 5; x++) if (g[y] >> (4 - x) & 1) dot(c * 7 + 1 + x, r * 9 + y);
       }
+      pen.fillStyle = tube.hot;
       if (asking && blink && !queue.length) for (y = -1; y < 8; y++) dot(cx * 7, cy * 9 + y, 7);   // the cursor: a block that flashes
     }
     function show() { if (!painting) painting = requestAnimationFrame(paint); }
@@ -1537,7 +1535,7 @@ html:not(.js) .wall { background-image: url(assets/images/woodies/sheet.webp); }
         ["", "10 REM MAKER", "20 GR", "30 FOR Y = 0 TO 13", "40 GOSUB 100: NEXT", "50 PRINT \"TRY IT\"", "60 END", ""].forEach(function (s) { out.push(say(s, 70)); });
       } else if (cmd === "HELP") {
         out.push(words);
-        ["", "TYPE ONE OF THESE:", "", " HELLO    CATALOG", " RUN      LIST", " HOME     APPS", " OPEN WORK", ""].forEach(function (s) { out.push(say(s, 60)); });
+        ["", "TYPE ONE OF THESE:", "", " HELLO    CATALOG", " RUN      LIST", " HOME     APPS", " COLOR    OPEN ART", ""].forEach(function (s) { out.push(say(s, 60)); });
       } else if (cmd === "APPS") {
         out.push(words);
         ["", "ON THE SHELF:", "", " README   TERMINAL", " WORK     ART", " WOODIES  HOMEBASE", " NOW      MAIL", "", "TO OPEN: OPEN ART"].forEach(function (s) { out.push(say(s, 60)); });
@@ -1550,6 +1548,7 @@ html:not(.js) .wall { background-image: url(assets/images/woodies/sheet.webp); }
       else if (cmd === "WOODIES" || cmd === "WOODIE") {   // not in HELP: for the reader who tries it
         out.push(function () { home(10); fetchWoodie(); busy(1, 900); return 450; }, loadPic);
       }
+      else if (cmd === "COLOR" || cmd === "COLOUR") out.push(function () { colour(tubeAt + 1); return 120; }, say(tube.name === "GREEN" ? "NIGHT" : TUBES[(tubeAt + 1) % TUBES.length].name), say("AGAIN FOR ANOTHER"));   // the next set of screen colours
       else if (cmd === "HOME" || cmd === "TEXT") out.push(function () { home(0); return 0; });
       else if (cmd === "GR") out.push(function () { home(9); plots = []; return 0; });
       else if (cmd === "PR#6" || cmd === "REBOOT") out.push(function () { boot(); return 0; });
@@ -1735,22 +1734,6 @@ html:not(.js) .wall { background-image: url(assets/images/woodies/sheet.webp); }
     return v;
   });
 
-  // the six loops from the film: they run while they are on screen, and one key stops and starts them all
-  var reelKey = document.querySelector(".reel-key"), reelOn = !reduce.matches, clips = all(".reel .clip");
-  function reelSay() { if (reelKey) reelKey.textContent = reelOn ? "Pause the loops" : "Play the loops"; }
-  clips.forEach(function (v) {
-    if (!v.play) return;
-    var seen = false;
-    v.reel = function () { if (seen && reelOn) quietPlay(v); else v.pause(); };
-    watched.push({ el: v, enter: function () { seen = true; v.reel(); }, leave: function () { seen = false; v.reel(); } });
-  });
-  if (reelKey && clips.length) {
-    reelKey.hidden = false;
-    reelKey.removeAttribute("aria-pressed");
-    reelSay();
-    reelKey.addEventListener("click", function () { reelOn = !reelOn; reelSay(); clips.forEach(function (v) { if (v.reel) v.reel(); }); });
-  }
-
   /* ---------- the 3D Woodie ---------- */
   // A real 3D Woodie on a canvas (assets/js/woodie-viewer.min.js), fetched when the Woodies window first opens.
   // Its idle animation runs only while it is on screen, and a sideways drag turns it.
@@ -1788,7 +1771,7 @@ html:not(.js) .wall { background-image: url(assets/images/woodies/sheet.webp); }
     });
     ["pointerup", "pointercancel"].forEach(function (type) { model.addEventListener(type, function () { grab = null; }); });
     watched.push({ el: model, enter: function () { seen = true; run(); }, leave: function () { seen = false; run(); } });
-    return { open: function () { win.classList.add("is-near"); ask(); } };   // `is-near` also brings in the wall of Woodies
+    return { open: ask };
   })();
   if (woodie3d) hooks.open.woodies = woodie3d.open;
 
