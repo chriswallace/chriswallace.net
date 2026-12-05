@@ -263,11 +263,6 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 .doc a:active { background: var(--signal); color: var(--surface); }
 [data-tone] .doc a:active { background: var(--surface); color: var(--deep); }
 
-.asks li, .rules li { position: relative; padding-left: var(--s4); }
-.asks li + li, .rules li + li { margin-top: var(--s2); }
-.asks li::before, .rules li::before { content: ""; position: absolute; left: 0; top: 0.55em; width: 0.4em; height: 0.4em; background: currentColor; }
-.asks a { white-space: nowrap; }
-
 /* the one kind of button (`.write` is the letter's own, kept from the page before) */
 .btn, .write {
   display: inline-flex;
@@ -481,7 +476,7 @@ html:not(.js) .win-bar { cursor: default; }
 <script>document.documentElement.classList.add("js"); if (/\bTwitter\b/.test(navigator.userAgent) && /iPhone|iPad|iPod/.test(navigator.userAgent)) document.documentElement.classList.add("in-x");</script>
 <!-- The desktop's picture: the page's blue with slow clouds in it. -->
 <div id="sky" aria-hidden="true"><canvas></canvas></div>
-<a class="skip" href="#readme">Skip to Read Me</a>
+<a class="skip" href="#terminal">Skip to the terminal</a>
 
 <!-- The menu bar. The mascot's menu and the two word menus are real menus: every item does something. -->
 <header class="bar">
@@ -497,7 +492,7 @@ html:not(.js) .win-bar { cursor: default; }
     <div class="menu">
       <button type="button" class="menu-key" aria-haspopup="true" aria-expanded="false" aria-controls="menu-open">Open</button>
       <ul class="menu-list" id="menu-open" hidden>
-        <li><a href="#readme">Read Me</a></li>
+        <li><a href="#readme">About</a></li>
         <li><a href="#terminal">Terminal</a></li>
         <li><a href="#work">Work</a></li>
         <li><a href="#art">Art</a></li>
@@ -525,38 +520,21 @@ html:not(.js) .win-bar { cursor: default; }
      Without the script every window is open and the page reads from top to bottom. -->
 <main class="desk" id="desk">
 
-  <section class="win" id="readme" tabindex="-1" aria-labelledby="t-readme" data-w="440" data-max="520" data-dx="-166" data-dy="0">
-    <header class="win-bar"><button type="button" class="win-box win-close" aria-label="Close Read Me"></button><span class="win-title" id="t-readme">Read Me</span><button type="button" class="win-box win-zoom" aria-label="Zoom Read Me"></button></header>
+  <!-- The about: a few sentences, opened from the shelf or the mascot's menu, not at the start. -->
+  <section class="win" id="readme" tabindex="-1" aria-labelledby="t-readme" data-w="400" data-dx="-366" data-dy="10">
+    <header class="win-bar"><button type="button" class="win-box win-close" aria-label="Close About"></button><span class="win-title" id="t-readme">About</span><button type="button" class="win-box win-zoom" aria-label="Zoom About"></button></header>
     <div class="win-body">
       <div class="doc">
         <h1>I design digital products that define new categories.</h1>
-        <p>Hi, I’m Chris. I’ve been a designer, technologist, and founder for 20+ years. I learn by making things.</p>
-
-        <h2>Most of my work starts as a question.</h2>
-        <ul class="asks">
-          <li>How can fans deepen connection to their favorite IP? <a href="#work">See Story Sync</a></li>
-          <li>What if they could own a piece of it? <a href="#woodies">See Woodies</a></li>
-          <li>What if every small business had a COO in their pocket? <a href="#homebase">See Homebase Assistant</a></li>
-        </ul>
-        <p>My process is to experiment and iterate on new ideas. Those questions became a companion app for TV series, an animated short film, and an always-on AI assistant. Each idea goes through many rounds of sketches and tests.</p>
-
-        <h2>My design principles</h2>
-        <ul class="rules">
-          <li>Ask bigger questions.</li>
-          <li>Create and test ideas constantly.</li>
-          <li>Ship the strongest idea, then iterate.</li>
-          <li>Build with people who make you better.</li>
-        </ul>
-        <p>Working with incredible teams taught me this single truth. Breakthrough products are made by people who leave their comfort zone.</p>
-
-        <h2>What’s your bigger question?</h2>
-        <p><a class="btn" href="#mail">Write to me</a></p>
+        <p>Hi, I’m Chris. I’ve been a designer, technologist, and founder for 20+ years, and I learn by making things.</p>
+        <p>I’m most curious about a technology when it’s new and nobody has worked out the rules yet. Most of my work starts as a question, and I answer it by building. That has taken me from <a href="#work">second screens for TV</a> to <a href="#woodies">characters that began on the blockchain</a>, <a href="#art">art made with AI and code</a>, <a href="#now">games</a>, and now <a href="#homebase">an AI assistant for small businesses</a>.</p>
+        <p>What’s your bigger question? <a href="#mail">Write to me.</a></p>
       </div>
     </div>
   </section>
 
   <!-- The machine from 1983, now a window: its screen is 20 letters by 12 lines of lit dots, drawn by the script. -->
-  <section class="win win--fit" id="terminal" tabindex="-1" aria-labelledby="t-terminal" data-tone="crt" data-w="308" data-dx="232" data-dy="-50">
+  <section class="win win--fit" id="terminal" tabindex="-1" aria-labelledby="t-terminal" data-tone="crt" data-w="308" data-dx="0" data-dy="-20">
     <header class="win-bar"><button type="button" class="win-box win-close" aria-label="Close Terminal"></button><span class="win-title" id="t-terminal">Terminal</span><button type="button" class="win-box win-zoom" aria-label="Zoom Terminal"></button></header>
     <div class="win-body">
       <div class="crt" tabindex="0" role="group" aria-label="chris //e terminal. Type a command, or press a key below.">
@@ -712,7 +690,7 @@ html:not(.js) .win-bar { cursor: default; }
 <!-- The shelf: a dock where every app is a thing you once put in a machine. Each is drawn in CSS. -->
 <nav class="dock" aria-label="Shelf">
   <ul>
-    <li><a class="dock-item" href="#readme"><span class="obj obj--disk35" aria-hidden="true"><i></i><i></i><i></i></span><span class="dock-name">Read Me</span></a></li>
+    <li><a class="dock-item" href="#readme"><span class="obj obj--disk35" aria-hidden="true"><i></i><i></i><i></i></span><span class="dock-name">About</span></a></li>
     <li><a class="dock-item" href="#terminal"><span class="obj obj--disk525" aria-hidden="true"><i></i><i></i><i></i></span><span class="dock-name">Terminal</span></a></li>
     <li><a class="dock-item" href="#work"><span class="obj obj--cd" aria-hidden="true"><i></i><i></i><i></i></span><span class="dock-name">Work</span></a></li>
     <li><a class="dock-item" href="#art"><span class="obj obj--photo" aria-hidden="true"><i></i><i></i><i></i></span><span class="dock-name">Art</span></a></li>
@@ -1248,13 +1226,12 @@ html:not(.js) .win-bar { cursor: default; }
   function tidy() {
     order.forEach(function (id) { var a = apps[id]; a.zoomed = false; a.el.classList.remove("is-zoomed"); fit(a, true); });
   }
-  // Starting up: the address's window if it names one, or else the Read Me, with the terminal beside it where there is room.
+  // Starting up: the address's window if it names one, or else the terminal alone, which says hello.
   function start() {
     var want = resolve(location.hash);
     function done() { booted = true; }
-    if (want && want.id !== "readme") { open(want.id, { plain: true, quiet: true, at: want.at, then: done }); return; }
-    if (small.matches) { open("readme", { quiet: true, plain: true, then: done }); return; }
-    open("terminal", { quiet: true, then: function () { open("readme", { quiet: true, then: done }); } });
+    if (want) open(want.id, { plain: true, quiet: true, at: want.at, then: done });
+    else open("terminal", { quiet: true, plain: small.matches, then: done });
   }
 
   // a press anywhere on a window brings it forward; a press on its title bar takes hold of it
@@ -1530,7 +1507,7 @@ html:not(.js) .win-bar { cursor: default; }
         ["", "TYPE ONE OF THESE:", "", " HELLO    CATALOG", " RUN      LIST", " HOME     APPS", " COLOR    OPEN ART", ""].forEach(function (s) { out.push(say(s, 60)); });
       } else if (cmd === "APPS") {
         out.push(words);
-        ["", "ON THE SHELF:", "", " README   TERMINAL", " WORK     ART", " WOODIES  HOMEBASE", " NOW      MAIL", "", "TO OPEN: OPEN ART"].forEach(function (s) { out.push(say(s, 60)); });
+        ["", "ON THE SHELF:", "", " ABOUT    TERMINAL", " WORK     ART", " WOODIES  HOMEBASE", " NOW      MAIL", "", "TO OPEN: OPEN ART"].forEach(function (s) { out.push(say(s, 60)); });
       } else if (cmd === "OPEN" || cmd.indexOf("OPEN ") === 0) {       // a window, by its name on the shelf
         var id = NAMES[cmd.slice(4).replace(/\s+/g, "")];
         if (!id) out.push(say("?FILE NOT FOUND"), bell);
