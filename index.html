@@ -835,21 +835,33 @@ html:not(.js) .win-bar { cursor: default; }
         <form action="#" autocomplete="off"><input class="term-in" type="text" aria-label="Terminal. Type a command and press Enter. Try help." autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go"></form>
       </div>
       <p class="sr" id="term-log" aria-live="polite"></p>
-      <!-- How Chris works with agents: the terminal's subject. The terminal prints these chapters, read from here, so
+      <!-- How Chris designs with agents, for designers curious about prompting and designing: the terminal's subject. The terminal prints these chapters, read from here, so
            edit the words here. A chapter is a section: data-key is the command that prints it, data-what its line in
            the menu (17 letters at most), and each p or li is kept short enough to read on a screen 40 letters wide. -->
       <div class="doc term-guide" id="term-guide">
-        <h2>How I work with agents</h2>
-        <section data-key="rules" data-what="what I tell them">
-          <h3>Standing rules</h3>
-          <p>Every agent reads my rules before it does anything. One idea to a sentence. Active voice. Literal words. No filler.</p>
-          <p>Each project adds a file written for agents. It says what to edit, what never to add, and what I tried and turned down.</p>
-          <p>This site’s file says the mascot has no feet. I asked for that, so no agent draws them again.</p>
-          <p>If an answer drifts, I say one word: style. The agent rewrites it.</p>
+        <h2>How I design with agents</h2>
+        <section data-key="research" data-what="before anything">
+          <h3>Research first</h3>
+          <p>Research happens before anything else. Before a brief or a screen, agents go looking.</p>
+          <p>They read interviews with customers and the feedback people leave inside the product. They sort it by how much it hurts.</p>
+          <p>Then they study the problem and how others outside our product solve it.</p>
+          <p>I read what they find myself. The bet comes from people, not from a prompt.</p>
+        </section>
+        <section data-key="brief" data-what="start with words">
+          <h3>Start with words</h3>
+          <p>Prompting is writing a brief. With the research in hand, I write down who it is for, what hurts and what would feel right.</p>
+          <p>An agent builds what I describe. A vague brief gets a generic screen.</p>
+          <p>So the words come first, and the pixels follow them.</p>
+        </section>
+        <section data-key="taste" data-what="taste, written">
+          <h3>Taste, written down</h3>
+          <p>Every agent reads my rules before it does anything. Each project adds a file of its own.</p>
+          <p>The file says what I like, what never to add and what I tried and turned down.</p>
+          <p>This site’s file says one font, no rounded corners and a mascot with no feet. No agent adds them back.</p>
         </section>
         <section data-key="loop" data-what="seven stages">
           <h3>The loop</h3>
-          <p>Design work moves through seven stages. Each stage is a skill, written down once, and each leaves a file behind.</p>
+          <p>My design process has seven stages. Each stage is written down once, and each leaves a file behind.</p>
           <ol>
             <li>Bet: three bets, one contrary</li>
             <li>Landscape: how others solve it</li>
@@ -861,30 +873,23 @@ html:not(.js) .win-bar { cursor: default; }
           </ol>
           <p>A stage reads the file the last stage left, so no agent starts with nothing.</p>
         </section>
-        <section data-key="review" data-what="critics, no fixes">
-          <h3>Review</h3>
-          <p>I don’t ask one agent if the work is good. I send several reviewers. Each has one lane, and none sees the others.</p>
-          <p>They report findings, never fixes. A fault that several find on their own ranks first.</p>
-          <p>Then I judge each finding against the bet. Most get a no.</p>
+        <section data-key="build" data-what="make it real">
+          <h3>Make it real</h3>
+          <p>I don’t hand an agent a mockup to match. It builds a prototype that runs, and I react to the real thing.</p>
+          <p>Then I direct it in a few words. On this site I asked for Art to open larger, then for dark menus and title bars.</p>
+          <p>The agent shows its work in pictures of the page at real sizes. Nothing ships until I have seen it.</p>
         </section>
-        <section data-key="memory" data-what="corrections kept">
-          <h3>Memory</h3>
-          <p>When I correct an agent, it writes the correction down. One file to a correction.</p>
+        <section data-key="critique" data-what="critics, no fixes">
+          <h3>Critique</h3>
+          <p>I don’t ask one agent if the work is good. I send several critics. Each has one lane, and none sees the others.</p>
+          <p>They report faults, never fixes. A fault that several find on their own ranks first.</p>
+          <p>Then I judge each fault against the bet. Most get a no. The taste stays mine.</p>
+        </section>
+        <section data-key="memory" data-what="say it once">
+          <h3>Say it once</h3>
+          <p>When I correct an agent, it writes the correction down, one file to a correction.</p>
           <p>The next session reads them first, so I give a correction once.</p>
           <p>One of mine: never run an image model over my own art.</p>
-          <p>There are more than a hundred now.</p>
-        </section>
-        <section data-key="parallel" data-what="a branch a task">
-          <h3>In parallel</h3>
-          <p>One task, one branch, one copy of the repo. Several agents work at once, and none touches another’s files.</p>
-          <p>Each task comes back as a pull request. I read it before it lands.</p>
-          <p>This site was built that way.</p>
-        </section>
-        <section data-key="proof" data-what="show, don’t say">
-          <h3>Proof</h3>
-          <p>An agent that says done has to show it. It runs the page, takes pictures at real sizes and reads the console.</p>
-          <p>Where a script can check a rule, a script does. One fails any edit that uses a raw colour in place of a token.</p>
-          <p>Nothing is committed until I have seen it and said yes.</p>
         </section>
       </div>
       <div class="term-foot">
@@ -2480,13 +2485,14 @@ html:not(.js) .win-bar { cursor: default; }
     // A small face of the site's mascot, in letters, comes before a hint or a complaint.
     var EYES = { open: "[]", happy: "^^", star: "**", wide: "OO", shut: "--", cross: "><" };
     function face(eyes, mouth) { var e = EYES[eyes] || EYES.happy; return "[" + e[0] + (mouth || "_") + e[1] + "] "; }
-    // What the terminal is about: how Chris works with agents, a chapter at a time. The words are in the page
+    // What the terminal is about: how Chris designs with agents, a chapter at a time. The words are in the page
     // (#term-guide), so they are there without the script, and each chapter's key is a command that prints it.
     var GUIDE = all("#term-guide section").map(function (sec) {
       var n = 0;
       return { key: sec.getAttribute("data-key"), what: sec.getAttribute("data-what") || "", title: sec.querySelector("h3").textContent.replace(/\s+/g, " ").trim(),
         parts: all("p, li", sec).map(function (el) { var li = el.tagName === "LI"; return { s: (li ? ++n + " " : "") + el.textContent.replace(/\s+/g, " ").trim(), li: li }; }) };
     }), at = -1;                       // `at`: the chapter last printed, for `next`
+    var GUIDE_TITLE = (document.querySelector("#term-guide h2") || {}).textContent || "How I design with agents";
     function chapter(key) { for (var i = 0; i < GUIDE.length; i++) if (GUIDE[i].key === key) return i; return -1; }
     function tell(i) {                 // a chapter: its heading on a lit bar, its words, and a line to press for the one after
       var g = GUIDE[i], after = GUIDE[i + 1], out = [function () { at = i; busy(0, 400); return 60; }];
@@ -2495,7 +2501,7 @@ html:not(.js) .win-bar { cursor: default; }
         if (!(part.li && n && g.parts[n - 1].li)) out.push(say(""));
         wrap(plain(part.s), cols).forEach(function (l, at) { out.push(say(l, undefined, part.li && !at ? 1 : 0)); });
       });
-      out.push(say(""), after ? say(" next  " + after.title, 60, 0, { inv: 6, cmd: "next", dim: 6 }) : say(face("happy") + "That is all six. Again: menu", undefined, 0, { dim: 0 }));
+      out.push(say(""), after ? say(" next  " + after.title, 60, 0, { inv: 6, cmd: "next", dim: 6 }) : say(face("happy") + "That is all " + (["one", "two", "three", "four", "five", "six", "seven", "eight", "nine"][GUIDE.length - 1] || GUIDE.length) + ". Again: menu", undefined, 0, { dim: 0 }));
       return out;
     }
     GUIDE.forEach(function (g) { CMDS.push(g.key); });
@@ -2505,7 +2511,7 @@ html:not(.js) .win-bar { cursor: default; }
     function welcome() {
       var e = { ban: true, born: 0, shown: 0 }, out = [function () { e.born = performance.now(); buf.push(e); scroll = 0; busy(0, 500); return 40; }];
       for (var i = 0; i < 14; i++) out.push(function () { e.shown += CH; return 32; });       // the banner comes down the screen a line at a time
-      out.push(function () { e.shown = 1e5; if (log) log.textContent = "Hi, I'm Chris Wallace. Designer, technologist, founder."; return 0; }, say(""), say("How I work with agents", 60, 99), say(""));
+      out.push(function () { e.shown = 1e5; if (log) log.textContent = "Hi, I'm Chris Wallace. Designer, technologist, founder."; return 0; }, say(""), say(GUIDE_TITLE, 60, 99), say(""));
       MENU.forEach(function (m, i) { out.push(say(" " + (i + 1) + "  " + (m[1] + "         ").slice(0, 9) + m[2], 60, 0, { inv: 3, cmd: m[0], dim: 13 })); });
       return out;
     }
