@@ -555,6 +555,9 @@ html:not(.js) .gallery-keys, .gallery-rail { display: none; }
 .js img.piece { display: none; }
 .piece-failed canvas.piece { display: none; }
 .piece-failed img.piece { display: block; }
+/* zoomed, the window is as tall as the desktop: the piece is narrowed so all of it fits above its key, with no scrolling.
+   8rem is the room the window's padding, the gap and the "Draw another" key take. */
+#interplay.is-zoomed .piece { width: min(100%, calc((100dvh - var(--bar-h) - var(--dock-h) - 8rem) * 1212 / 1714)); }
 
 /* ---------- Now ---------- */
 /* A folder: a pane of things to open, each a picture with its name under it, as on a desktop of the 1980s.
