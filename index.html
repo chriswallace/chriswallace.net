@@ -397,15 +397,11 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 /* the wall of Woodies: ten across and ten down in one picture, shown two rows at a time, a row further every few seconds */
 .wall { aspect-ratio: 5 / 2; border: var(--line) solid var(--mist); background: #000 url(assets/images/woodies/sheet.webp) 0 0 / 200% auto; animation: wall 24s steps(8) infinite alternate; }
 @keyframes wall { to { background-position: 0 100%; } }
-.tally { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2); }
-.tally li { padding: var(--s2) var(--s3) var(--s3); border: var(--line) solid var(--moss); font: 400 var(--label-size)/1.5 var(--ui); color: var(--hush); }
-.tally b { display: block; font: 400 var(--display-size)/1.4 var(--ui); color: var(--sun); }
 .cast { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s6) var(--s4); }
 .cast > * + * { margin-top: 0; }
 .cast img { width: 100%; height: auto; border: var(--line) solid var(--mist); box-shadow: 4px 4px 0 var(--moss); }
 .cast .is-foe img { box-shadow: 4px 4px 0 var(--ember); }
 .cast b { display: block; margin-top: var(--s3); font-weight: 400; }
-.cast span { display: block; font: 400 var(--label-size)/1.5 var(--ui); color: var(--hush); }
 /* the eight regions: a strip that is pulled sideways, or stepped through with its keys */
 .lands-strip { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 86%; gap: var(--s3); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .lands-strip::-webkit-scrollbar { display: none; }
@@ -419,10 +415,6 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 .lands-keys button[aria-current] { border-color: var(--sun); background: var(--sun); color: var(--forest); }
 .loops { grid-template-columns: repeat(3, 1fr); }
 .loops video { width: 100%; height: auto; }
-.waymarks > * + * { margin-top: 0; }
-.waymarks li { padding: var(--s3) 0; border-top: var(--line) solid var(--pine); color: var(--hush); }
-.waymarks li:first-child { padding-top: 0; border-top: 0; }
-.waymarks b { display: block; font-weight: 400; color: var(--mist); }
 .tale .brood { margin-bottom: 0; }
 .tale .model { max-width: 20rem; }
 /* what is being built now: a card for each */
@@ -443,7 +435,7 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 .eq i:nth-child(5) { animation-duration: 1s; animation-delay: -0.5s; }
 @keyframes eq { from { transform: scaleY(0.2); } to { transform: scaleY(1); } }
 @container (max-width: 30rem) {
-  .tally, .cast { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cast { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lands-keys { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--s1); }      /* the eight keys keep to one row */
   .lands-keys button { width: auto; height: 40px; }
 }
@@ -892,7 +884,7 @@ html:not(.js) .win-bar { cursor: default; }
     <div class="win-body">
       <div class="work">
         <div class="work-head doc">
-          <h2 class="doc-lead">My professional journey is paved with curiosity and collaboration.</h2>
+          <h2 class="doc-lead">The products I designed, the latest first.</h2>
         </div>
         <nav class="work-rail" aria-label="Work, by company">
           <ul>
@@ -927,13 +919,13 @@ html:not(.js) .win-bar { cursor: default; }
           <article class="job" id="work-homebase">
             <div class="doc">
               <h3>Homebase</h3>
-              <p>Now I lead design for <a href="#homebase">Homebase Assistant</a>. The vision is to be an operational partner for small business owners.</p>
+              <p>Now I lead design for <a href="#homebase">Homebase Assistant</a>.</p>
               <p id="work-web">I’m also redesigning the Homebase web app, the place an owner runs the business from, and a new time clock for the browser.</p>
             </div>
             <section class="proj" id="work-assistant">
               <div class="doc">
                 <h4>Homebase Assistant</h4>
-                <p>The Assistant does the work that follows an answer. When a closing shift needs cover, it finds three people who can take it, asks them, and schedules the one who says yes.</p>
+                <p>When a closing shift needs cover, the Assistant finds three people who can take it, asks them, and schedules the one who says yes.</p>
               </div>
               <div class="job-plates">
                 <figure class="plate plate--fit film" data-auto>
@@ -946,19 +938,16 @@ html:not(.js) .win-bar { cursor: default; }
           <article class="job" id="roblox">
             <div class="doc">
               <h3>Roblox</h3>
-              <p>From characters to avatars: at <a href="https://www.roblox.com" target="_blank" rel="noopener">Roblox</a>, I designed avatar tools for 3D creators. I researched creator workflows and designed tools to meet their needs. My goal: less frustration, more creativity.</p>
+              <p>At <a href="https://www.roblox.com" target="_blank" rel="noopener">Roblox</a>, I designed avatar tools for 3D creators.</p>
             </div>
             <section class="proj" id="roblox-submit">
               <div class="doc">
                 <h4>One-click item submission</h4>
-                <p>Saving an item to Roblox took a creator many steps. I spent a few months learning where it went wrong, then proposed a new flow.</p>
-                <p>A creator saves every item at once, in one table, while the checks run in the background. A row opens in place to edit an item and its Marketplace listing, and says what is wrong when a check fails. The items can become an avatar bundle in the same window. One summary shows every fee before the creator submits.</p>
+                <p>Saving an item to Roblox took a creator many steps. I spent a few months learning where it went wrong, then designed and proposed a flow that saves every item at once, in one table, with the checks running behind it.</p>
               </div>
               <div class="job-plates">
                 <figure class="plate"><img src="assets/images/work/roblox/submit-table.webp" alt="A Save to Roblox window in Roblox Studio lists six clothing items in a table, each with its category, its type and the state of its checks" width="1920" height="1080" loading="lazy" decoding="async"></figure>
                 <figure class="plate"><img src="assets/images/work/roblox/submit-details.webp" alt="One row of the table opened into a form: the item’s title, description, category and type, with the avatar beside it" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/roblox/submit-market.webp" alt="The part of the form for the Marketplace: a price, how many may be sold, where it is sold and a thumbnail to upload" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/roblox/submit-errors.webp" alt="A row marked with two validation errors. A panel beside it names one, an invalid cage mesh setup, and says it cannot be fixed automatically" width="1920" height="1080" loading="lazy" decoding="async"></figure>
                 <figure class="plate"><img src="assets/images/work/roblox/submit-bundle.webp" alt="A second window makes an avatar bundle from the items: a name, a description and a body, hair, shoes, jacket and shirt picked from the list" width="1920" height="1080" loading="lazy" decoding="async"></figure>
                 <figure class="plate"><img src="assets/images/work/roblox/submit-summary.webp" alt="A publishing summary lists each item with its fee in Robux and a total, beside the avatar wearing the items, with Back and Submit keys" width="1920" height="1080" loading="lazy" decoding="async"></figure>
               </div>
@@ -973,8 +962,7 @@ html:not(.js) .win-bar { cursor: default; }
             <section class="proj" id="candy-marketplace">
               <div class="doc">
                 <h4>The marketplace, redesigned</h4>
-                <p>People could not tell what made a digital collectible worth owning. I redesigned the marketplace to teach that while it sells.</p>
-                <p>The homepage explains first and sells second. A drop shows each item with what is left and what it costs, and one card serves every listing in the marketplace. A new collector picks teams and characters to follow. A design system holds the pages together, on a desktop and on a phone.</p>
+                <p>People could not tell what made a digital collectible worth owning. I led the redesign of the homepage, the drops and the marketplace to show that while they sell, and a design system to hold them together on a desktop and a phone.</p>
               </div>
               <div class="job-plates">
                 <figure class="plate"><img src="assets/images/work/candy/home.webp" alt="The Candy homepage: comic covers and ballplayers over the line Join the world’s biggest and best community for licensed digital collectibles and games, then the partners’ logos" width="1920" height="1080" loading="lazy" decoding="async"></figure>
@@ -982,14 +970,12 @@ html:not(.js) .win-bar { cursor: default; }
                 <figure class="plate"><img src="assets/images/work/candy/market.webp" alt="The marketplace: a grid of baseball cards, each with its tier, its player and its price, under a search field and filters" width="1920" height="1080" loading="lazy" decoding="async"></figure>
                 <figure class="plate"><img src="assets/images/work/candy/mobile.webp" alt="Four phone screens: the homepage, the drops, the marketplace and a card’s edition details" width="1920" height="1080" loading="lazy" decoding="async"></figure>
                 <figure class="plate"><img src="assets/images/work/candy/onboarding.webp" alt="Three phone screens that ask a new collector to follow MLB teams and DC characters" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/candy/system.webp" alt="Form parts from the design system: text fields, search fields, menus, toggles, checkboxes and switches, each in its resting, focused and error states" width="1920" height="1080" loading="lazy" decoding="async"></figure>
               </div>
             </section>
             <section class="proj" id="candy-checkout">
               <div class="doc">
                 <h4>A checkout for physical items</h4>
-                <p>Some collectibles came paired with a physical item. I added shipping to the checkout without slowing the purchase down: paying and shipping take one step at a time.</p>
-                <p>A badge says whether the physical item is already claimed, so a later buyer knows what the sale includes. It launched as a pilot.</p>
+                <p>Some collectibles came with a physical item. I designed a checkout that adds shipping one step at a time, and a badge that says whether the item is already claimed. It launched as a pilot.</p>
               </div>
               <div class="job-plates">
                 <figure class="plate"><img src="assets/images/work/candy/checkout.webp" alt="Phones lying at an angle show the checkout for Catwoman: The Legacy Cowl number 1, marked Digital + Physical: a shipping address, a payment method, and Congratulations, you’re the proud new owner" width="1920" height="1080" loading="lazy" decoding="async"></figure>
@@ -1002,25 +988,21 @@ html:not(.js) .win-bar { cursor: default; }
             <section class="proj" id="candy-league">
               <div class="doc">
                 <h4>Candy League</h4>
-                <p>Candy League is a season of challenges for MLB collectors. Too few of them took part.</p>
-                <p>The redesign starts with a new logo. The landing page leads with the crowd, one line, and the rewards: what the top 50 collectors win.</p>
+                <p>Candy League is a season of challenges for MLB collectors, and too few of them took part. I led its redesign: a new logo, a landing page that leads with the crowd, and the rewards for the top 50.</p>
               </div>
               <div class="job-plates">
                 <figure class="plate"><img src="assets/images/work/candy/league-logo.webp" alt="The Candy League 2024 logo: gold letters outlined in green on a gold home plate" width="1920" height="1080" loading="lazy" decoding="async"></figure>
                 <figure class="plate"><img src="assets/images/work/candy/league-home.webp" alt="The Candy League landing page: the logo over a cheering crowd at a ballpark, with the line Grow your collection. Earn rewards." width="1920" height="1080" loading="lazy" decoding="async"></figure>
                 <figure class="plate"><img src="assets/images/work/candy/league-rewards.webp" alt="A panel named Leaderboard Legends lists what the top 50 collectors can win: Candy balance, custom highlights, Opening Day tickets, vaulted ICONs and signed items" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/candy/league-mobile.webp" alt="Three phone screens of the Candy League page: the logo and its Join key, the end of season rewards, and how the challenges work" width="1920" height="1080" loading="lazy" decoding="async"></figure>
               </div>
             </section>
             <section class="proj" id="candy-reader">
               <div class="doc">
                 <h4>Overdrive, a comic reader</h4>
-                <p>Candy sold digital comics with DC. I designed an interactive reader for them and built the prototype with Claude.</p>
-                <p>Overdrive borrows its interface from the Batcomputer, and every part is drawn in the same green line. A comic opens across two pages, or one panel at a time. Facts pop up on the page, such as where a villain first appeared. An x-ray shows what is under a page: the sketches, the inks and the alternate pages. I also designed puzzles that sit inside a comic. We left them out of the first prototype.</p>
+                <p>Candy sold digital comics with DC. I designed Overdrive, an interactive reader drawn in one green line after the Batcomputer, and built its prototype with Claude. Facts pop up on a page, and an x-ray shows the sketches under it.</p>
               </div>
               <div class="job-plates">
                 <figure class="plate"><img src="assets/images/work/candy/reader-hero.webp" alt="Three tablets in a row. The middle one reads Overdrive, interactive comic book reader, in green on a dark screen" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/candy/reader-library.webp" alt="The reader’s library: three rows of comic covers, named Free to read, Interactive comics and Batman" width="1920" height="1080" loading="lazy" decoding="async"></figure>
                 <figure class="plate"><img src="assets/images/work/candy/reader-comic.webp" alt="A Catwoman comic open across two pages, with the reader’s controls down the left edge" width="1920" height="1080" loading="lazy" decoding="async"></figure>
                 <figure class="plate"><img src="assets/images/work/candy/reader-facts.webp" alt="A Batman comic spread across two pages. Green rings mark faces in a crowd of villains, and green notes say where a villain first appeared" width="1920" height="1080" loading="lazy" decoding="async"></figure>
                 <figure class="plate"><img src="assets/images/work/candy/reader-xray.webp" alt="A Catwoman page with a green band across its top half. Inside the band the page shows as a line drawing" width="1920" height="1080" loading="lazy" decoding="async"></figure>
@@ -1031,8 +1013,7 @@ html:not(.js) .win-bar { cursor: default; }
             <section class="proj" id="candy-game">
               <div class="doc">
                 <h4>An MLB mobile game</h4>
-                <p>A game studio was to build an MLB mobile game that used collectibles as game pieces. I made the mockups and the prototype that set its flows and its look.</p>
-                <p>The prototype runs from the home screen into a league. A lineup is laid out on a ballfield, and a round sets two players against each other.</p>
+                <p>A game studio was to build an MLB game that used collectibles as game pieces. I made the mockups and the prototype that set its flows and its look.</p>
               </div>
               <div class="job-plates">
                 <figure class="plate"><img src="assets/images/work/candy/game.webp" alt="Five phones on bright green show the game: a batter over the modes League Play, The Minors, Arcade and Daily Challenges, a league’s members, a schedule and a lineup" width="1920" height="1080" loading="lazy" decoding="async"></figure>
@@ -1048,7 +1029,7 @@ html:not(.js) .win-bar { cursor: default; }
             <div class="doc">
               <h3>UltraDAO Studios</h3>
               <p>At UltraDAO Studios, I built a creative studio from scratch. We earned $2.6M with our first release. I’m more proud of how we worked: everyone brought their best ideas forward.</p>
-              <p>ULTRAPASS opens like a flower, one level at a time. These are its six levels.</p>
+              <p>ULTRAPASS opens like a flower, one level at a time.</p>
             </div>
             <div class="job-plates">
               <figure class="plate">
@@ -1068,7 +1049,6 @@ html:not(.js) .win-bar { cursor: default; }
             <div class="doc">
               <h3>Lift UX and 10up</h3>
               <p>In 2009, I founded Lift UX, a product design agency. Our Story Sync apps for The Walking Dead and Breaking Bad earned an Emmy nomination. Mad Men: The Fan Cut earned another.</p>
-              <p>Story Sync ran on a second screen, beside an episode. Mad Men: The Fan Cut asked fans to remake the first episode, scene by scene.</p>
             </div>
             <div class="job-plates">
               <!-- The short cut plays in the window. The showcase swaps in the whole film (`data-large`). -->
@@ -1083,18 +1063,14 @@ html:not(.js) .win-bar { cursor: default; }
             <section class="proj" id="dmv">
               <div class="doc">
                 <h4>California DMV</h4>
-                <p>In 2020 the pandemic was closing DMV field offices across California. At 10up, I led the UX, content and visual designers who redesigned its website, so people could do more online.</p>
-                <p>We studied how people used the old site, then rebuilt its structure and its words. The DMV got a new look, drawn from California’s roads, with brand guidelines for its colours and its type. In its first week the new site had more than 34 million page views and 2 million visitors. It won a State Government Experience special award.</p>
+                <p>In 2020 the pandemic was closing DMV field offices across California. At 10up, I led the UX, content and visual designers who redesigned its website, so people could do more online. We rebuilt its structure and its words, and gave it a new look drawn from California’s roads. In its first week it had more than 34 million page views.</p>
               </div>
               <div class="job-plates">
                 <figure class="plate"><img src="assets/images/work/dmv/home.webp" alt="The new DMV home page, with a drawing of the Golden Gate Bridge under the words How can we help you today, in front of the home page it replaced" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/dmv/process.webp" alt="Five boards of working files: a heat map of the old site, a map of its content, wireframes of a home page, page flows and a written specification" width="1920" height="1080" loading="lazy" decoding="async"></figure>
                 <figure class="plate"><img src="assets/images/work/dmv/illustrations.webp" alt="Three drawings in the site’s blues: the Golden Gate Bridge, a motorcycle on a coast road, and a car on Route 66" width="1920" height="1080" loading="lazy" decoding="async"></figure>
                 <figure class="plate"><img src="assets/images/work/dmv/brand.webp" alt="Pages of the DMV’s brand guidelines: its colours, its two typefaces and a page set in them" width="1920" height="1080" loading="lazy" decoding="async"></figure>
                 <figure class="plate"><img src="assets/images/work/dmv/office.webp" alt="The page for the Oakland field office: its hours for each day, a chart of how busy it is by the hour, wait times and the services it offers" width="1920" height="1080" loading="lazy" decoding="async"></figure>
                 <figure class="plate"><img src="assets/images/work/dmv/renew.webp" alt="The Renew your registration page on a phone and on a desktop, with a list of what to have ready before starting" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/dmv/realid.webp" alt="The REAL ID page: three numbered steps under the words Need a REAL ID? Here’s how, beside another page about REAL ID" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/dmv/results.webp" alt="The first week online: more than 34 million page views and 2 million visitors, the State Government Experience COVID-19 Special Award, and six tweets that praise the new site" width="1920" height="1080" loading="lazy" decoding="async"></figure>
               </div>
             </section>
           </article>
@@ -1463,16 +1439,10 @@ html:not(.js) .win-bar { cursor: default; }
             <div class="tale-words doc">
               <p class="tale-no">01 The collection</p>
               <h3>First there were 9,739 of them.</h3>
-              <p>No two Woodies are alike. Each one is put together from eleven kinds of trait, such as its wood, its hat and its mask.</p>
+              <p>No two Woodies are alike.</p>
             </div>
             <div class="tale-show">
               <div class="wall" role="img" aria-label="A wall of Woodies, no two alike"></div>
-              <ul class="tally">
-                <li><b>9,739</b> Woodies</li>
-                <li><b>11</b> kinds of trait</li>
-                <li><b>14</b> wear the Orange Cap, the rarest hat</li>
-                <li><b>12</b> wear the Dragon, the rarest mask</li>
-              </ul>
             </div>
           </section>
 
@@ -1480,18 +1450,15 @@ html:not(.js) .win-bar { cursor: default; }
             <div class="tale-words doc">
               <p class="tale-no">02 The story</p>
               <h3>Then they got a story.</h3>
-              <p>Once, a tribe of magical trees played and laughed together every day.</p>
-              <p>One evening a man known only as The Logger chopped them all down and hauled them away. Arden was the last tree standing. He had his forest friends gnaw through his trunk, so he could go and look for the others.</p>
-              <p>Merkle, the mother tree, guards Wondermist. Her magic turned each falling tree into a Woodie. Oak Arrow led a search party, each of its members adopted a Woodie, and the Woodies went to live all over the world.</p>
               <p><a href="https://woodiesofficial.com/lore" target="_blank" rel="noopener">Read the whole story</a></p>
             </div>
             <ul class="tale-show cast" aria-label="The cast">
-              <li><img src="assets/images/woodies/cast-arden.webp" alt="Arden, a young tree with a twig for a nose and a collar of flowers" width="400" height="400" loading="lazy" decoding="async"><b>Arden</b><span>The last tree standing</span></li>
-              <li><img src="assets/images/woodies/cast-willow.webp" alt="Willow, with long green leaves for hair" width="400" height="400" loading="lazy" decoding="async"><b>Willow</b><span>Arden’s best friend</span></li>
-              <li><img src="assets/images/woodies/cast-merkle.webp" alt="Merkle, a tree crowned with white blossom" width="400" height="400" loading="lazy" decoding="async"><b>Merkle</b><span>The mother tree</span></li>
-              <li><img src="assets/images/woodies/cast-oak-arrow.webp" alt="Oak Arrow, a stump with an axe left in it" width="400" height="400" loading="lazy" decoding="async"><b>Oak Arrow</b><span>Led the rescue</span></li>
-              <li><img src="assets/images/woodies/cast-yanu.webp" alt="Yanu, behind a red mask with horns" width="400" height="400" loading="lazy" decoding="async"><b>Yanu</b><span>The Mask Maker of Muckshire</span></li>
-              <li class="is-foe"><img src="assets/images/woodies/cast-logger.webp" alt="The Logger, a grey-haired man in a fur collar" width="400" height="400" loading="lazy" decoding="async"><b>The Logger</b><span>The man with the axe</span></li>
+              <li><img src="assets/images/woodies/cast-arden.webp" alt="Arden, a young tree with a twig for a nose and a collar of flowers" width="400" height="400" loading="lazy" decoding="async"><b>Arden</b></li>
+              <li><img src="assets/images/woodies/cast-willow.webp" alt="Willow, with long green leaves for hair" width="400" height="400" loading="lazy" decoding="async"><b>Willow</b></li>
+              <li><img src="assets/images/woodies/cast-merkle.webp" alt="Merkle, a tree crowned with white blossom" width="400" height="400" loading="lazy" decoding="async"><b>Merkle</b></li>
+              <li><img src="assets/images/woodies/cast-oak-arrow.webp" alt="Oak Arrow, a stump with an axe left in it" width="400" height="400" loading="lazy" decoding="async"><b>Oak Arrow</b></li>
+              <li><img src="assets/images/woodies/cast-yanu.webp" alt="Yanu, behind a red mask with horns" width="400" height="400" loading="lazy" decoding="async"><b>Yanu</b></li>
+              <li class="is-foe"><img src="assets/images/woodies/cast-logger.webp" alt="The Logger, a grey-haired man in a fur collar" width="400" height="400" loading="lazy" decoding="async"><b>The Logger</b></li>
             </ul>
           </section>
 
@@ -1499,18 +1466,17 @@ html:not(.js) .win-bar { cursor: default; }
             <div class="tale-words doc">
               <p class="tale-no">03 The world</p>
               <h3>The story needed a world.</h3>
-              <p>It has eight regions, from the old forest of Wondermist to the snow of Nevenia.</p>
             </div>
             <div class="tale-show lands">
               <ul class="lands-strip" tabindex="0" aria-label="The eight regions">
-              <li><figure><img src="assets/images/woodies/region-wondermist.webp" alt="Old trees with twisted trunks in blue light" width="1200" height="673" loading="lazy" decoding="async"><figcaption><b>Wondermist</b> Where Arden woke to stumps</figcaption></figure></li>
-              <li><figure><img src="assets/images/woodies/region-muckshire.webp" alt="A green bog with bare trees in the mist" width="1200" height="673" loading="lazy" decoding="async"><figcaption><b>Muckshire</b> Peat bogs, and Yanu’s masks</figcaption></figure></li>
-              <li><figure><img src="assets/images/woodies/region-samacaha.webp" alt="A stream under tall glowing mushrooms" width="1200" height="673" loading="lazy" decoding="async"><figcaption><b>Samacaha</b> Slow water, and a spirit in it</figcaption></figure></li>
-              <li><figure><img src="assets/images/woodies/region-aurumis.webp" alt="Sand, palms and still water under a low sun" width="1200" height="673" loading="lazy" decoding="async"><figcaption><b>Aurumis</b> Desert wind, carrying a voice</figcaption></figure></li>
-              <li><figure><img src="assets/images/woodies/region-embersteppe.webp" alt="Golden grass plains with a few trees" width="1200" height="673" loading="lazy" decoding="async"><figcaption><b>Embersteppe</b> Dry plains under a low sun</figcaption></figure></li>
-              <li><figure><img src="assets/images/woodies/region-verdantu.webp" alt="A jungle pool with a waterfall and red flowers" width="1200" height="673" loading="lazy" decoding="async"><figcaption><b>Verdantu</b> Green grown over the trail</figcaption></figure></li>
-              <li><figure><img src="assets/images/woodies/region-himmelriver.webp" alt="A river running down from snowy mountains" width="1200" height="673" loading="lazy" decoding="async"><figcaption><b>Himmelriver</b> High water, cold and fast</figcaption></figure></li>
-              <li><figure><img src="assets/images/woodies/region-nevenia.webp" alt="Snow and pines under a purple aurora" width="1200" height="673" loading="lazy" decoding="async"><figcaption><b>Nevenia</b> Snow, and quiet under it</figcaption></figure></li>
+              <li><figure><img src="assets/images/woodies/region-wondermist.webp" alt="Old trees with twisted trunks in blue light" width="1200" height="673" loading="lazy" decoding="async"><figcaption><b>Wondermist</b></figcaption></figure></li>
+              <li><figure><img src="assets/images/woodies/region-muckshire.webp" alt="A green bog with bare trees in the mist" width="1200" height="673" loading="lazy" decoding="async"><figcaption><b>Muckshire</b></figcaption></figure></li>
+              <li><figure><img src="assets/images/woodies/region-samacaha.webp" alt="A stream under tall glowing mushrooms" width="1200" height="673" loading="lazy" decoding="async"><figcaption><b>Samacaha</b></figcaption></figure></li>
+              <li><figure><img src="assets/images/woodies/region-aurumis.webp" alt="Sand, palms and still water under a low sun" width="1200" height="673" loading="lazy" decoding="async"><figcaption><b>Aurumis</b></figcaption></figure></li>
+              <li><figure><img src="assets/images/woodies/region-embersteppe.webp" alt="Golden grass plains with a few trees" width="1200" height="673" loading="lazy" decoding="async"><figcaption><b>Embersteppe</b></figcaption></figure></li>
+              <li><figure><img src="assets/images/woodies/region-verdantu.webp" alt="A jungle pool with a waterfall and red flowers" width="1200" height="673" loading="lazy" decoding="async"><figcaption><b>Verdantu</b></figcaption></figure></li>
+              <li><figure><img src="assets/images/woodies/region-himmelriver.webp" alt="A river running down from snowy mountains" width="1200" height="673" loading="lazy" decoding="async"><figcaption><b>Himmelriver</b></figcaption></figure></li>
+              <li><figure><img src="assets/images/woodies/region-nevenia.webp" alt="Snow and pines under a purple aurora" width="1200" height="673" loading="lazy" decoding="async"><figcaption><b>Nevenia</b></figcaption></figure></li>
               </ul>
               <p class="lands-keys" hidden></p>
             </div>
@@ -1520,7 +1486,7 @@ html:not(.js) .win-bar { cursor: default; }
             <div class="tale-words doc">
               <p class="tale-no">04 The film</p>
               <h3>Then a film.</h3>
-              <p><a href="https://www.youtube.com/watch?v=encMCWoBc3o" target="_blank" rel="noopener">Woodies: Origin</a> tells how it began. We made it with Woodblock, an animation studio in Germany. It was an official selection at the Aesthetica Short Film Festival in 2023.</p>
+              <p><a href="https://www.youtube.com/watch?v=encMCWoBc3o" target="_blank" rel="noopener">Woodies: Origin</a> tells how it began. We made it with Woodblock, an animation studio in Germany.</p>
             </div>
             <div class="tale-show">
               <!-- The whole film, with its sound. It is 22 MB, so nothing of it is fetched until play is pressed. -->
@@ -1543,7 +1509,7 @@ html:not(.js) .win-bar { cursor: default; }
             <div class="tale-words doc">
               <p class="tale-no">05 In 3D</p>
               <h3>Then they stood up.</h3>
-              <p>Every Woodie has a 3D body. We released them as characters for the metaverse.</p>
+              <p>Every Woodie has a 3D body.</p>
             </div>
             <div class="tale-show">
               <figure class="model">
@@ -1555,8 +1521,10 @@ html:not(.js) .win-bar { cursor: default; }
 
           <section class="tale-part" id="woodies-way">
             <div class="tale-words doc">
-              <p class="tale-no">06 Along the way</p>
-              <h3>They kept turning up in new places.</h3>
+              <p class="tale-no">06 Stickers</p>
+              <h3>And stickers.</h3>
+            </div>
+            <div class="tale-show">
               <ul class="brood" aria-label="Five Woodies stickers">
                 <li><img src="assets/images/woodies/sticker-1.webp" alt="A Woodie sticker" width="501" height="501" loading="lazy" decoding="async"></li>
                 <li><img src="assets/images/woodies/sticker-2.webp" alt="A Woodie sticker" width="483" height="520" loading="lazy" decoding="async"></li>
@@ -1565,12 +1533,6 @@ html:not(.js) .win-bar { cursor: default; }
                 <li><img src="assets/images/woodies/sticker-5.webp" alt="A Woodie sticker" width="484" height="520" loading="lazy" decoding="async"></li>
               </ul>
             </div>
-            <ul class="tale-show waymarks">
-              <li><b>One Million Trees</b> Ten percent of the first sale went to Trees.org.</li>
-              <li><b>Fan art</b> A contest in October 2021.</li>
-              <li><b>Legends of Wondermist</b> Cards by guest artists, among them DesLucrece, Mike Shinoda, Diela Maharanie and Waxbones.</li>
-              <li><b>Woodies Weekend</b> A weekend together in Austria.</li>
-            </ul>
           </section>
 
           <section class="tale-part" id="woodies-now">
