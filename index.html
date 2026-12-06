@@ -3338,9 +3338,26 @@ html:not(.js) .win-bar { cursor: default; }
         var only = k.getAttribute("data-show-kind");
         if (only === "all") box.removeAttribute("data-only"); else box.setAttribute("data-only", only);
         kinds.forEach(function (x) { x.setAttribute("aria-pressed", String(x === k)); });
-        requestAnimationFrame(mark);
+        requestAnimationFrame(function () { trim(); mark(); });
       });
     });
+    // the list of years: a press leaves the contact sheet and jumps the feed to that year
+    links.forEach(function (a, i) {
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        var y = years[i];
+        if (!y) return;
+        if (box.classList.contains("is-sheet")) setSheet(false);
+        var body = app.body;                             // a jump, not a glide: the feed is tens of thousands of pixels long
+        body.scrollTop += y.getBoundingClientRect().top - body.getBoundingClientRect().top - 12;
+        mark();
+      });
+    });
+    // a year with nothing of the kind shown has no place in the feed, so its line leaves the list too
+    function trim() {
+      var only = box.getAttribute("data-only");
+      links.forEach(function (a, i) { a.parentNode.hidden = !years[i] || (!!only && !years[i].querySelector('.post[data-kind="' + only + '"]')); });
+    }
     sheetKey.addEventListener("click", function () { setSheet(sheetKey.getAttribute("aria-pressed") !== "true"); });
     win.querySelector(".gallery-shuffle").addEventListener("click", function () {
       var list = shown().filter(function (p) { return p !== lit; });
