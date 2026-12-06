@@ -49,6 +49,11 @@
   --paper: #161631;       /* the Art window: the Interplay piece's own paper */
   --tube: #00073f;        /* the terminal's screen: the page's blue at night */
   --glow: rgb(197 204 255 / 0.4);   /* the light round its letters */
+  --white: #ffffff;       /* fixed: the things on the shelf keep their white and blue wherever they stand */
+  --blue: #0019ff;
+  --chrome: #0e1024;      /* the dark chrome: the menu bar, the menus, the title bars, the windows and the shelf's tags */
+  --chrome-ink: #e6e9ff;  /* the words and rules on it */
+  --chrome-wash: #1f2350; /* a pressed or hovered row on it */
 
   /* type: one face for everything, a monospaced one drawn on a pixel grid of 11 to the em. The sizes are that grid
      at one, one and a half, and two times, and the lines are set wide apart (--lead). */
@@ -140,6 +145,18 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 #sky.is-on { opacity: 1; }
 #sky canvas { position: absolute; top: 0; left: 0; image-rendering: pixelated; }
 
+/* ---------- the chrome ---------- */
+/* The menu bar, its menus, the title bars, the windows that have no page of their own and the shelf's tags are dark.
+   Inside them --surface (the ground) and --signal (the ink) change places; the desktop keeps the page's blue. */
+.bar, .menu-list, .win-bar, .win:not([data-tone]), .dock-name {
+  color-scheme: dark;
+  --surface: var(--chrome);
+  --signal: var(--chrome-ink);
+  --wash: var(--chrome-wash);
+}
+.win:not([data-tone]) .win-body, .dock-name { color: var(--signal); }
+.obj { --surface: var(--white); --signal: var(--blue); }
+
 /* ---------- the menu bar ---------- */
 .bar {
   position: fixed;
@@ -166,7 +183,6 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 .menu-key[aria-expanded="true"] { background: var(--signal); color: var(--surface); }
 .menu-key:focus-visible, .menu-list :focus-visible, .bar-link:focus-visible { outline-offset: -2px; box-shadow: none; outline-color: var(--deep); }
 #pal { width: 33px; height: auto; image-rendering: pixelated; }
-.menu-key--pal[aria-expanded="true"] #pal { filter: invert(1) hue-rotate(180deg); }   /* the face goes white on blue with the rest of its key */
 
 .menu-list {
   position: absolute;
@@ -513,6 +529,15 @@ html:not(.js) .gallery-keys, .gallery-rail { display: none; }
 .gallery-sheet img { position: absolute; inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); object-fit: contain; }      /* the whole piece, small: never cut */
 .gallery.is-sheet .feed { display: none; }
 /* the showcase: the years down the left, and each piece larger */
+@container (min-width: 48rem) {
+  .gallery { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 0 var(--s8); }
+  .gallery-head { grid-column: 1 / -1; margin-bottom: var(--s8); }
+  .gallery-head > * { max-width: 44rem; }
+  .gallery-rail { display: block; position: sticky; top: var(--s4); align-self: start; font: 400 var(--label-size)/1.4 var(--ui); }
+  .gallery-sheet { grid-column: 2; margin-top: 0; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); }
+  .feed-year:first-child { margin-top: 0; }
+  .post-art { --tall: min(46rem, 70vh); }
+}
 .win[data-show].is-zoomed .gallery { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 0 var(--s12); max-width: 84rem; margin: 0 auto; padding: var(--s12) var(--s8) calc(var(--s12) * 2); }
 .win[data-show].is-zoomed .gallery-head { grid-column: 1 / -1; max-width: none; margin-bottom: var(--s8); }
 .win[data-show].is-zoomed .gallery-head > * { max-width: 44rem; }
@@ -595,7 +620,7 @@ img.obj--pic { object-fit: contain; }
 /* `--k` is how much a thing has grown (the script sets it from how near the pointer is). Its place widens with it. */
 .dock-item { position: relative; display: grid; justify-items: center; gap: var(--s2); width: calc(var(--cell) + var(--obj) * (var(--k, 1) - 1)); padding-bottom: 10px; font: 400 var(--small-size)/1 var(--ui); letter-spacing: 0.01em; color: var(--signal); text-decoration: none; user-select: none; -webkit-user-select: none; cursor: default; }   /* the arrow, not a hand: these are things on a desktop */
 .dock-name { padding: 2px 3px; background: var(--surface); outline: 1px solid var(--deep); white-space: nowrap; }   /* a tag, since the shelf has no panel behind it */
-.dock-item.is-front .dock-name { background: var(--deep); color: var(--surface); }
+.dock-item.is-front .dock-name { background: var(--signal); color: var(--surface); }
 .dock-item::after { content: ""; position: absolute; left: calc(50% - 3px); bottom: 0; width: 6px; height: 6px; outline: 1px solid transparent; }
 .dock-item.is-open::after { background: var(--live); outline-color: var(--deep); }           /* its window is open */
 .dock-item.is-front::after { left: calc(50% - 8px); width: 16px; }                             /* and in front: a longer lamp */
@@ -680,7 +705,7 @@ html:not(.js) .desk-icon { display: none; }
   .dock-item:hover .dock-name, .dock-item:focus-visible .dock-name { visibility: visible; }
   .dock-item.is-front .dock-name { background: var(--surface); color: var(--signal); }
   .desk-icon .dock-name { position: static; visibility: visible; transform: none; box-shadow: none; }      /* a thing on the desk keeps its name under it */
-  .desk-icon.is-front .dock-name { background: var(--deep); color: var(--surface); }
+  .desk-icon.is-front .dock-name { background: var(--signal); color: var(--surface); }
 }
 
 /* ---------- a small screen: a home screen of things, and one app at a time over the whole of it ---------- */
@@ -1081,8 +1106,8 @@ html:not(.js) .win-bar { cursor: default; }
 
   <!-- Art: the pieces that matter most, the ones Chris made and the ones he collected, in the order they were made.
        A feed: each post is one piece, whole, with a line about it. The keys under the opening line filter it, lay it
-       out as a contact sheet, or go to a piece at random. Zoomed, it is a showcase with the years down the left. -->
-  <section class="win" id="art" tabindex="-1" aria-labelledby="t-art" data-tone="paper" data-w="520" data-max="820" data-show>
+       out as a contact sheet, or go to a piece at random. It opens large (`data-big`), with the years down the left. -->
+  <section class="win" id="art" tabindex="-1" aria-labelledby="t-art" data-tone="paper" data-big data-show>
     <header class="win-bar"><button type="button" class="win-box win-close" aria-label="Close Art"></button><span class="win-title" id="t-art">Art</span><button type="button" class="win-box win-zoom" aria-label="Show Art on the whole screen" title="Full screen"></button></header>
     <div class="win-body">
       <div class="gallery">
@@ -1432,6 +1457,7 @@ html:not(.js) .win-bar { cursor: default; }
         <div class="tale-body">
           <div class="tale-head doc">
             <h2 class="doc-lead">We made <a href="https://woodiesofficial.com" target="_blank" rel="noopener">Woodies</a>, characters that began on the blockchain. Then they outgrew it.</h2>
+            <p>I organized a team of artists and engineers to create Woodies, a storytelling IP powered by the blockchain. It sold out in 30 minutes, earned $2.6M for artists and planted one million trees in sub-Saharan Africa.</p>
             <p class="work-tools"><button type="button" class="btn tale-key" aria-pressed="false">See it full screen</button></p>
           </div>
 
@@ -1932,7 +1958,7 @@ html:not(.js) .win-bar { cursor: default; }
     }
 
     function draw() {
-      var BODY = flipped ? SURFACE : SIGNAL, FACE = flipped ? SIGNAL : SURFACE;   // on its key while its menu is open, the colours change places
+      var BODY = SIGNAL, FACE = SURFACE;          // the page's blue and white, on the dark bar and on its pale key alike
       var surprised = Date.now() < joltUntil;
       var eyes = surprised ? "wide" : blinking ? "shut" : mood.eyes;
       var mouth = surprised ? "o" : mood.mouth;
@@ -2049,7 +2075,7 @@ html:not(.js) .win-bar { cursor: default; }
     var el = app.el, s = el.style;
     if (small.matches) { s.left = s.top = s.width = s.height = s.maxHeight = ""; return; }
     var dw = deskEl.clientWidth, dh = deskEl.clientHeight;
-    var big = el.hasAttribute("data-big");            // Work: most of the desktop, whatever is in it
+    var big = el.hasAttribute("data-big");            // Work and Art: most of the desktop, whatever is in it
     var w = big ? Math.min(1200, dw - 48) : Math.min(+el.getAttribute("data-w") || 440, dw - 24);
     s.width = w + "px";
     s.height = big ? (dh - 24) + "px" : "";
@@ -3282,7 +3308,7 @@ html:not(.js) .win-bar { cursor: default; }
   /* ---------- the Art feed ---------- */
   // The keys under its opening line show all the pieces, only the ones Chris made, or only the ones he collected;
   // lay them out as a contact sheet; or go to one at random. Up and down arrows (or j and k) step from post to post.
-  // A moving piece plays, silent, only while it is seen. Zoomed, a list of the years marks the one being read.
+  // A moving piece plays, silent, only while it is seen. Where Art is wide, a list of the years marks the one being read.
   (function () {
     var win = document.getElementById("art"), app = apps.art;
     if (!win || !app) return;
@@ -3338,12 +3364,13 @@ html:not(.js) .win-bar { cursor: default; }
     });
     function mark() {
       marking = 0;
-      if (!app.zoomed) return;
+      if (!links.length || !links[0].offsetWidth) return;          // the list shows only where Art is wide
       var top = app.body.getBoundingClientRect().top + 120, at = 0;
       years.forEach(function (y, i) { if (y && y.offsetParent !== null && y.getBoundingClientRect().top < top) at = i; });
       links.forEach(function (a, i) { if (i === at) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
     }
-    app.body.addEventListener("scroll", function () { if (app.zoomed && !marking) marking = requestAnimationFrame(mark); }, { passive: true });
+    app.body.addEventListener("scroll", function () { if (!marking) marking = requestAnimationFrame(mark); }, { passive: true });
+    hooks.open.art = function () { requestAnimationFrame(mark); };
     hooks.show.art = function (on) {
       var zb = win.querySelector(".win-zoom");
       if (zb) { zb.setAttribute("aria-label", on ? "Put Art back in its window" : "Show Art on the whole screen"); zb.title = on ? "Leave full screen" : "Full screen"; }
