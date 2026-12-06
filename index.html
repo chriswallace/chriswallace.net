@@ -49,6 +49,11 @@
   --paper: #161631;       /* the Art window: the Interplay piece's own paper */
   --tube: #00073f;        /* the terminal's screen: the page's blue at night */
   --glow: rgb(197 204 255 / 0.4);   /* the light round its letters */
+  --white: #ffffff;       /* fixed: the things on the shelf keep their white and blue wherever they stand */
+  --blue: #0019ff;
+  --chrome: #0e1024;      /* the dark chrome: the menu bar, the menus, the title bars, the windows and the shelf's tags */
+  --chrome-ink: #e6e9ff;  /* the words and rules on it */
+  --chrome-wash: #1f2350; /* a pressed or hovered row on it */
 
   /* type: one face for everything, a monospaced one drawn on a pixel grid of 11 to the em. The sizes are that grid
      at one, one and a half, and two times, and the lines are set wide apart (--lead). */
@@ -140,6 +145,18 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 #sky.is-on { opacity: 1; }
 #sky canvas { position: absolute; top: 0; left: 0; image-rendering: pixelated; }
 
+/* ---------- the chrome ---------- */
+/* The menu bar, its menus, the title bars, the windows that have no page of their own and the shelf's tags are dark.
+   Inside them --surface (the ground) and --signal (the ink) change places; the desktop keeps the page's blue. */
+.bar, .menu-list, .win-bar, .win:not([data-tone]), .dock-name {
+  color-scheme: dark;
+  --surface: var(--chrome);
+  --signal: var(--chrome-ink);
+  --wash: var(--chrome-wash);
+}
+.win:not([data-tone]) .win-body, .dock-name { color: var(--signal); }
+.obj { --surface: var(--white); --signal: var(--blue); }
+
 /* ---------- the menu bar ---------- */
 .bar {
   position: fixed;
@@ -166,7 +183,6 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 .menu-key[aria-expanded="true"] { background: var(--signal); color: var(--surface); }
 .menu-key:focus-visible, .menu-list :focus-visible, .bar-link:focus-visible { outline-offset: -2px; box-shadow: none; outline-color: var(--deep); }
 #pal { width: 33px; height: auto; image-rendering: pixelated; }
-.menu-key--pal[aria-expanded="true"] #pal { filter: invert(1) hue-rotate(180deg); }   /* the face goes white on blue with the rest of its key */
 
 .menu-list {
   position: absolute;
@@ -397,15 +413,11 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 /* the wall of Woodies: ten across and ten down in one picture, shown two rows at a time, a row further every few seconds */
 .wall { aspect-ratio: 5 / 2; border: var(--line) solid var(--mist); background: #000 url(assets/images/woodies/sheet.webp) 0 0 / 200% auto; animation: wall 24s steps(8) infinite alternate; }
 @keyframes wall { to { background-position: 0 100%; } }
-.tally { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2); }
-.tally li { padding: var(--s2) var(--s3) var(--s3); border: var(--line) solid var(--moss); font: 400 var(--label-size)/1.5 var(--ui); color: var(--hush); }
-.tally b { display: block; font: 400 var(--display-size)/1.4 var(--ui); color: var(--sun); }
 .cast { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s6) var(--s4); }
 .cast > * + * { margin-top: 0; }
 .cast img { width: 100%; height: auto; border: var(--line) solid var(--mist); box-shadow: 4px 4px 0 var(--moss); }
 .cast .is-foe img { box-shadow: 4px 4px 0 var(--ember); }
 .cast b { display: block; margin-top: var(--s3); font-weight: 400; }
-.cast span { display: block; font: 400 var(--label-size)/1.5 var(--ui); color: var(--hush); }
 /* the eight regions: a strip that is pulled sideways, or stepped through with its keys */
 .lands-strip { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 86%; gap: var(--s3); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .lands-strip::-webkit-scrollbar { display: none; }
@@ -419,10 +431,6 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 .lands-keys button[aria-current] { border-color: var(--sun); background: var(--sun); color: var(--forest); }
 .loops { grid-template-columns: repeat(3, 1fr); }
 .loops video { width: 100%; height: auto; }
-.waymarks > * + * { margin-top: 0; }
-.waymarks li { padding: var(--s3) 0; border-top: var(--line) solid var(--pine); color: var(--hush); }
-.waymarks li:first-child { padding-top: 0; border-top: 0; }
-.waymarks b { display: block; font-weight: 400; color: var(--mist); }
 .tale .brood { margin-bottom: 0; }
 .tale .model { max-width: 20rem; }
 /* what is being built now: a card for each */
@@ -443,7 +451,7 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 .eq i:nth-child(5) { animation-duration: 1s; animation-delay: -0.5s; }
 @keyframes eq { from { transform: scaleY(0.2); } to { transform: scaleY(1); } }
 @container (max-width: 30rem) {
-  .tally, .cast { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cast { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lands-keys { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--s1); }      /* the eight keys keep to one row */
   .lands-keys button { width: auto; height: 40px; }
 }
@@ -521,6 +529,15 @@ html:not(.js) .gallery-keys, .gallery-rail { display: none; }
 .gallery-sheet img { position: absolute; inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); object-fit: contain; }      /* the whole piece, small: never cut */
 .gallery.is-sheet .feed { display: none; }
 /* the showcase: the years down the left, and each piece larger */
+@container (min-width: 48rem) {
+  .gallery { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 0 var(--s8); }
+  .gallery-head { grid-column: 1 / -1; margin-bottom: var(--s8); }
+  .gallery-head > * { max-width: 44rem; }
+  .gallery-rail { display: block; position: sticky; top: var(--s4); align-self: start; font: 400 var(--label-size)/1.4 var(--ui); }
+  .gallery-sheet { grid-column: 2; margin-top: 0; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); }
+  .feed-year:first-child { margin-top: 0; }
+  .post-art { --tall: min(46rem, 70vh); }
+}
 .win[data-show].is-zoomed .gallery { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 0 var(--s12); max-width: 84rem; margin: 0 auto; padding: var(--s12) var(--s8) calc(var(--s12) * 2); }
 .win[data-show].is-zoomed .gallery-head { grid-column: 1 / -1; max-width: none; margin-bottom: var(--s8); }
 .win[data-show].is-zoomed .gallery-head > * { max-width: 44rem; }
@@ -603,7 +620,7 @@ img.obj--pic { object-fit: contain; }
 /* `--k` is how much a thing has grown (the script sets it from how near the pointer is). Its place widens with it. */
 .dock-item { position: relative; display: grid; justify-items: center; gap: var(--s2); width: calc(var(--cell) + var(--obj) * (var(--k, 1) - 1)); padding-bottom: 10px; font: 400 var(--small-size)/1 var(--ui); letter-spacing: 0.01em; color: var(--signal); text-decoration: none; user-select: none; -webkit-user-select: none; cursor: default; }   /* the arrow, not a hand: these are things on a desktop */
 .dock-name { padding: 2px 3px; background: var(--surface); outline: 1px solid var(--deep); white-space: nowrap; }   /* a tag, since the shelf has no panel behind it */
-.dock-item.is-front .dock-name { background: var(--deep); color: var(--surface); }
+.dock-item.is-front .dock-name { background: var(--signal); color: var(--surface); }
 .dock-item::after { content: ""; position: absolute; left: calc(50% - 3px); bottom: 0; width: 6px; height: 6px; outline: 1px solid transparent; }
 .dock-item.is-open::after { background: var(--live); outline-color: var(--deep); }           /* its window is open */
 .dock-item.is-front::after { left: calc(50% - 8px); width: 16px; }                             /* and in front: a longer lamp */
@@ -688,7 +705,7 @@ html:not(.js) .desk-icon { display: none; }
   .dock-item:hover .dock-name, .dock-item:focus-visible .dock-name { visibility: visible; }
   .dock-item.is-front .dock-name { background: var(--surface); color: var(--signal); }
   .desk-icon .dock-name { position: static; visibility: visible; transform: none; box-shadow: none; }      /* a thing on the desk keeps its name under it */
-  .desk-icon.is-front .dock-name { background: var(--deep); color: var(--surface); }
+  .desk-icon.is-front .dock-name { background: var(--signal); color: var(--surface); }
 }
 
 /* ---------- a small screen: a home screen of things, and one app at a time over the whole of it ---------- */
@@ -892,7 +909,7 @@ html:not(.js) .win-bar { cursor: default; }
     <div class="win-body">
       <div class="work">
         <div class="work-head doc">
-          <h2 class="doc-lead">My professional journey is paved with curiosity and collaboration.</h2>
+          <h2 class="doc-lead">The products I designed, the latest first.</h2>
         </div>
         <nav class="work-rail" aria-label="Work, by company">
           <ul>
@@ -927,13 +944,13 @@ html:not(.js) .win-bar { cursor: default; }
           <article class="job" id="work-homebase">
             <div class="doc">
               <h3>Homebase</h3>
-              <p>Now I lead design for <a href="#homebase">Homebase Assistant</a>. The vision is to be an operational partner for small business owners.</p>
+              <p>Now I lead design for <a href="#homebase">Homebase Assistant</a>.</p>
               <p id="work-web">I’m also redesigning the Homebase web app, the place an owner runs the business from, and a new time clock for the browser.</p>
             </div>
             <section class="proj" id="work-assistant">
               <div class="doc">
                 <h4>Homebase Assistant</h4>
-                <p>The Assistant does the work that follows an answer. When a closing shift needs cover, it finds three people who can take it, asks them, and schedules the one who says yes.</p>
+                <p>When a closing shift needs cover, the Assistant finds three people who can take it, asks them, and schedules the one who says yes.</p>
               </div>
               <div class="job-plates">
                 <figure class="plate plate--fit film" data-auto>
@@ -946,19 +963,16 @@ html:not(.js) .win-bar { cursor: default; }
           <article class="job" id="roblox">
             <div class="doc">
               <h3>Roblox</h3>
-              <p>From characters to avatars: at <a href="https://www.roblox.com" target="_blank" rel="noopener">Roblox</a>, I designed avatar tools for 3D creators. I researched creator workflows and designed tools to meet their needs. My goal: less frustration, more creativity.</p>
+              <p>At <a href="https://www.roblox.com" target="_blank" rel="noopener">Roblox</a>, I designed avatar tools for 3D creators.</p>
             </div>
             <section class="proj" id="roblox-submit">
               <div class="doc">
                 <h4>One-click item submission</h4>
-                <p>Saving an item to Roblox took a creator many steps. I spent a few months learning where it went wrong, then proposed a new flow.</p>
-                <p>A creator saves every item at once, in one table, while the checks run in the background. A row opens in place to edit an item and its Marketplace listing, and says what is wrong when a check fails. The items can become an avatar bundle in the same window. One summary shows every fee before the creator submits.</p>
+                <p>Saving an item to Roblox took a creator many steps. I spent a few months learning where it went wrong, then designed and proposed a flow that saves every item at once, in one table, with the checks running behind it.</p>
               </div>
               <div class="job-plates">
                 <figure class="plate"><img src="assets/images/work/roblox/submit-table.webp" alt="A Save to Roblox window in Roblox Studio lists six clothing items in a table, each with its category, its type and the state of its checks" width="1920" height="1080" loading="lazy" decoding="async"></figure>
                 <figure class="plate"><img src="assets/images/work/roblox/submit-details.webp" alt="One row of the table opened into a form: the item’s title, description, category and type, with the avatar beside it" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/roblox/submit-market.webp" alt="The part of the form for the Marketplace: a price, how many may be sold, where it is sold and a thumbnail to upload" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/roblox/submit-errors.webp" alt="A row marked with two validation errors. A panel beside it names one, an invalid cage mesh setup, and says it cannot be fixed automatically" width="1920" height="1080" loading="lazy" decoding="async"></figure>
                 <figure class="plate"><img src="assets/images/work/roblox/submit-bundle.webp" alt="A second window makes an avatar bundle from the items: a name, a description and a body, hair, shoes, jacket and shirt picked from the list" width="1920" height="1080" loading="lazy" decoding="async"></figure>
                 <figure class="plate"><img src="assets/images/work/roblox/submit-summary.webp" alt="A publishing summary lists each item with its fee in Robux and a total, beside the avatar wearing the items, with Back and Submit keys" width="1920" height="1080" loading="lazy" decoding="async"></figure>
               </div>
@@ -973,8 +987,7 @@ html:not(.js) .win-bar { cursor: default; }
             <section class="proj" id="candy-marketplace">
               <div class="doc">
                 <h4>The marketplace, redesigned</h4>
-                <p>People could not tell what made a digital collectible worth owning. I redesigned the marketplace to teach that while it sells.</p>
-                <p>The homepage explains first and sells second. A drop shows each item with what is left and what it costs, and one card serves every listing in the marketplace. A new collector picks teams and characters to follow. A design system holds the pages together, on a desktop and on a phone.</p>
+                <p>People could not tell what made a digital collectible worth owning. I led the redesign of the homepage, the drops and the marketplace to show that while they sell, and a design system to hold them together on a desktop and a phone.</p>
               </div>
               <div class="job-plates">
                 <figure class="plate"><img src="assets/images/work/candy/home.webp" alt="The Candy homepage: comic covers and ballplayers over the line Join the world’s biggest and best community for licensed digital collectibles and games, then the partners’ logos" width="1920" height="1080" loading="lazy" decoding="async"></figure>
@@ -982,14 +995,12 @@ html:not(.js) .win-bar { cursor: default; }
                 <figure class="plate"><img src="assets/images/work/candy/market.webp" alt="The marketplace: a grid of baseball cards, each with its tier, its player and its price, under a search field and filters" width="1920" height="1080" loading="lazy" decoding="async"></figure>
                 <figure class="plate"><img src="assets/images/work/candy/mobile.webp" alt="Four phone screens: the homepage, the drops, the marketplace and a card’s edition details" width="1920" height="1080" loading="lazy" decoding="async"></figure>
                 <figure class="plate"><img src="assets/images/work/candy/onboarding.webp" alt="Three phone screens that ask a new collector to follow MLB teams and DC characters" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/candy/system.webp" alt="Form parts from the design system: text fields, search fields, menus, toggles, checkboxes and switches, each in its resting, focused and error states" width="1920" height="1080" loading="lazy" decoding="async"></figure>
               </div>
             </section>
             <section class="proj" id="candy-checkout">
               <div class="doc">
                 <h4>A checkout for physical items</h4>
-                <p>Some collectibles came paired with a physical item. I added shipping to the checkout without slowing the purchase down: paying and shipping take one step at a time.</p>
-                <p>A badge says whether the physical item is already claimed, so a later buyer knows what the sale includes. It launched as a pilot.</p>
+                <p>Some collectibles came with a physical item. I designed a checkout that adds shipping one step at a time, and a badge that says whether the item is already claimed. It launched as a pilot.</p>
               </div>
               <div class="job-plates">
                 <figure class="plate"><img src="assets/images/work/candy/checkout.webp" alt="Phones lying at an angle show the checkout for Catwoman: The Legacy Cowl number 1, marked Digital + Physical: a shipping address, a payment method, and Congratulations, you’re the proud new owner" width="1920" height="1080" loading="lazy" decoding="async"></figure>
@@ -1002,25 +1013,21 @@ html:not(.js) .win-bar { cursor: default; }
             <section class="proj" id="candy-league">
               <div class="doc">
                 <h4>Candy League</h4>
-                <p>Candy League is a season of challenges for MLB collectors. Too few of them took part.</p>
-                <p>The redesign starts with a new logo. The landing page leads with the crowd, one line, and the rewards: what the top 50 collectors win.</p>
+                <p>Candy League is a season of challenges for MLB collectors, and too few of them took part. I led its redesign: a new logo, a landing page that leads with the crowd, and the rewards for the top 50.</p>
               </div>
               <div class="job-plates">
                 <figure class="plate"><img src="assets/images/work/candy/league-logo.webp" alt="The Candy League 2024 logo: gold letters outlined in green on a gold home plate" width="1920" height="1080" loading="lazy" decoding="async"></figure>
                 <figure class="plate"><img src="assets/images/work/candy/league-home.webp" alt="The Candy League landing page: the logo over a cheering crowd at a ballpark, with the line Grow your collection. Earn rewards." width="1920" height="1080" loading="lazy" decoding="async"></figure>
                 <figure class="plate"><img src="assets/images/work/candy/league-rewards.webp" alt="A panel named Leaderboard Legends lists what the top 50 collectors can win: Candy balance, custom highlights, Opening Day tickets, vaulted ICONs and signed items" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/candy/league-mobile.webp" alt="Three phone screens of the Candy League page: the logo and its Join key, the end of season rewards, and how the challenges work" width="1920" height="1080" loading="lazy" decoding="async"></figure>
               </div>
             </section>
             <section class="proj" id="candy-reader">
               <div class="doc">
                 <h4>Overdrive, a comic reader</h4>
-                <p>Candy sold digital comics with DC. I designed an interactive reader for them and built the prototype with Claude.</p>
-                <p>Overdrive borrows its interface from the Batcomputer, and every part is drawn in the same green line. A comic opens across two pages, or one panel at a time. Facts pop up on the page, such as where a villain first appeared. An x-ray shows what is under a page: the sketches, the inks and the alternate pages. I also designed puzzles that sit inside a comic. We left them out of the first prototype.</p>
+                <p>Candy sold digital comics with DC. I designed Overdrive, an interactive reader drawn in one green line after the Batcomputer, and built its prototype with Claude. Facts pop up on a page, and an x-ray shows the sketches under it.</p>
               </div>
               <div class="job-plates">
                 <figure class="plate"><img src="assets/images/work/candy/reader-hero.webp" alt="Three tablets in a row. The middle one reads Overdrive, interactive comic book reader, in green on a dark screen" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/candy/reader-library.webp" alt="The reader’s library: three rows of comic covers, named Free to read, Interactive comics and Batman" width="1920" height="1080" loading="lazy" decoding="async"></figure>
                 <figure class="plate"><img src="assets/images/work/candy/reader-comic.webp" alt="A Catwoman comic open across two pages, with the reader’s controls down the left edge" width="1920" height="1080" loading="lazy" decoding="async"></figure>
                 <figure class="plate"><img src="assets/images/work/candy/reader-facts.webp" alt="A Batman comic spread across two pages. Green rings mark faces in a crowd of villains, and green notes say where a villain first appeared" width="1920" height="1080" loading="lazy" decoding="async"></figure>
                 <figure class="plate"><img src="assets/images/work/candy/reader-xray.webp" alt="A Catwoman page with a green band across its top half. Inside the band the page shows as a line drawing" width="1920" height="1080" loading="lazy" decoding="async"></figure>
@@ -1031,8 +1038,7 @@ html:not(.js) .win-bar { cursor: default; }
             <section class="proj" id="candy-game">
               <div class="doc">
                 <h4>An MLB mobile game</h4>
-                <p>A game studio was to build an MLB mobile game that used collectibles as game pieces. I made the mockups and the prototype that set its flows and its look.</p>
-                <p>The prototype runs from the home screen into a league. A lineup is laid out on a ballfield, and a round sets two players against each other.</p>
+                <p>A game studio was to build an MLB game that used collectibles as game pieces. I made the mockups and the prototype that set its flows and its look.</p>
               </div>
               <div class="job-plates">
                 <figure class="plate"><img src="assets/images/work/candy/game.webp" alt="Five phones on bright green show the game: a batter over the modes League Play, The Minors, Arcade and Daily Challenges, a league’s members, a schedule and a lineup" width="1920" height="1080" loading="lazy" decoding="async"></figure>
@@ -1048,7 +1054,7 @@ html:not(.js) .win-bar { cursor: default; }
             <div class="doc">
               <h3>UltraDAO Studios</h3>
               <p>At UltraDAO Studios, I built a creative studio from scratch. We earned $2.6M with our first release. I’m more proud of how we worked: everyone brought their best ideas forward.</p>
-              <p>ULTRAPASS opens like a flower, one level at a time. These are its six levels.</p>
+              <p>ULTRAPASS opens like a flower, one level at a time.</p>
             </div>
             <div class="job-plates">
               <figure class="plate">
@@ -1068,7 +1074,6 @@ html:not(.js) .win-bar { cursor: default; }
             <div class="doc">
               <h3>Lift UX and 10up</h3>
               <p>In 2009, I founded Lift UX, a product design agency. Our Story Sync apps for The Walking Dead and Breaking Bad earned an Emmy nomination. Mad Men: The Fan Cut earned another.</p>
-              <p>Story Sync ran on a second screen, beside an episode. Mad Men: The Fan Cut asked fans to remake the first episode, scene by scene.</p>
             </div>
             <div class="job-plates">
               <!-- The short cut plays in the window. The showcase swaps in the whole film (`data-large`). -->
@@ -1083,18 +1088,14 @@ html:not(.js) .win-bar { cursor: default; }
             <section class="proj" id="dmv">
               <div class="doc">
                 <h4>California DMV</h4>
-                <p>In 2020 the pandemic was closing DMV field offices across California. At 10up, I led the UX, content and visual designers who redesigned its website, so people could do more online.</p>
-                <p>We studied how people used the old site, then rebuilt its structure and its words. The DMV got a new look, drawn from California’s roads, with brand guidelines for its colours and its type. In its first week the new site had more than 34 million page views and 2 million visitors. It won a State Government Experience special award.</p>
+                <p>In 2020 the pandemic was closing DMV field offices across California. At 10up, I led the UX, content and visual designers who redesigned its website, so people could do more online. We rebuilt its structure and its words, and gave it a new look drawn from California’s roads. In its first week it had more than 34 million page views.</p>
               </div>
               <div class="job-plates">
                 <figure class="plate"><img src="assets/images/work/dmv/home.webp" alt="The new DMV home page, with a drawing of the Golden Gate Bridge under the words How can we help you today, in front of the home page it replaced" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/dmv/process.webp" alt="Five boards of working files: a heat map of the old site, a map of its content, wireframes of a home page, page flows and a written specification" width="1920" height="1080" loading="lazy" decoding="async"></figure>
                 <figure class="plate"><img src="assets/images/work/dmv/illustrations.webp" alt="Three drawings in the site’s blues: the Golden Gate Bridge, a motorcycle on a coast road, and a car on Route 66" width="1920" height="1080" loading="lazy" decoding="async"></figure>
                 <figure class="plate"><img src="assets/images/work/dmv/brand.webp" alt="Pages of the DMV’s brand guidelines: its colours, its two typefaces and a page set in them" width="1920" height="1080" loading="lazy" decoding="async"></figure>
                 <figure class="plate"><img src="assets/images/work/dmv/office.webp" alt="The page for the Oakland field office: its hours for each day, a chart of how busy it is by the hour, wait times and the services it offers" width="1920" height="1080" loading="lazy" decoding="async"></figure>
                 <figure class="plate"><img src="assets/images/work/dmv/renew.webp" alt="The Renew your registration page on a phone and on a desktop, with a list of what to have ready before starting" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/dmv/realid.webp" alt="The REAL ID page: three numbered steps under the words Need a REAL ID? Here’s how, beside another page about REAL ID" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/dmv/results.webp" alt="The first week online: more than 34 million page views and 2 million visitors, the State Government Experience COVID-19 Special Award, and six tweets that praise the new site" width="1920" height="1080" loading="lazy" decoding="async"></figure>
               </div>
             </section>
           </article>
@@ -1105,14 +1106,14 @@ html:not(.js) .win-bar { cursor: default; }
 
   <!-- Art: the pieces that matter most, the ones Chris made and the ones he collected, in the order they were made.
        A feed: each post is one piece, whole, with a line about it. The keys under the opening line filter it, lay it
-       out as a contact sheet, or go to a piece at random. Zoomed, it is a showcase with the years down the left. -->
-  <section class="win" id="art" tabindex="-1" aria-labelledby="t-art" data-tone="paper" data-w="520" data-max="820" data-show>
+       out as a contact sheet, or go to a piece at random. It opens large (`data-big`), with the years down the left. -->
+  <section class="win" id="art" tabindex="-1" aria-labelledby="t-art" data-tone="paper" data-big data-show>
     <header class="win-bar"><button type="button" class="win-box win-close" aria-label="Close Art"></button><span class="win-title" id="t-art">Art</span><button type="button" class="win-box win-zoom" aria-label="Show Art on the whole screen" title="Full screen"></button></header>
     <div class="win-body">
       <div class="gallery">
         <div class="gallery-head doc">
           <h2 class="doc-lead">In 2021 I started to make art on the blockchain, and to collect it.</h2>
-          <p>These are the pieces that matter most to me, mine and other artists’, in the order they were made. 11 are mine and 15 are from my collection, which holds more than 5,000 pieces, almost all on Tezos.</p>
+          <p>These are the pieces that matter most to me, mine and other artists’, in the order they were made. 11 are mine. 15 are from my own collection, which holds more than 5,000 pieces, almost all on Tezos. 8 are from the collection of UltraDAO, on Ethereum.</p>
           <div class="gallery-keys" role="toolbar" aria-label="Show">
             <span class="seg" role="group" aria-label="Which pieces"><button type="button" class="key" data-show-kind="all" aria-pressed="true">All</button><button type="button" class="key" data-show-kind="made" aria-pressed="false">Made</button><button type="button" class="key" data-show-kind="collected" aria-pressed="false">Collected</button></span>
             <button type="button" class="key gallery-sheet-key" aria-pressed="false">Contact sheet</button>
@@ -1135,20 +1136,28 @@ html:not(.js) .win-bar { cursor: default; }
             <li><a href="#art-lieberman-curved-cones" data-kind="collected" title="Curved cones study, Zach Lieberman"><img src="assets/images/art/lieberman-curved-cones-s.webp" alt="" loading="lazy" decoding="async"></a></li>
             <li><a href="#art-glitch-fountain" data-kind="made" title="Glitch Fountain, Chris Wallace"><img src="assets/images/art/wallace-glitch-fountain-s.webp" alt="" loading="lazy" decoding="async"></a></li>
             <li><a href="#art-fluid-mass" data-kind="made" title="Fluid Mass, Chris Wallace"><img src="assets/images/art/wallace-fluid-mass-s.webp" alt="" loading="lazy" decoding="async"></a></li>
+            <li><a href="#art-strauss-colors-of-the-rockies" data-kind="collected" title="Colors of the Rockies, Ben Strauss"><img src="assets/images/art/strauss-colors-of-the-rockies-s.webp" alt="" loading="lazy" decoding="async"></a></li>
+            <li><a href="#art-onlygenerated-disentanglement-654" data-kind="collected" title="[Dis]entanglement #654, onlygenerated"><img src="assets/images/art/onlygenerated-disentanglement-654-s.webp" alt="" loading="lazy" decoding="async"></a></li>
             <li><a href="#art-rainbow-road-mono" data-kind="made" title="Rainbow Road (Monochromatic), Chris Wallace"><img src="assets/images/art/wallace-rainbow-road-mono-s.webp" alt="" loading="lazy" decoding="async"></a></li>
             <li><a href="#art-eboy-px-msk-s02" data-kind="collected" title="PX MSK S02, eBoy"><img src="assets/images/art/eboy-px-msk-s02-s.webp" alt="" loading="lazy" decoding="async"></a></li>
             <li><a href="#art-spored-iii" data-kind="made" title="Spored III, Chris Wallace"><img src="assets/images/art/wallace-spored-iii-s.webp" alt="" loading="lazy" decoding="async"></a></li>
             <li><a href="#art-remembrance-day-mono" data-kind="made" title="Remembrance Day (Monochrome), Chris Wallace"><img src="assets/images/art/wallace-remembrance-day-mono-s.webp" alt="" loading="lazy" decoding="async"></a></li>
+            <li><a href="#art-moore-snow-days-nyc-31" data-kind="collected" title="Snow Days In NYC - 31, Killian Moore"><img src="assets/images/art/moore-snow-days-nyc-31-s.webp" alt="" loading="lazy" decoding="async"></a></li>
             <li><a href="#art-pasma-chaos-candy" data-kind="collected" title="Chaos Candy Plasma Vent, Piter Pasma"><img src="assets/images/art/pasma-chaos-candy-s.webp" alt="" loading="lazy" decoding="async"></a></li>
             <li><a href="#art-watz-nshards" data-kind="collected" title="NShards03AB-B 008, Marius Watz"><img src="assets/images/art/watz-nshards-s.webp" alt="" loading="lazy" decoding="async"></a></li>
+            <li><a href="#art-ano-silent-movie-000" data-kind="collected" title="ANO映画 - 'A Silent Movie' #000, ANO"><img src="assets/images/art/ano-silent-movie-000-s.webp" alt="" loading="lazy" decoding="async"></a></li>
+            <li><a href="#art-kumas-lost-paradise-41" data-kind="collected" title="Lost Paradise #41 (Windows), Rizacan Kumas"><img src="assets/images/art/kumas-lost-paradise-41-s.webp" alt="" loading="lazy" decoding="async"></a></li>
             <li><a href="#art-soria-contrapuntos-500" data-kind="collected" title="contrapuntos #500, Marcelo Soria-Rodríguez"><img src="assets/images/art/soria-contrapuntos-500-s.webp" alt="" loading="lazy" decoding="async"></a></li>
             <li><a href="#art-mapan-dragons-489" data-kind="collected" title="Dragons #489, William Mapan"><img src="assets/images/art/mapan-dragons-489-s.webp" alt="" loading="lazy" decoding="async"></a></li>
             <li><a href="#art-zancan-garden-monoliths-125" data-kind="collected" title="Garden, Monoliths #125, zancan"><img src="assets/images/art/zancan-garden-monoliths-125-s.webp" alt="" loading="lazy" decoding="async"></a></li>
             <li><a href="#art-akten-hello-world" data-kind="collected" title="Hello, World!, Memo Akten"><img src="assets/images/art/akten-hello-world-s.webp" alt="" loading="lazy" decoding="async"></a></li>
             <li><a href="#art-chaos-theory-001" data-kind="made" title="Chaos Theory 001, Chris Wallace"><img src="assets/images/art/wallace-chaos-theory-001-s.webp" alt="" loading="lazy" decoding="async"></a></li>
+            <li><a href="#art-cherniak-dead-ringers-edition" data-kind="collected" title="Dead Ringers: Edition, Dmitri Cherniak"><img src="assets/images/art/cherniak-dead-ringers-edition-s.webp" alt="" loading="lazy" decoding="async"></a></li>
+            <li><a href="#art-aggott-honsch-thereidoscope-135" data-kind="collected" title="Thereidoscope #135, Daïm Aggott-Hönsch"><img src="assets/images/art/aggott-honsch-thereidoscope-135-s.webp" alt="" loading="lazy" decoding="async"></a></li>
             <li><a href="#art-asendorf-nazca-109" data-kind="collected" title="NAZCA #109, Kim Asendorf"><img src="assets/images/art/asendorf-nazca-109-s.webp" alt="" loading="lazy" decoding="async"></a></li>
             <li><a href="#art-velitchkova-horizontes-375" data-kind="collected" title="horizon(te)s #375, Iskra Velitchkova"><img src="assets/images/art/velitchkova-horizontes-375-s.webp" alt="" loading="lazy" decoding="async"></a></li>
             <li><a href="#art-elrondur" data-kind="made" title="Elrondur, Chris Wallace"><img src="assets/images/art/wallace-elrondur-s.webp" alt="" loading="lazy" decoding="async"></a></li>
+            <li><a href="#art-yatreda-sadeos" data-kind="collected" title="Sadéos #46/75, Yatreda"><img src="assets/images/art/yatreda-sadeos-s.webp" alt="" loading="lazy" decoding="async"></a></li>
             <li><a href="#art-poole-acequia-219" data-kind="collected" title="Acequia #219, Rich Poole"><img src="assets/images/art/poole-acequia-219-s.webp" alt="" loading="lazy" decoding="async"></a></li>
             <li><a href="#art-geometry-of-rain-1" data-kind="made" title="The Geometry of Rain #1, Chris Wallace"><img src="assets/images/art/wallace-geometry-of-rain-1-s.webp" alt="" loading="lazy" decoding="async"></a></li>
             <li><a href="#art-geometry-of-rain-8" data-kind="made" title="The Geometry of Rain #8, Chris Wallace"><img src="assets/images/art/wallace-geometry-of-rain-8-s.webp" alt="" loading="lazy" decoding="async"></a></li>
@@ -1158,114 +1167,149 @@ html:not(.js) .win-bar { cursor: default; }
         <div class="feed">
           <section class="feed-year" id="art-2021" aria-labelledby="art-2021-h">
             <h3 class="feed-when" id="art-2021-h">2021</h3>
-            <p class="feed-intro">I minted my first pieces on hic et nunc, a market on Tezos, in April 2021. I collected there from the start, most of all artists who draw with code.</p>
+            <p class="feed-intro">I minted my first pieces on hic et nunc, a market on Tezos, in April 2021. I collected there from the start, most of all artists who draw with code. On Ethereum, UltraDAO collected photographs as well.</p>
             <article class="post" id="art-vanhoutte-ward-99" data-kind="collected" aria-labelledby="art-vanhoutte-ward-99-t">
-              <p class="post-head"><span class="post-tag">Collected</span> <span class="post-who">Frederik Vanhoutte</span><span class="post-n">01 / 26</span></p>
+              <p class="post-head"><span class="post-tag">Collected</span> <span class="post-who">Frederik Vanhoutte</span><span class="post-n">01 / 34</span></p>
               <figure class="post-art"><img class="" src="assets/images/art/vanhoutte-ward-99.webp" alt="A tower of small white, purple and red blocks rises on a black ground" style="--r: 1" width="1400" height="1400" loading="lazy" decoding="async"></figure>
               <h4 class="post-title" id="art-vanhoutte-ward-99-t">Ward 99</h4>
               <p class="post-cap">A generative still by Frederik Vanhoutte, from an edition of 10.</p>
               <p class="post-foot"><a class="post-go" href="https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/3686" target="_blank" rel="noopener">See it on objkt</a></p>
             </article>
             <article class="post" id="art-lia-sync" data-kind="collected" aria-labelledby="art-lia-sync-t">
-              <p class="post-head"><span class="post-tag">Collected</span> <span class="post-who">LIA</span><span class="post-n">02 / 26</span></p>
+              <p class="post-head"><span class="post-tag">Collected</span> <span class="post-who">LIA</span><span class="post-n">02 / 34</span></p>
               <figure class="post-art"><img class="" src="assets/images/art/lia-sync.webp" alt="Black and white rings and curves overlap like records on a turntable" style="--r: 1" width="1400" height="1400" loading="lazy" decoding="async"></figure>
               <h4 class="post-title" id="art-lia-sync-t">Sync [var. 01]</h4>
               <p class="post-cap">LIA has made art with software since the 1990s. Sync is from an edition of 36.</p>
               <p class="post-foot"><a class="post-go" href="https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/29775" target="_blank" rel="noopener">See it on objkt</a></p>
             </article>
             <article class="post" id="art-deslauriers-ranges02" data-kind="collected" aria-labelledby="art-deslauriers-ranges02-t">
-              <p class="post-head"><span class="post-tag">Collected</span> <span class="post-who">Matt DesLauriers</span><span class="post-n">03 / 26</span></p>
+              <p class="post-head"><span class="post-tag">Collected</span> <span class="post-who">Matt DesLauriers</span><span class="post-n">03 / 34</span></p>
               <figure class="post-art"><video class="post-loop is-px" src="assets/video/art/deslauriers-ranges02.mp4" poster="assets/images/art/deslauriers-ranges02.webp" muted loop playsinline preload="none" style="--r: 1" width="1024" height="1024" aria-label="A loop of black lines on red-orange that rise into a range of peaks"></video></figure>
               <h4 class="post-title" id="art-deslauriers-ranges02-t">RANGES02</h4>
               <p class="post-cap">A loop by Matt DesLauriers, from an edition of 50.</p>
               <p class="post-foot"><a class="post-go" href="https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/72424" target="_blank" rel="noopener">See it on objkt</a></p>
             </article>
             <article class="post" id="art-me-and-my-demons" data-kind="made" aria-labelledby="art-me-and-my-demons-t">
-              <p class="post-head"><span class="post-tag">Made</span> <span class="post-who">Chris Wallace</span><span class="post-n">04 / 26</span></p>
+              <p class="post-head"><span class="post-tag">Made</span> <span class="post-who">Chris Wallace</span><span class="post-n">04 / 34</span></p>
               <figure class="post-art"><img class="" src="assets/images/art/wallace-me-and-my-demons.webp" alt="A figure with a red, crossed-out face rises from black and red lines, with small faces around it" style="--r: 1.3333" width="1400" height="1050" loading="lazy" decoding="async"></figure>
               <h4 class="post-title" id="art-me-and-my-demons-t">Me and My Demons</h4>
               <p class="post-cap">My first digital painting, made in Procreate. I auctioned it on Twitter before I had painted it.</p>
               <p class="post-foot"><a class="post-go" href="https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/94105" target="_blank" rel="noopener">See it on objkt</a></p>
             </article>
             <article class="post" id="art-lieberman-curved-cones" data-kind="collected" aria-labelledby="art-lieberman-curved-cones-t">
-              <p class="post-head"><span class="post-tag">Collected</span> <span class="post-who">Zach Lieberman</span><span class="post-n">05 / 26</span></p>
+              <p class="post-head"><span class="post-tag">Collected</span> <span class="post-who">Zach Lieberman</span><span class="post-n">05 / 34</span></p>
               <figure class="post-art"><img class="" src="assets/images/art/lieberman-curved-cones.webp" alt="Soft cones of colour curve into each other on a pale ground" style="--r: 0.7656" width="784" height="1024" loading="lazy" decoding="async"></figure>
               <h4 class="post-title" id="art-lieberman-curved-cones-t">Curved cones study</h4>
               <p class="post-cap">A study by Zach Lieberman, an artist and a co-creator of openFrameworks.</p>
               <p class="post-foot"><a class="post-go" href="https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/114456" target="_blank" rel="noopener">See it on objkt</a></p>
             </article>
             <article class="post" id="art-glitch-fountain" data-kind="made" aria-labelledby="art-glitch-fountain-t">
-              <p class="post-head"><span class="post-tag">Made</span> <span class="post-who">Chris Wallace</span><span class="post-n">06 / 26</span></p>
+              <p class="post-head"><span class="post-tag">Made</span> <span class="post-who">Chris Wallace</span><span class="post-n">06 / 34</span></p>
               <figure class="post-art"><video class="post-loop" src="assets/video/art/wallace-glitch-fountain.mp4" poster="assets/images/art/wallace-glitch-fountain.webp" muted loop playsinline preload="none" style="--r: 1.4988" width="1280" height="854" aria-label="A loop of broken colour that spills down the screen like water"></video></figure>
               <h4 class="post-title" id="art-glitch-fountain-t">Glitch Fountain</h4>
               <p class="post-cap">A fountain that is broken. A loop, from an edition of 10.</p>
               <p class="post-foot"><a class="post-go" href="https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/130228" target="_blank" rel="noopener">See it on objkt</a></p>
             </article>
             <article class="post" id="art-fluid-mass" data-kind="made" aria-labelledby="art-fluid-mass-t">
-              <p class="post-head"><span class="post-tag">Made</span> <span class="post-who">Chris Wallace</span><span class="post-n">07 / 26</span></p>
+              <p class="post-head"><span class="post-tag">Made</span> <span class="post-who">Chris Wallace</span><span class="post-n">07 / 34</span></p>
               <figure class="post-art"><video class="post-loop" src="assets/video/art/wallace-fluid-mass.mp4" poster="assets/images/art/wallace-fluid-mass.webp" muted loop playsinline preload="none" style="--r: 1" width="960" height="960" aria-label="A black sphere turns and ripples in a pale space"></video></figure>
               <h4 class="post-title" id="art-fluid-mass-t">Fluid Mass</h4>
               <p class="post-cap">An audiovisual piece made with @dominosmusic. It plays here without its sound.</p>
               <p class="post-foot"><a class="post-go" href="https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/140083" target="_blank" rel="noopener">See it on objkt</a></p>
             </article>
+            <article class="post" id="art-strauss-colors-of-the-rockies" data-kind="collected" data-from="ultradao" aria-labelledby="art-strauss-colors-of-the-rockies-t">
+              <p class="post-head"><span class="post-tag">UltraDAO</span> <span class="post-who">Ben Strauss</span><span class="post-n">08 / 34</span></p>
+              <figure class="post-art"><img class="" src="assets/images/art/strauss-colors-of-the-rockies.webp" alt="Aspens in orange and gold below grey peaks and a lake, in Rocky Mountain National Park" style="--r: 0.8" width="1120" height="1400" loading="lazy" decoding="async"></figure>
+              <h4 class="post-title" id="art-strauss-colors-of-the-rockies-t">Colors of the Rockies</h4>
+              <p class="post-cap">Ben Strauss went back to this valley every autumn for years to catch the aspens at their peak.</p>
+              <p class="post-foot"><a class="post-go" href="https://opensea.io/assets/ethereum/0x495f947276749Ce646f68AC8c248420045cb7b5e/101111490258408939254544205357255046878941167446700691935148845092392423915620" target="_blank" rel="noopener">See it on OpenSea</a></p>
+            </article>
+            <article class="post" id="art-onlygenerated-disentanglement-654" data-kind="collected" data-from="ultradao" aria-labelledby="art-onlygenerated-disentanglement-654-t">
+              <p class="post-head"><span class="post-tag">UltraDAO</span> <span class="post-who">onlygenerated</span><span class="post-n">09 / 34</span></p>
+              <figure class="post-art"><img class="" src="assets/images/art/onlygenerated-disentanglement-654.webp" alt="Coloured threads cross and knot between two rows of dots on a pink and violet ground" style="--r: 1" width="1400" height="1400" loading="lazy" decoding="async"></figure>
+              <h4 class="post-title" id="art-onlygenerated-disentanglement-654-t">[Dis]entanglement #654</h4>
+              <p class="post-cap">An Art Blocks series about the threads that tie two people together, and how they come apart.</p>
+              <p class="post-foot"><a class="post-go" href="https://opensea.io/assets/ethereum/0xa7d8d9ef8D8Ce8992Df33D8b8CF4Aebabd5bD270/97000654" target="_blank" rel="noopener">See it on OpenSea</a></p>
+            </article>
             <article class="post" id="art-rainbow-road-mono" data-kind="made" aria-labelledby="art-rainbow-road-mono-t">
-              <p class="post-head"><span class="post-tag">Made</span> <span class="post-who">Chris Wallace</span><span class="post-n">08 / 26</span></p>
+              <p class="post-head"><span class="post-tag">Made</span> <span class="post-who">Chris Wallace</span><span class="post-n">10 / 34</span></p>
               <figure class="post-art"><img class="" src="assets/images/art/wallace-rainbow-road-mono.webp" alt="Grey and white particles stream in waves, from a photo of a crosswalk" style="--r: 0.6133" width="628" height="1024" loading="lazy" decoding="async"></figure>
               <h4 class="post-title" id="art-rainbow-road-mono-t">Rainbow Road (Monochromatic)</h4>
               <p class="post-cap">A particle painting I made in Houdini from a photo of a crosswalk.</p>
               <p class="post-foot"><a class="post-go" href="https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/176140" target="_blank" rel="noopener">See it on objkt</a></p>
             </article>
             <article class="post" id="art-eboy-px-msk-s02" data-kind="collected" aria-labelledby="art-eboy-px-msk-s02-t">
-              <p class="post-head"><span class="post-tag">Collected</span> <span class="post-who">eBoy</span><span class="post-n">09 / 26</span></p>
+              <p class="post-head"><span class="post-tag">Collected</span> <span class="post-who">eBoy</span><span class="post-n">11 / 34</span></p>
               <figure class="post-art"><img class="is-px" src="assets/images/art/eboy-px-msk-s02.webp" alt="A pixel drawing of a tall, ornate tower with a red star at its top" style="--r: 0.4615" width="576" height="1248" loading="lazy" decoding="async"></figure>
               <h4 class="post-title" id="art-eboy-px-msk-s02-t">PX MSK S02</h4>
               <p class="post-cap">eBoy have drawn cities in pixels since 1997. This is from an edition of 24.</p>
               <p class="post-foot"><a class="post-go" href="https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/179328" target="_blank" rel="noopener">See it on objkt</a></p>
             </article>
             <article class="post" id="art-spored-iii" data-kind="made" aria-labelledby="art-spored-iii-t">
-              <p class="post-head"><span class="post-tag">Made</span> <span class="post-who">Chris Wallace</span><span class="post-n">10 / 26</span></p>
+              <p class="post-head"><span class="post-tag">Made</span> <span class="post-who">Chris Wallace</span><span class="post-n">12 / 34</span></p>
               <figure class="post-art"><img class="" src="assets/images/art/wallace-spored-iii.webp" alt="Swirls of bright colour on deep blue, like spores seen under a microscope" style="--r: 0.9355" width="958" height="1024" loading="lazy" decoding="async"></figure>
               <h4 class="post-title" id="art-spored-iii-t">Spored III</h4>
               <p class="post-cap">The third of four generative paintings I made in Houdini from an abstract painting.</p>
               <p class="post-foot"><a class="post-go" href="https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/188454" target="_blank" rel="noopener">See it on objkt</a></p>
             </article>
             <article class="post" id="art-remembrance-day-mono" data-kind="made" aria-labelledby="art-remembrance-day-mono-t">
-              <p class="post-head"><span class="post-tag">Made</span> <span class="post-who">Chris Wallace</span><span class="post-n">11 / 26</span></p>
+              <p class="post-head"><span class="post-tag">Made</span> <span class="post-who">Chris Wallace</span><span class="post-n">13 / 34</span></p>
               <figure class="post-art"><img class="" src="assets/images/art/wallace-remembrance-day-mono.webp" alt="The carved west door of Westminster Abbey in black and white, with one figure in red" style="--r: 0.5898" width="604" height="1024" loading="lazy" decoding="async"></figure>
               <h4 class="post-title" id="art-remembrance-day-mono-t">Remembrance Day (Monochrome)</h4>
               <p class="post-cap">My photograph of Westminster Abbey on Remembrance Day in 2017, in black and white with its one red figure.</p>
               <p class="post-foot"><a class="post-go" href="https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/198190" target="_blank" rel="noopener">See it on objkt</a></p>
             </article>
+            <article class="post" id="art-moore-snow-days-nyc-31" data-kind="collected" data-from="ultradao" aria-labelledby="art-moore-snow-days-nyc-31-t">
+              <p class="post-head"><span class="post-tag">UltraDAO</span> <span class="post-who">Killian Moore</span><span class="post-n">14 / 34</span></p>
+              <figure class="post-art"><img class="" src="assets/images/art/moore-snow-days-nyc-31.webp" alt="A lone walker crosses under the arches of a stone bridge in Central Park in a snowstorm" style="--r: 0.5629" width="788" height="1400" loading="lazy" decoding="async"></figure>
+              <h4 class="post-title" id="art-moore-snow-days-nyc-31-t">Snow Days In NYC - 31</h4>
+              <p class="post-cap">From a series of New Yorkers walking through snowstorms, shot over six years.</p>
+              <p class="post-foot"><a class="post-go" href="https://opensea.io/assets/ethereum/0x495f947276749Ce646f68AC8c248420045cb7b5e/12819158553627544868076531571685730081638998677666379521274269316493787267073" target="_blank" rel="noopener">See it on OpenSea</a></p>
+            </article>
             <article class="post" id="art-pasma-chaos-candy" data-kind="collected" aria-labelledby="art-pasma-chaos-candy-t">
-              <p class="post-head"><span class="post-tag">Collected</span> <span class="post-who">Piter Pasma</span><span class="post-n">12 / 26</span></p>
+              <p class="post-head"><span class="post-tag">Collected</span> <span class="post-who">Piter Pasma</span><span class="post-n">15 / 34</span></p>
               <figure class="post-art"><img class="" src="assets/images/art/pasma-chaos-candy.webp" alt="Orange ribbons twist out of a dark hole in a grey ground" style="--r: 1" width="1024" height="1024" loading="lazy" decoding="async"></figure>
               <h4 class="post-title" id="art-pasma-chaos-candy-t">Chaos Candy Plasma Vent</h4>
               <p class="post-cap">A generative still by Piter Pasma, from an edition of 21.</p>
               <p class="post-foot"><a class="post-go" href="https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/210858" target="_blank" rel="noopener">See it on objkt</a></p>
             </article>
             <article class="post" id="art-watz-nshards" data-kind="collected" aria-labelledby="art-watz-nshards-t">
-              <p class="post-head"><span class="post-tag">Collected</span> <span class="post-who">Marius Watz</span><span class="post-n">13 / 26</span></p>
+              <p class="post-head"><span class="post-tag">Collected</span> <span class="post-who">Marius Watz</span><span class="post-n">16 / 34</span></p>
               <figure class="post-art"><img class="" src="assets/images/art/watz-nshards.webp" alt="Bright shards of colour break across a pale vertical ground" style="--r: 0.5625" width="576" height="1024" loading="lazy" decoding="async"></figure>
               <h4 class="post-title" id="art-watz-nshards-t">NShards03AB-B 008</h4>
               <p class="post-cap">Marius Watz has made generative art since the early 2000s. This is from an edition of 12.</p>
               <p class="post-foot"><a class="post-go" href="https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/234826" target="_blank" rel="noopener">See it on objkt</a></p>
             </article>
+            <article class="post" id="art-ano-silent-movie-000" data-kind="collected" data-from="ultradao" aria-labelledby="art-ano-silent-movie-000-t">
+              <p class="post-head"><span class="post-tag">UltraDAO</span> <span class="post-who">ANO</span><span class="post-n">17 / 34</span></p>
+              <figure class="post-art"><img class="" src="assets/images/art/ano-silent-movie-000.webp" alt="Three frames stacked like film: Shibuya at night in neon, a blurred figure walking, and a crowded crossing" style="--r: 0.8" width="1120" height="1400" loading="lazy" decoding="async"></figure>
+              <h4 class="post-title" id="art-ano-silent-movie-000-t">ANO映画 - 'A Silent Movie' #000</h4>
+              <p class="post-cap">Three frames of Shibuya at night, shot in 2017 and 2021, set one over another like film.</p>
+              <p class="post-foot"><a class="post-go" href="https://opensea.io/assets/ethereum/0x495f947276749Ce646f68AC8c248420045cb7b5e/96599056969813892104353962931903654795432609941709159220094717574687844466707" target="_blank" rel="noopener">See it on OpenSea</a></p>
+            </article>
+            <article class="post" id="art-kumas-lost-paradise-41" data-kind="collected" data-from="ultradao" aria-labelledby="art-kumas-lost-paradise-41-t">
+              <p class="post-head"><span class="post-tag">UltraDAO</span> <span class="post-who">Rizacan Kumas</span><span class="post-n">18 / 34</span></p>
+              <figure class="post-art"><img class="" src="assets/images/art/kumas-lost-paradise-41.webp" alt="Lake Urmia, pale and flat under a blue sky, seen through the windows of a dark, rotting ship" style="--r: 1.4989" width="1400" height="934" loading="lazy" decoding="async"></figure>
+              <h4 class="post-title" id="art-kumas-lost-paradise-41-t">Lost Paradise #41 (Windows)</h4>
+              <p class="post-cap">Lake Urmia in Iran, seen through the windows of a rotting ship.</p>
+              <p class="post-foot"><a class="post-go" href="https://opensea.io/assets/ethereum/0x253185EfAF3bf203FE9E899205b88fC433843017/47" target="_blank" rel="noopener">See it on OpenSea</a></p>
+            </article>
             <article class="post" id="art-soria-contrapuntos-500" data-kind="collected" aria-labelledby="art-soria-contrapuntos-500-t">
-              <p class="post-head"><span class="post-tag">Collected</span> <span class="post-who">Marcelo Soria-Rodríguez</span><span class="post-n">14 / 26</span></p>
+              <p class="post-head"><span class="post-tag">Collected</span> <span class="post-who">Marcelo Soria-Rodríguez</span><span class="post-n">19 / 34</span></p>
               <figure class="post-art"><img class="" src="assets/images/art/soria-contrapuntos-500.webp" alt="Hundreds of thin vertical bars in many colours, packed side by side" style="--r: 1" width="1400" height="1400" loading="lazy" decoding="async"></figure>
               <h4 class="post-title" id="art-soria-contrapuntos-500-t">contrapuntos #500</h4>
               <p class="post-cap">contrapuntos by Marcelo Soria-Rodríguez, from the first months of fx(hash), where each output of the code is one of a kind.</p>
               <p class="post-foot"><a class="post-go" href="https://objkt.com/tokens/KT1KEa8z6vWXDJrVqtMrAeDVzsvxat3kHaCE/43527" target="_blank" rel="noopener">See it on objkt</a></p>
             </article>
             <article class="post" id="art-mapan-dragons-489" data-kind="collected" aria-labelledby="art-mapan-dragons-489-t">
-              <p class="post-head"><span class="post-tag">Collected</span> <span class="post-who">William Mapan</span><span class="post-n">15 / 26</span></p>
+              <p class="post-head"><span class="post-tag">Collected</span> <span class="post-who">William Mapan</span><span class="post-n">20 / 34</span></p>
               <figure class="post-art"><img class="" src="assets/images/art/mapan-dragons-489.webp" alt="Long strokes of many colours sweep across the picture like brushwork" style="--r: 1" width="800" height="800" loading="lazy" decoding="async"></figure>
               <h4 class="post-title" id="art-mapan-dragons-489-t">Dragons #489</h4>
               <p class="post-cap">Dragons by William Mapan, also from the first months of fx(hash).</p>
               <p class="post-foot"><a class="post-go" href="https://objkt.com/tokens/KT1KEa8z6vWXDJrVqtMrAeDVzsvxat3kHaCE/131031" target="_blank" rel="noopener">See it on objkt</a></p>
             </article>
             <article class="post" id="art-zancan-garden-monoliths-125" data-kind="collected" aria-labelledby="art-zancan-garden-monoliths-125-t">
-              <p class="post-head"><span class="post-tag">Collected</span> <span class="post-who">zancan</span><span class="post-n">16 / 26</span></p>
+              <p class="post-head"><span class="post-tag">Collected</span> <span class="post-who">zancan</span><span class="post-n">21 / 34</span></p>
               <figure class="post-art"><img class="" src="assets/images/art/zancan-garden-monoliths-125.webp" alt="A dense drawing of grass and leaves in black line on pale green, with a tall stone standing in it" style="--r: 1" width="1024" height="1024" loading="lazy" decoding="async"></figure>
               <h4 class="post-title" id="art-zancan-garden-monoliths-125-t">Garden, Monoliths #125</h4>
               <p class="post-cap">Garden, Monoliths by zancan, who draws gardens with code.</p>
@@ -1276,42 +1320,63 @@ html:not(.js) .win-bar { cursor: default; }
             <h3 class="feed-when" id="art-2022-h">2022</h3>
             <p class="feed-intro">Collecting turned to long-form generative art: one artist’s code, and hundreds of outputs that no one has seen before they are minted.</p>
             <article class="post" id="art-akten-hello-world" data-kind="collected" aria-labelledby="art-akten-hello-world-t">
-              <p class="post-head"><span class="post-tag">Collected</span> <span class="post-who">Memo Akten</span><span class="post-n">17 / 26</span></p>
+              <p class="post-head"><span class="post-tag">Collected</span> <span class="post-who">Memo Akten</span><span class="post-n">22 / 34</span></p>
               <figure class="post-art"><video class="post-loop" src="assets/video/art/akten-hello-world.mp4" poster="assets/images/art/akten-hello-world.webp" muted loop playsinline preload="none" style="--r: 1" width="512" height="512" aria-label="Blurred bands of white, grey and dark blue drift and slowly change"></video></figure>
               <h4 class="post-title" id="art-akten-hello-world-t">Hello, World!</h4>
               <p class="post-cap">Hello, World! by Memo Akten, an artist who works with AI. A film, from an edition of 32.</p>
               <p class="post-foot"><a class="post-go" href="https://objkt.com/tokens/KT1LjmAdYQCLBjwv4S2oFkEzyHVkomAf5MrW/390" target="_blank" rel="noopener">See it on objkt</a></p>
             </article>
             <article class="post" id="art-chaos-theory-001" data-kind="made" aria-labelledby="art-chaos-theory-001-t">
-              <p class="post-head"><span class="post-tag">Made</span> <span class="post-who">Chris Wallace</span><span class="post-n">18 / 26</span></p>
+              <p class="post-head"><span class="post-tag">Made</span> <span class="post-who">Chris Wallace</span><span class="post-n">23 / 34</span></p>
               <figure class="post-art"><img class="" src="assets/images/art/wallace-chaos-theory-001.webp" alt="A swirl of purple, white and black particles on a pale grey ground" style="--r: 0.6" width="480" height="800" loading="lazy" decoding="async"></figure>
               <h4 class="post-title" id="art-chaos-theory-001-t">Chaos Theory 001</h4>
               <p class="post-cap">A particle simulation of cubes. A small change in the numbers gives a very different result.</p>
               <p class="post-foot"><a class="post-go" href="https://objkt.com/tokens/KT1LjmAdYQCLBjwv4S2oFkEzyHVkomAf5MrW/952" target="_blank" rel="noopener">See it on objkt</a></p>
             </article>
+            <article class="post" id="art-cherniak-dead-ringers-edition" data-kind="collected" data-from="ultradao" aria-labelledby="art-cherniak-dead-ringers-edition-t">
+              <p class="post-head"><span class="post-tag">UltraDAO</span> <span class="post-who">Dmitri Cherniak</span><span class="post-n">24 / 34</span></p>
+              <figure class="post-art"><img class="" src="assets/images/art/cherniak-dead-ringers-edition.webp" alt="Thirty small black and white drawings of circles and lines joined in knots, in a grid of five by six" style="--r: 0.6671" width="934" height="1400" loading="lazy" decoding="async"></figure>
+              <h4 class="post-title" id="art-cherniak-dead-ringers-edition-t">Dead Ringers: Edition</h4>
+              <p class="post-cap">Every day in January 2022 Cherniak sent a new output to a random address that no one can open. This edition gathers all 30.</p>
+              <p class="post-foot"><a class="post-go" href="https://opensea.io/assets/ethereum/0xC4c377565a4b9EB6e657c2422Bd33b6E4859b041/1" target="_blank" rel="noopener">See it on OpenSea</a></p>
+            </article>
+            <article class="post" id="art-aggott-honsch-thereidoscope-135" data-kind="collected" data-from="ultradao" aria-labelledby="art-aggott-honsch-thereidoscope-135-t">
+              <p class="post-head"><span class="post-tag">UltraDAO</span> <span class="post-who">Daïm Aggott-Hönsch</span><span class="post-n">25 / 34</span></p>
+              <figure class="post-art"><img class="" src="assets/images/art/aggott-honsch-thereidoscope-135.webp" alt="A burst of red, pink and cream dots spreads out from a pale centre" style="--r: 1" width="1400" height="1400" loading="lazy" decoding="async"></figure>
+              <h4 class="post-title" id="art-aggott-honsch-thereidoscope-135-t">Thereidoscope #135</h4>
+              <p class="post-cap">An Art Blocks series that draws creatures its artist finds living in the complex plane.</p>
+              <p class="post-foot"><a class="post-go" href="https://opensea.io/assets/ethereum/0xa7d8d9ef8D8Ce8992Df33D8b8CF4Aebabd5bD270/264000135" target="_blank" rel="noopener">See it on OpenSea</a></p>
+            </article>
             <article class="post" id="art-asendorf-nazca-109" data-kind="collected" aria-labelledby="art-asendorf-nazca-109-t">
-              <p class="post-head"><span class="post-tag">Collected</span> <span class="post-who">Kim Asendorf</span><span class="post-n">19 / 26</span></p>
+              <p class="post-head"><span class="post-tag">Collected</span> <span class="post-who">Kim Asendorf</span><span class="post-n">26 / 34</span></p>
               <figure class="post-art"><img class="is-px" src="assets/images/art/asendorf-nazca-109.webp" alt="White marks and small numbers scattered on black, like a map seen from the air" style="--r: 1" width="1200" height="1200" loading="lazy" decoding="async"></figure>
               <h4 class="post-title" id="art-asendorf-nazca-109-t">NAZCA #109</h4>
               <p class="post-cap">NAZCA by Kim Asendorf, who is known for pixel sorting.</p>
               <p class="post-foot"><a class="post-go" href="https://objkt.com/tokens/KT1U6EHmNxJTkvaWJ4ThczG4FSDaHC21ssvi/964783" target="_blank" rel="noopener">See it on objkt</a></p>
             </article>
             <article class="post" id="art-velitchkova-horizontes-375" data-kind="collected" aria-labelledby="art-velitchkova-horizontes-375-t">
-              <p class="post-head"><span class="post-tag">Collected</span> <span class="post-who">Iskra Velitchkova</span><span class="post-n">20 / 26</span></p>
+              <p class="post-head"><span class="post-tag">Collected</span> <span class="post-who">Iskra Velitchkova</span><span class="post-n">27 / 34</span></p>
               <figure class="post-art"><img class="" src="assets/images/art/velitchkova-horizontes-375.webp" alt="A room of warm orange light with tall coloured panels standing in it" style="--r: 1.1986" width="1400" height="1168" loading="lazy" decoding="async"></figure>
               <h4 class="post-title" id="art-velitchkova-horizontes-375-t">horizon(te)s #375</h4>
               <p class="post-cap">horizon(te)s by Iskra Velitchkova.</p>
               <p class="post-foot"><a class="post-go" href="https://objkt.com/tokens/KT1U6EHmNxJTkvaWJ4ThczG4FSDaHC21ssvi/976236" target="_blank" rel="noopener">See it on objkt</a></p>
             </article>
             <article class="post" id="art-elrondur" data-kind="made" aria-labelledby="art-elrondur-t">
-              <p class="post-head"><span class="post-tag">Made</span> <span class="post-who">Chris Wallace</span><span class="post-n">21 / 26</span></p>
+              <p class="post-head"><span class="post-tag">Made</span> <span class="post-who">Chris Wallace</span><span class="post-n">28 / 34</span></p>
               <figure class="post-art"><img class="" src="assets/images/art/wallace-elrondur.webp" alt="Soft orange spheres float and overlap in an orange space" style="--r: 1" width="1400" height="1400" loading="lazy" decoding="async"></figure>
               <h4 class="post-title" id="art-elrondur-t">Elrondur</h4>
               <p class="post-cap">Structures floating in the space between.</p>
               <p class="post-foot"><a class="post-go" href="https://objkt.com/tokens/KT1LjmAdYQCLBjwv4S2oFkEzyHVkomAf5MrW/26684" target="_blank" rel="noopener">See it on objkt</a></p>
             </article>
+            <article class="post" id="art-yatreda-sadeos" data-kind="collected" data-from="ultradao" aria-labelledby="art-yatreda-sadeos-t">
+              <p class="post-head"><span class="post-tag">UltraDAO</span> <span class="post-who">Yatreda</span><span class="post-n">29 / 34</span></p>
+              <figure class="post-art"><video class="post-loop" src="assets/video/art/yatreda-sadeos.mp4" poster="assets/images/art/yatreda-sadeos.webp" muted loop playsinline preload="none" style="--r: 0.5629" width="788" height="1400" aria-label="A warrior in white sits on a wooden boat with a shield and a spear, in black and white, in a carved wooden frame"></video></figure>
+              <h4 class="post-title" id="art-yatreda-sadeos-t">Sadéos #46/75</h4>
+              <p class="post-cap">A motion portrait from Yatreda’s series Andromeda of Aethiopia, in an edition of 75.</p>
+              <p class="post-foot"><a class="post-go" href="https://opensea.io/assets/ethereum/0xa2830b0519aB246A52A85Ba09cF0F11f36b105db/471" target="_blank" rel="noopener">See it on OpenSea</a></p>
+            </article>
             <article class="post" id="art-poole-acequia-219" data-kind="collected" aria-labelledby="art-poole-acequia-219-t">
-              <p class="post-head"><span class="post-tag">Collected</span> <span class="post-who">Rich Poole</span><span class="post-n">22 / 26</span></p>
+              <p class="post-head"><span class="post-tag">Collected</span> <span class="post-who">Rich Poole</span><span class="post-n">30 / 34</span></p>
               <figure class="post-art"><img class="" src="assets/images/art/poole-acequia-219.webp" alt="Blue isometric blocks stack into a pattern of stairs and channels on a pale ground" style="--r: 0.6671" width="934" height="1400" loading="lazy" decoding="async"></figure>
               <h4 class="post-title" id="art-poole-acequia-219-t">Acequia #219</h4>
               <p class="post-cap">Acequia by Rich Poole.</p>
@@ -1322,21 +1387,21 @@ html:not(.js) .win-bar { cursor: default; }
             <h3 class="feed-when" id="art-2023-h">2023</h3>
             <p class="feed-intro">Then I began to write code for my own pieces, with GPT-4 beside me.</p>
             <article class="post" id="art-geometry-of-rain-1" data-kind="made" aria-labelledby="art-geometry-of-rain-1-t">
-              <p class="post-head"><span class="post-tag">Made</span> <span class="post-who">Chris Wallace</span><span class="post-n">23 / 26</span></p>
+              <p class="post-head"><span class="post-tag">Made</span> <span class="post-who">Chris Wallace</span><span class="post-n">31 / 34</span></p>
               <figure class="post-art"><img class="" src="assets/images/art/wallace-geometry-of-rain-1.webp" alt="Navy and green blocks with thin diagonal lines falling across them like rain" style="--r: 0.7" width="840" height="1200" loading="lazy" decoding="async"></figure>
               <h4 class="post-title" id="art-geometry-of-rain-1-t">The Geometry of Rain #1</h4>
               <p class="post-cap">The Geometry of Rain is code I wrote in p5.js with GPT-4, by trial and error.</p>
               <p class="post-foot"><a class="post-go" href="https://objkt.com/tokens/KT1U6EHmNxJTkvaWJ4ThczG4FSDaHC21ssvi/1592622" target="_blank" rel="noopener">See it on objkt</a></p>
             </article>
             <article class="post" id="art-geometry-of-rain-8" data-kind="made" aria-labelledby="art-geometry-of-rain-8-t">
-              <p class="post-head"><span class="post-tag">Made</span> <span class="post-who">Chris Wallace</span><span class="post-n">24 / 26</span></p>
+              <p class="post-head"><span class="post-tag">Made</span> <span class="post-who">Chris Wallace</span><span class="post-n">32 / 34</span></p>
               <figure class="post-art"><img class="" src="assets/images/art/wallace-geometry-of-rain-8.webp" alt="Cream blocks and circles on dark brown, crossed by thin diagonal lines like rain" style="--r: 0.7" width="840" height="1200" loading="lazy" decoding="async"></figure>
               <h4 class="post-title" id="art-geometry-of-rain-8-t">The Geometry of Rain #8</h4>
               <p class="post-cap">It came out on fx(hash) as a long-form series: 120 outputs of the same code.</p>
               <p class="post-foot"><a class="post-go" href="https://objkt.com/tokens/KT1U6EHmNxJTkvaWJ4ThczG4FSDaHC21ssvi/1592645" target="_blank" rel="noopener">See it on objkt</a></p>
             </article>
             <article class="post" id="art-interplay" data-kind="made" aria-labelledby="art-interplay-t">
-              <p class="post-head"><span class="post-tag">Made</span> <span class="post-who">Chris Wallace</span><span class="post-n">25 / 26</span></p>
+              <p class="post-head"><span class="post-tag">Made</span> <span class="post-who">Chris Wallace</span><span class="post-n">33 / 34</span></p>
               <figure class="post-art"><img src="assets/images/interplay/interplay-3384.webp" alt="Interplay, Austin palette: orange, teal, yellow and cream shapes bloom on navy, with pen loops across them" style="--r: 0.7073" width="720" height="1018" loading="lazy" decoding="async"></figure>
               <h4 class="post-title" id="art-interplay-t">Interplay</h4>
               <p class="post-cap">Interplay went further. I set the rules, GPT-4 helped write the code, and a second hand traces another piece over each one in pen.</p>
@@ -1347,7 +1412,7 @@ html:not(.js) .win-bar { cursor: default; }
             <h3 class="feed-when" id="art-2025-h">2025</h3>
             <p class="feed-intro">I still collect.</p>
             <article class="post" id="art-reas-century-metaloewensberg-28" data-kind="collected" aria-labelledby="art-reas-century-metaloewensberg-28-t">
-              <p class="post-head"><span class="post-tag">Collected</span> <span class="post-who">Casey Reas</span><span class="post-n">26 / 26</span></p>
+              <p class="post-head"><span class="post-tag">Collected</span> <span class="post-who">Casey Reas</span><span class="post-n">34 / 34</span></p>
               <figure class="post-art"><img class="" src="assets/images/art/reas-century-metaloewensberg-28.webp" alt="Nested squares of grey, green, red, orange and blue, set slightly off true" style="--r: 1" width="1400" height="1400" loading="lazy" decoding="async"></figure>
               <h4 class="post-title" id="art-reas-century-metaloewensberg-28-t">CENTURY-XXX-METALOEWENSBERG #28</h4>
               <p class="post-cap">Casey Reas co-created Processing, the language many of these artists learned to code in. This is from CENTURY.</p>
@@ -1392,6 +1457,7 @@ html:not(.js) .win-bar { cursor: default; }
         <div class="tale-body">
           <div class="tale-head doc">
             <h2 class="doc-lead">We made <a href="https://woodiesofficial.com" target="_blank" rel="noopener">Woodies</a>, characters that began on the blockchain. Then they outgrew it.</h2>
+            <p>I organized a team of artists and engineers to create Woodies, a storytelling IP powered by the blockchain. It sold out in 30 minutes, earned $2.6M for artists and planted one million trees in sub-Saharan Africa.</p>
             <p class="work-tools"><button type="button" class="btn tale-key" aria-pressed="false">See it full screen</button></p>
           </div>
 
@@ -1399,16 +1465,10 @@ html:not(.js) .win-bar { cursor: default; }
             <div class="tale-words doc">
               <p class="tale-no">01 The collection</p>
               <h3>First there were 9,739 of them.</h3>
-              <p>No two Woodies are alike. Each one is put together from eleven kinds of trait, such as its wood, its hat and its mask.</p>
+              <p>No two Woodies are alike.</p>
             </div>
             <div class="tale-show">
               <div class="wall" role="img" aria-label="A wall of Woodies, no two alike"></div>
-              <ul class="tally">
-                <li><b>9,739</b> Woodies</li>
-                <li><b>11</b> kinds of trait</li>
-                <li><b>14</b> wear the Orange Cap, the rarest hat</li>
-                <li><b>12</b> wear the Dragon, the rarest mask</li>
-              </ul>
             </div>
           </section>
 
@@ -1416,18 +1476,15 @@ html:not(.js) .win-bar { cursor: default; }
             <div class="tale-words doc">
               <p class="tale-no">02 The story</p>
               <h3>Then they got a story.</h3>
-              <p>Once, a tribe of magical trees played and laughed together every day.</p>
-              <p>One evening a man known only as The Logger chopped them all down and hauled them away. Arden was the last tree standing. He had his forest friends gnaw through his trunk, so he could go and look for the others.</p>
-              <p>Merkle, the mother tree, guards Wondermist. Her magic turned each falling tree into a Woodie. Oak Arrow led a search party, each of its members adopted a Woodie, and the Woodies went to live all over the world.</p>
               <p><a href="https://woodiesofficial.com/lore" target="_blank" rel="noopener">Read the whole story</a></p>
             </div>
             <ul class="tale-show cast" aria-label="The cast">
-              <li><img src="assets/images/woodies/cast-arden.webp" alt="Arden, a young tree with a twig for a nose and a collar of flowers" width="400" height="400" loading="lazy" decoding="async"><b>Arden</b><span>The last tree standing</span></li>
-              <li><img src="assets/images/woodies/cast-willow.webp" alt="Willow, with long green leaves for hair" width="400" height="400" loading="lazy" decoding="async"><b>Willow</b><span>Arden’s best friend</span></li>
-              <li><img src="assets/images/woodies/cast-merkle.webp" alt="Merkle, a tree crowned with white blossom" width="400" height="400" loading="lazy" decoding="async"><b>Merkle</b><span>The mother tree</span></li>
-              <li><img src="assets/images/woodies/cast-oak-arrow.webp" alt="Oak Arrow, a stump with an axe left in it" width="400" height="400" loading="lazy" decoding="async"><b>Oak Arrow</b><span>Led the rescue</span></li>
-              <li><img src="assets/images/woodies/cast-yanu.webp" alt="Yanu, behind a red mask with horns" width="400" height="400" loading="lazy" decoding="async"><b>Yanu</b><span>The Mask Maker of Muckshire</span></li>
-              <li class="is-foe"><img src="assets/images/woodies/cast-logger.webp" alt="The Logger, a grey-haired man in a fur collar" width="400" height="400" loading="lazy" decoding="async"><b>The Logger</b><span>The man with the axe</span></li>
+              <li><img src="assets/images/woodies/cast-arden.webp" alt="Arden, a young tree with a twig for a nose and a collar of flowers" width="400" height="400" loading="lazy" decoding="async"><b>Arden</b></li>
+              <li><img src="assets/images/woodies/cast-willow.webp" alt="Willow, with long green leaves for hair" width="400" height="400" loading="lazy" decoding="async"><b>Willow</b></li>
+              <li><img src="assets/images/woodies/cast-merkle.webp" alt="Merkle, a tree crowned with white blossom" width="400" height="400" loading="lazy" decoding="async"><b>Merkle</b></li>
+              <li><img src="assets/images/woodies/cast-oak-arrow.webp" alt="Oak Arrow, a stump with an axe left in it" width="400" height="400" loading="lazy" decoding="async"><b>Oak Arrow</b></li>
+              <li><img src="assets/images/woodies/cast-yanu.webp" alt="Yanu, behind a red mask with horns" width="400" height="400" loading="lazy" decoding="async"><b>Yanu</b></li>
+              <li class="is-foe"><img src="assets/images/woodies/cast-logger.webp" alt="The Logger, a grey-haired man in a fur collar" width="400" height="400" loading="lazy" decoding="async"><b>The Logger</b></li>
             </ul>
           </section>
 
@@ -1435,18 +1492,17 @@ html:not(.js) .win-bar { cursor: default; }
             <div class="tale-words doc">
               <p class="tale-no">03 The world</p>
               <h3>The story needed a world.</h3>
-              <p>It has eight regions, from the old forest of Wondermist to the snow of Nevenia.</p>
             </div>
             <div class="tale-show lands">
               <ul class="lands-strip" tabindex="0" aria-label="The eight regions">
-              <li><figure><img src="assets/images/woodies/region-wondermist.webp" alt="Old trees with twisted trunks in blue light" width="1200" height="673" loading="lazy" decoding="async"><figcaption><b>Wondermist</b> Where Arden woke to stumps</figcaption></figure></li>
-              <li><figure><img src="assets/images/woodies/region-muckshire.webp" alt="A green bog with bare trees in the mist" width="1200" height="673" loading="lazy" decoding="async"><figcaption><b>Muckshire</b> Peat bogs, and Yanu’s masks</figcaption></figure></li>
-              <li><figure><img src="assets/images/woodies/region-samacaha.webp" alt="A stream under tall glowing mushrooms" width="1200" height="673" loading="lazy" decoding="async"><figcaption><b>Samacaha</b> Slow water, and a spirit in it</figcaption></figure></li>
-              <li><figure><img src="assets/images/woodies/region-aurumis.webp" alt="Sand, palms and still water under a low sun" width="1200" height="673" loading="lazy" decoding="async"><figcaption><b>Aurumis</b> Desert wind, carrying a voice</figcaption></figure></li>
-              <li><figure><img src="assets/images/woodies/region-embersteppe.webp" alt="Golden grass plains with a few trees" width="1200" height="673" loading="lazy" decoding="async"><figcaption><b>Embersteppe</b> Dry plains under a low sun</figcaption></figure></li>
-              <li><figure><img src="assets/images/woodies/region-verdantu.webp" alt="A jungle pool with a waterfall and red flowers" width="1200" height="673" loading="lazy" decoding="async"><figcaption><b>Verdantu</b> Green grown over the trail</figcaption></figure></li>
-              <li><figure><img src="assets/images/woodies/region-himmelriver.webp" alt="A river running down from snowy mountains" width="1200" height="673" loading="lazy" decoding="async"><figcaption><b>Himmelriver</b> High water, cold and fast</figcaption></figure></li>
-              <li><figure><img src="assets/images/woodies/region-nevenia.webp" alt="Snow and pines under a purple aurora" width="1200" height="673" loading="lazy" decoding="async"><figcaption><b>Nevenia</b> Snow, and quiet under it</figcaption></figure></li>
+              <li><figure><img src="assets/images/woodies/region-wondermist.webp" alt="Old trees with twisted trunks in blue light" width="1200" height="673" loading="lazy" decoding="async"><figcaption><b>Wondermist</b></figcaption></figure></li>
+              <li><figure><img src="assets/images/woodies/region-muckshire.webp" alt="A green bog with bare trees in the mist" width="1200" height="673" loading="lazy" decoding="async"><figcaption><b>Muckshire</b></figcaption></figure></li>
+              <li><figure><img src="assets/images/woodies/region-samacaha.webp" alt="A stream under tall glowing mushrooms" width="1200" height="673" loading="lazy" decoding="async"><figcaption><b>Samacaha</b></figcaption></figure></li>
+              <li><figure><img src="assets/images/woodies/region-aurumis.webp" alt="Sand, palms and still water under a low sun" width="1200" height="673" loading="lazy" decoding="async"><figcaption><b>Aurumis</b></figcaption></figure></li>
+              <li><figure><img src="assets/images/woodies/region-embersteppe.webp" alt="Golden grass plains with a few trees" width="1200" height="673" loading="lazy" decoding="async"><figcaption><b>Embersteppe</b></figcaption></figure></li>
+              <li><figure><img src="assets/images/woodies/region-verdantu.webp" alt="A jungle pool with a waterfall and red flowers" width="1200" height="673" loading="lazy" decoding="async"><figcaption><b>Verdantu</b></figcaption></figure></li>
+              <li><figure><img src="assets/images/woodies/region-himmelriver.webp" alt="A river running down from snowy mountains" width="1200" height="673" loading="lazy" decoding="async"><figcaption><b>Himmelriver</b></figcaption></figure></li>
+              <li><figure><img src="assets/images/woodies/region-nevenia.webp" alt="Snow and pines under a purple aurora" width="1200" height="673" loading="lazy" decoding="async"><figcaption><b>Nevenia</b></figcaption></figure></li>
               </ul>
               <p class="lands-keys" hidden></p>
             </div>
@@ -1456,7 +1512,7 @@ html:not(.js) .win-bar { cursor: default; }
             <div class="tale-words doc">
               <p class="tale-no">04 The film</p>
               <h3>Then a film.</h3>
-              <p><a href="https://www.youtube.com/watch?v=encMCWoBc3o" target="_blank" rel="noopener">Woodies: Origin</a> tells how it began. We made it with Woodblock, an animation studio in Germany. It was an official selection at the Aesthetica Short Film Festival in 2023.</p>
+              <p><a href="https://www.youtube.com/watch?v=encMCWoBc3o" target="_blank" rel="noopener">Woodies: Origin</a> tells how it began. We made it with Woodblock, an animation studio in Germany.</p>
             </div>
             <div class="tale-show">
               <!-- The whole film, with its sound. It is 22 MB, so nothing of it is fetched until play is pressed. -->
@@ -1479,7 +1535,7 @@ html:not(.js) .win-bar { cursor: default; }
             <div class="tale-words doc">
               <p class="tale-no">05 In 3D</p>
               <h3>Then they stood up.</h3>
-              <p>Every Woodie has a 3D body. We released them as characters for the metaverse.</p>
+              <p>Every Woodie has a 3D body.</p>
             </div>
             <div class="tale-show">
               <figure class="model">
@@ -1491,8 +1547,10 @@ html:not(.js) .win-bar { cursor: default; }
 
           <section class="tale-part" id="woodies-way">
             <div class="tale-words doc">
-              <p class="tale-no">06 Along the way</p>
-              <h3>They kept turning up in new places.</h3>
+              <p class="tale-no">06 Stickers</p>
+              <h3>And stickers.</h3>
+            </div>
+            <div class="tale-show">
               <ul class="brood" aria-label="Five Woodies stickers">
                 <li><img src="assets/images/woodies/sticker-1.webp" alt="A Woodie sticker" width="501" height="501" loading="lazy" decoding="async"></li>
                 <li><img src="assets/images/woodies/sticker-2.webp" alt="A Woodie sticker" width="483" height="520" loading="lazy" decoding="async"></li>
@@ -1501,12 +1559,6 @@ html:not(.js) .win-bar { cursor: default; }
                 <li><img src="assets/images/woodies/sticker-5.webp" alt="A Woodie sticker" width="484" height="520" loading="lazy" decoding="async"></li>
               </ul>
             </div>
-            <ul class="tale-show waymarks">
-              <li><b>One Million Trees</b> Ten percent of the first sale went to Trees.org.</li>
-              <li><b>Fan art</b> A contest in October 2021.</li>
-              <li><b>Legends of Wondermist</b> Cards by guest artists, among them DesLucrece, Mike Shinoda, Diela Maharanie and Waxbones.</li>
-              <li><b>Woodies Weekend</b> A weekend together in Austria.</li>
-            </ul>
           </section>
 
           <section class="tale-part" id="woodies-now">
@@ -1906,7 +1958,7 @@ html:not(.js) .win-bar { cursor: default; }
     }
 
     function draw() {
-      var BODY = flipped ? SURFACE : SIGNAL, FACE = flipped ? SIGNAL : SURFACE;   // on its key while its menu is open, the colours change places
+      var BODY = SIGNAL, FACE = SURFACE;          // the page's blue and white, on the dark bar and on its pale key alike
       var surprised = Date.now() < joltUntil;
       var eyes = surprised ? "wide" : blinking ? "shut" : mood.eyes;
       var mouth = surprised ? "o" : mood.mouth;
@@ -2023,7 +2075,7 @@ html:not(.js) .win-bar { cursor: default; }
     var el = app.el, s = el.style;
     if (small.matches) { s.left = s.top = s.width = s.height = s.maxHeight = ""; return; }
     var dw = deskEl.clientWidth, dh = deskEl.clientHeight;
-    var big = el.hasAttribute("data-big");            // Work: most of the desktop, whatever is in it
+    var big = el.hasAttribute("data-big");            // Work and Art: most of the desktop, whatever is in it
     var w = big ? Math.min(1200, dw - 48) : Math.min(+el.getAttribute("data-w") || 440, dw - 24);
     s.width = w + "px";
     s.height = big ? (dh - 24) + "px" : "";
@@ -3256,7 +3308,7 @@ html:not(.js) .win-bar { cursor: default; }
   /* ---------- the Art feed ---------- */
   // The keys under its opening line show all the pieces, only the ones Chris made, or only the ones he collected;
   // lay them out as a contact sheet; or go to one at random. Up and down arrows (or j and k) step from post to post.
-  // A moving piece plays, silent, only while it is seen. Zoomed, a list of the years marks the one being read.
+  // A moving piece plays, silent, only while it is seen. Where Art is wide, a list of the years marks the one being read.
   (function () {
     var win = document.getElementById("art"), app = apps.art;
     if (!win || !app) return;
@@ -3312,12 +3364,13 @@ html:not(.js) .win-bar { cursor: default; }
     });
     function mark() {
       marking = 0;
-      if (!app.zoomed) return;
+      if (!links.length || !links[0].offsetWidth) return;          // the list shows only where Art is wide
       var top = app.body.getBoundingClientRect().top + 120, at = 0;
       years.forEach(function (y, i) { if (y && y.offsetParent !== null && y.getBoundingClientRect().top < top) at = i; });
       links.forEach(function (a, i) { if (i === at) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
     }
-    app.body.addEventListener("scroll", function () { if (app.zoomed && !marking) marking = requestAnimationFrame(mark); }, { passive: true });
+    app.body.addEventListener("scroll", function () { if (!marking) marking = requestAnimationFrame(mark); }, { passive: true });
+    hooks.open.art = function () { requestAnimationFrame(mark); };
     hooks.show.art = function (on) {
       var zb = win.querySelector(".win-zoom");
       if (zb) { zb.setAttribute("aria-label", on ? "Put Art back in its window" : "Show Art on the whole screen"); zb.title = on ? "Leave full screen" : "Full screen"; }
