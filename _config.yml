@@ -67,3 +67,4 @@ exclude:
   - vendor/ruby/
   - .git
   - .gitignore
+  - tools
