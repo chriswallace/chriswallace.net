@@ -341,6 +341,14 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 .doc a:active { background: var(--signal); color: var(--surface); }
 [data-tone] .doc a:active { background: var(--surface); color: var(--deep); }
 
+/* Entangled: a piece fills its window, square, with a line under it */
+.win--ent .win-body { padding: 0; overflow: hidden; }
+.ent { position: relative; margin: 0; aspect-ratio: 1; background: #000; }
+.ent > img, .ent > iframe { position: absolute; inset: 0; display: block; width: 100%; height: 100%; border: 0; }
+.ent > iframe { background: #000; }
+.ent-cap { margin: 0; padding: var(--s2) var(--s4) var(--s3); font: 400 var(--label-size)/1.4 var(--ui); }
+html:not(.js) .win--ent .win-body { overflow: visible; }
+
 /* the one kind of button (`.write` is the letter's own, kept from the page before) */
 .btn, .write {
   display: inline-flex;
@@ -720,6 +728,7 @@ img.obj--pic { object-fit: contain; }
 .obj--pendium { background-image: url(assets/images/dock/pendium.svg); }
 .obj--collection { background-image: url(assets/images/dock/collection.svg); }
 .obj--mail { background-image: url(assets/images/dock/mail.svg); }
+.obj--entangled { background-image: url(assets/images/dock/entangled.svg); }
 .obj--photo i:nth-child(1) { inset: 2% 12%; background: var(--surface); border: var(--line) solid var(--deep); }
 .obj--photo i:nth-child(2) { top: 2%; left: 12%; right: 12%; height: 70%; margin: 6px 6px 0; background: radial-gradient(circle at 36% 40%, #f08a3c 0 24%, transparent 25%), radial-gradient(circle at 66% 52%, #2bb3a3 0 22%, transparent 23%), radial-gradient(circle at 46% 72%, #f4d24a 0 15%, transparent 16%), var(--paper); }
 /* a 35 mm slide: a white mount with a small picture in its window */
@@ -733,6 +742,7 @@ img.obj--pic { object-fit: contain; }
 .desk-icon { position: absolute; top: var(--s6); right: var(--s6); z-index: 0; }
 .desk-icon .obj { --obj: 52px; }
 .desk-icon + .desk-icon { top: calc(var(--s6) + 6.5rem); }
+.desk-icon + .desk-icon + .desk-icon { top: calc(var(--s6) + 13rem); }
 html:not(.js) .desk-icon { display: none; }
 /* the zoom lines a window opens from and closes into */
 #zoom { position: fixed; inset: 0; z-index: 60; width: 100%; height: 100%; pointer-events: none; }
@@ -866,6 +876,7 @@ html:not(.js) .win-bar { cursor: default; }
         <li><a href="#art">Art</a></li>
         <li><a href="#collection">Collection</a></li>
         <li><a href="#interplay">Interplay</a></li>
+        <li><a href="#entangled-eth">Entangled</a></li>
         <li><a href="#woodies">Woodies</a></li>
         <li><a href="#homebase">Currently</a></li>
         <li><a href="#pendium">Pendium</a></li>
@@ -892,6 +903,7 @@ html:not(.js) .win-bar { cursor: default; }
   <!-- Two things on the desk itself, not on the shelf: Interplay, the instant photo, and the Collection, a picture in a frame. Only on a wide screen. -->
   <a class="dock-item desk-icon" href="#interplay"><span class="obj obj--photo" aria-hidden="true"><i></i><i></i><i></i></span><span class="dock-name">Interplay</span></a>
   <a class="dock-item desk-icon" href="#collection"><span class="obj obj--mark obj--collection" aria-hidden="true"></span><span class="dock-name">Collection</span></a>
+  <a class="dock-item desk-icon" href="#entangled-eth"><span class="obj obj--mark obj--entangled" aria-hidden="true"></span><span class="dock-name">Entangled</span></a>
 
   <!-- The about: a few sentences, opened from the shelf or the mascot's menu, not at the start. -->
   <section class="win" id="readme" tabindex="-1" data-spot="tl" aria-labelledby="t-readme" data-w="480">
@@ -1532,6 +1544,28 @@ html:not(.js) .win-bar { cursor: default; }
     <nav class="hall-keys" aria-label="Step through the collection"><button type="button" class="hall-key" data-by="-1" aria-label="Previous piece" title="Previous (k)"><i></i></button><button type="button" class="hall-key" data-by="1" aria-label="Next piece" title="Next (j)"><i></i></button></nav>
   </section>
 
+  <!-- Entangled: two pieces by Bjørn Staal (nonfigurativ) that Chris holds, #108 on Ethereum and #220 on Tezos, which are
+       a pair. Each runs from its original code, read from the chain by onchfs.html (fxhash's gateway closed with fxhash).
+       The two see each other through the browser's storage and answer where the other's window is, so moving one window
+       changes both. They open together, side by side, from their icon on the desk; closing one leaves the other alone. -->
+  <section class="win win--ent" id="entangled-eth" tabindex="-1" data-spot="cl" aria-labelledby="t-entangled-eth" data-w="360">
+    <header class="win-bar"><button type="button" class="win-box win-close" aria-label="Close Entangled #108"></button><span class="win-title" id="t-entangled-eth">Entangled #108</span><button type="button" class="win-box win-zoom" aria-label="Zoom Entangled #108"></button></header>
+    <div class="win-body">
+      <figure class="ent" data-run="onchfs.html?fxhash=0xde925cb535a1ce0d161bc72d5913eb7fd8372ae3759909019967ba19030d4a39&amp;fxiteration=108&amp;fxchain=ETHEREUM#eth/b12f18fcd51a21cc3ace5090fa808c8d4e4552d9e2239a3886b89f8ea12ff685" data-label="Entangled #108 by Bjørn Staal, running from its code on Ethereum">
+        <img src="assets/images/art/staal-entangled-108.webp" alt="Entangled #108 by Bjørn Staal: a sphere of fine white particle threads, wrapped in a looser veil, on black" width="900" height="900" loading="lazy" decoding="async">
+      </figure>
+      <p class="ent-cap">Bjørn Staal · <a href="https://opensea.io/item/ethereum/0x19dbc1c820dd3f13260829a4e06dda6d9ef758db/108" target="_blank" rel="noopener">Ethereum</a> · paired with #220</p>
+    </div>
+  </section>
+  <section class="win win--ent" id="entangled-tez" tabindex="-1" data-spot="cr" aria-labelledby="t-entangled-tez" data-w="360">
+    <header class="win-bar"><button type="button" class="win-box win-close" aria-label="Close Entangled #220"></button><span class="win-title" id="t-entangled-tez">Entangled #220</span><button type="button" class="win-box win-zoom" aria-label="Zoom Entangled #220"></button></header>
+    <div class="win-body">
+      <figure class="ent" data-run="onchfs.html?fxhash=oosFkPwdnGTmRzvbrQyKTzfZ8b7xNAqsupPWHtv7k9GjAo2bjx4&amp;fxiteration=220&amp;fxchain=TEZOS#tezos/3ae3e86c6561875429ff3fdba726768fac7b9ea40981af9468d86c8066d9dd5b" data-label="Entangled #220 by Bjørn Staal, running from its code on Tezos">
+        <img src="assets/images/art/staal-entangled-220.webp" alt="Entangled #220 by Bjørn Staal: a loose sphere of white particle ribbons and an octahedron's edges, on black" width="900" height="900" loading="lazy" decoding="async">
+      </figure>
+      <p class="ent-cap">Bjørn Staal · <a href="https://objkt.com/tokens/fxparams/201058" target="_blank" rel="noopener">Tezos</a> · paired with #108</p>
+    </div>
+  </section>
   <section class="win" id="interplay" tabindex="-1" aria-labelledby="t-interplay" data-tone="paper" data-w="720" data-max="640" data-show>
     <header class="win-bar"><button type="button" class="win-box win-close" aria-label="Close Interplay"></button><span class="win-title" id="t-interplay">Interplay</span><button type="button" class="win-box win-zoom" aria-label="Show Interplay on the whole screen" title="Full screen"></button></header>
     <div class="win-body">
@@ -2166,13 +2200,13 @@ html:not(.js) .win-bar { cursor: default; }
     apps[el.id] = {
       id: el.id, el: el,
       body: el.querySelector(".win-body"),
-      item: document.querySelector('.dock-item[href="#' + el.id + '"]'),       // its thing on the shelf, or on the desk
+      item: document.querySelector('.dock-item[href="#' + el.id + '"]') || document.createElement("a"),       // its thing on the shelf, or on the desk (Entangled #220 has none: it opens with #108)
       open: false, zoomed: false, x: null, y: null, focus: null,
       name: (el.querySelector(".win-title") || el).textContent.trim()
     };
   });
   // the old page's chapters, so a link to one still lands on its words
-  var ALIAS = { top: "readme", intro: "readme", questions: "readme", process: "readme", principles: "readme", projects: "pendium", now: "pendium", next: "mail", contact: "mail" };
+  var ALIAS = { top: "readme", intro: "readme", questions: "readme", process: "readme", principles: "readme", projects: "pendium", now: "pendium", next: "mail", contact: "mail", entangled: "entangled-eth" };
   function resolve(hash) {
     var id = (hash || "").replace(/^#/, "");
     if (!id) return null;
@@ -2183,7 +2217,7 @@ html:not(.js) .win-bar { cursor: default; }
   }
 
   function rectOf(el) { var b = el.getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height }; }
-  function iconOf(app) { var r = rectOf(app.item.querySelector(".obj")); return r.w ? r : null; }      // null where its thing is not shown
+  function iconOf(app) { var o = app.item.querySelector(".obj"), r = o && rectOf(o); return r && r.w ? r : null; }      // null where its thing is not shown
 
   // A window that opens lands a short, random way off the middle of the desktop, so windows opened one after another do not
   // sit exactly on top of each other. It moves at least a third of the way to the edge of that range in each direction.
@@ -2200,8 +2234,8 @@ html:not(.js) .win-bar { cursor: default; }
     var spot = el.getAttribute("data-spot");
     if ((fresh || app.x === null) && spot && !big) {  // a small window with a place of its own opens in its corner of the desktop
       var h = el.offsetHeight, m = 24, clear = 150;   // `clear`: room on the right for the things on the desk
-      app.x = spot[1] === "l" ? m : dw - w - (spot[0] === "t" ? clear : m);
-      app.y = spot[0] === "t" ? m : dh - h - m;
+      app.x = spot[0] === "c" ? dw / 2 + (spot[1] === "l" ? -w - 48 : 48) : spot[1] === "l" ? m : dw - w - (spot[0] === "t" ? clear : m);   // "cl" and "cr": either side of the middle
+      app.y = spot[0] === "t" ? m : spot[0] === "c" ? (dh - h) / 2 : dh - h - m;
       app.x = Math.max(12, Math.round(app.x));
       app.y = Math.max(12, Math.round(app.y));
     } else if (fresh || app.x === null) {             // the rest open near the middle of the desktop, over the ones already there
@@ -2621,7 +2655,7 @@ html:not(.js) .win-bar { cursor: default; }
     }
     var PW = 87, PH = 90;              // a picture from a disk, in dots
     var STICKERS = ["assets/images/woodies/sticker-1.webp", "assets/images/woodies/sticker-4.webp", "assets/images/woodies/sticker-2.webp"];   // the three that read as dots
-    var NAMES = { about: "readme", readme: "readme", terminal: "terminal", work: "work", art: "art", collection: "collection", collected: "collection", interplay: "interplay", woodies: "woodies", homebase: "homebase", currently: "homebase", pendium: "pendium", now: "pendium", projects: "pendium", mail: "mail", contact: "mail" };
+    var NAMES = { about: "readme", readme: "readme", terminal: "terminal", work: "work", art: "art", collection: "collection", collected: "collection", interplay: "interplay", entangled: "entangled-eth", woodies: "woodies", homebase: "homebase", currently: "homebase", pendium: "pendium", now: "pendium", projects: "pendium", mail: "mail", contact: "mail" };
     var CMDS = ["cat", "clear", "exit", "fire", "hello", "help", "history", "life", "ls", "maze", "menu", "open", "plasma", "stars", "theme", "tower", "woodies"];
     // A small face of the site's mascot, in letters, comes before a hint or a complaint.
     var EYES = { open: "[]", happy: "^^", star: "**", wide: "OO", shut: "--", cross: "><" };
@@ -3330,7 +3364,7 @@ html:not(.js) .win-bar { cursor: default; }
 
     // What `ls` lists: the page's own windows, by their names on the shelf. `cat` prints a window's words, read from
     // the window itself the first time they are asked for, and `open` opens it.
-    var THINGS = ["about", "work", "art", "collection", "woodies", "currently", "pendium", "contact"], read = {};
+    var THINGS = ["about", "work", "art", "collection", "entangled", "woodies", "currently", "pendium", "contact"], read = {};
     function squeeze(s) { return s.replace(/\s+/g, " ").trim(); }
     function textOf(name) {
       if (read[name]) return read[name];
@@ -4117,6 +4151,40 @@ html:not(.js) .win-bar { cursor: default; }
       if (zb) { zb.setAttribute("aria-label", on ? "Put Interplay back in its window" : "Show Interplay on the whole screen"); zb.title = on ? "Leave full screen" : "Full screen"; }
     };
     if (again) again.addEventListener("click", fresh);
+  })();
+
+  // ---- Entangled ----
+  // The two pieces open together, either side of the middle. Each runs in a frame from its code on the chain
+  // (onchfs.html). Before the first of them starts, what earlier runs left in the browser's storage is cleared, so no
+  // window from before is taken for a third piece. A frame is told it is going away before it is removed, as the
+  // piece takes itself off the shared list then. With reduced motion a piece shows its still until it is pressed.
+  (function () {
+    var IDS = ["entangled-eth", "entangled-tez"];
+    function run(id) {
+      var fig = apps[id].el.querySelector(".ent");
+      if (!fig || fig.querySelector("iframe")) return;
+      if (!document.querySelector(".ent iframe")) { try { ["windows", "count", "raPolylines"].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {} }
+      var f = document.createElement("iframe");
+      f.title = fig.getAttribute("data-label");
+      f.setAttribute("scrolling", "no");
+      f.src = fig.getAttribute("data-run");
+      fig.appendChild(f);
+    }
+    function stop(id) {
+      var f = apps[id].el.querySelector(".ent iframe");
+      if (!f) return;
+      try { f.contentWindow.dispatchEvent(new Event("beforeunload")); } catch (e) {}
+      f.remove();
+    }
+    IDS.forEach(function (id, i) {
+      var other = IDS[1 - i], fig = apps[id].el.querySelector(".ent");
+      if (fig) fig.addEventListener("click", function () { if (apps[id].open) run(id); });
+      hooks.open[id] = function () {
+        if (!reduce.matches) run(id);
+        if (!small.matches && !apps[other].open) { open(other, { quiet: true, plain: true }); setFront(id); }
+      };
+      hooks.close[id] = function () { stop(id); };
+    });
   })();
 
   start();

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading a work from the chain</title>
+<!--
+  Runs a work stored on onchfs, read from the chain by assets/js/onchfs.js, in a frame on the desktop.
+  The address names the work: /onchfs.html?<the work's own query>#<eth or tezos>/<its root address>. The query is kept
+  exactly as the work's token gives it, because a work reads its seed from it. The work's own index.html is written
+  into this page as it is, with its files given as blob addresses in place of their names, so the work runs as stored.
+
+  One thing is added before the work's code: a desktop window is not a browser window, so a work that reads where its
+  window is on the screen (window.screenX and its kin) is told where its frame is: the browser window's place on the
+  screen plus the frame's place in the page. Entangled pairs its two pieces this way.
+-->
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #e6e9ff; }
+  p { position: absolute; left: 12px; bottom: 10px; margin: 0; font: 12px/1.4 ui-monospace, monospace; opacity: 0.8; }
+</style>
+</head>
+<body>
+<p id="say" role="status">Reading from the chain…</p>
+<script src="assets/js/onchfs.js"></script>
+<script>
+(function () {
+  "use strict";
+  var say = document.getElementById("say");
+  var m = /^#(eth|tezos)\/([0-9a-f]{64})$/.exec(location.hash);
+  if (!m || !window.Onchfs) { say.textContent = "No work is named."; return; }
+  say.textContent = "Reading from " + (m[1] === "eth" ? "Ethereum" : "Tezos") + "…";
+
+  // where the frame is on the screen, for a work that asks where its window is
+  function place() {
+    var f = window.frameElement, p = window.parent;
+    if (!f || !p || p === window) return;
+    function at(axis) { var r = f.getBoundingClientRect(); return Math.round(axis ? (p.screenY || 0) + r.top : (p.screenX || 0) + r.left); }
+    ["screenX", "screenLeft"].forEach(function (k) { Object.defineProperty(window, k, { configurable: true, get: function () { return at(0); } }); });
+    ["screenY", "screenTop"].forEach(function (k) { Object.defineProperty(window, k, { configurable: true, get: function () { return at(1); } }); });
+  }
+
+  Onchfs.read(m[1], m[2]).then(function (files) {
+    if (!files["index.html"]) throw new Error("the work has no index.html");
+    var urls = {};
+    Object.keys(files).forEach(function (n) {
+      if (n !== "index.html") urls[n] = URL.createObjectURL(new Blob([files[n].bytes], { type: files[n].type }));
+    });
+    var html = new TextDecoder().decode(files["index.html"].bytes);
+    html = html.replace(/(\s(?:src|href))=(["'])([^"']+)\2/g, function (all, a, q, v) {
+      var k = v.replace(/^\.\//, "");
+      return urls[k] ? a + "=" + q + urls[k] + q : all;
+    });
+    var shim = "<script>(" + place.toString() + ")();<\/script>";
+    html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, function (h) { return h + shim; }) : shim + html;
+    document.open();
+    document.write(html);
+    document.close();
+  }).catch(function (e) {
+    say.textContent = "The work could not be read from the chain. " + (e && e.message ? e.message : "");
+    if (window.parent !== window) window.parent.postMessage({ onchfs: "failed" }, location.origin);
+  });
+})();
+</script>
+</body>
+</html>
