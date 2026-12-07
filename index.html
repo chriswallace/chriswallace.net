@@ -532,6 +532,7 @@ html:not(.js) .gallery-keys, .gallery-rail { display: none; }
 .post { margin-top: var(--s16); scroll-margin-top: var(--s4); }
 .post-head { display: flex; align-items: center; gap: var(--s2); font: 400 var(--label-size)/1 var(--ui); }
 .post-n { margin-left: auto; color: var(--ink-soft); }
+.post-ed { color: var(--ink-soft); }
 /* a piece is shown whole, in its own shape, on a flat ground: never cut to fit */
 .post-art { display: grid; place-items: center; margin-top: var(--s3); padding: var(--s4); background: rgb(255 255 255 / 0.05); outline: var(--line) solid rgb(255 255 255 / 0.16); }
 /* `--r` is the piece's own width over its height, so its place is kept before it loads */
@@ -1191,7 +1192,7 @@ html:not(.js) .win-bar { cursor: default; }
       <div class="gallery">
         <div class="gallery-head doc">
           <h2 class="doc-lead">In 2021 I started to make art on the blockchain.</h2>
-          <p>These are the 11 pieces of mine that matter most to me, in the order I made them. The art I collect has a window of its own: the <a href="#collection">Collection</a>.</p>
+          <p>These are the 20 pieces of mine that matter most to me, in the order I made them. The art I collect has a window of its own: the <a href="#collection">Collection</a>.</p>
           <div class="gallery-keys" role="toolbar" aria-label="Show">
             <button type="button" class="key gallery-sheet-key" aria-pressed="false">Contact sheet</button>
             <button type="button" class="key gallery-shuffle">Shuffle</button>
@@ -1205,105 +1206,177 @@ html:not(.js) .win-bar { cursor: default; }
           </ul>
         </nav>
         <ul class="gallery-sheet" aria-label="Contact sheet" hidden>
-            <li><a href="#art-me-and-my-demons" title="Me and My Demons"><img src="assets/images/art/wallace-me-and-my-demons-s.webp" alt="" loading="lazy" decoding="async"></a></li>
-            <li><a href="#art-glitch-fountain" title="Glitch Fountain"><img src="assets/images/art/wallace-glitch-fountain-s.webp" alt="" loading="lazy" decoding="async"></a></li>
+            <li><a href="#art-retro-rarities" title="Retro Rarities"><img src="assets/images/art/wallace-retro-rarities-s.webp" alt="" loading="lazy" decoding="async"></a></li>
+            <li><a href="#art-infinite-perspective" title="Infinite Perspective"><img src="assets/images/art/wallace-infinite-perspective-s.webp" alt="" loading="lazy" decoding="async"></a></li>
+            <li><a href="#art-pixel-mountains" title="Pixel Mountains"><img src="assets/images/art/wallace-pixel-mountains-s.webp" alt="" loading="lazy" decoding="async"></a></li>
+            <li><a href="#art-joy-parade" title="Joy Parade"><img src="assets/images/art/wallace-joy-parade-s.webp" alt="" loading="lazy" decoding="async"></a></li>
+            <li><a href="#art-haleakala" title="Haleakalā"><img src="assets/images/art/wallace-haleakala-s.webp" alt="" loading="lazy" decoding="async"></a></li>
+            <li><a href="#art-mountain-majesty" title="Mountain Majesty"><img src="assets/images/art/wallace-mountain-majesty-s.webp" alt="" loading="lazy" decoding="async"></a></li>
+            <li><a href="#art-marslife" title="Mars//Life"><img src="assets/images/art/wallace-marslife-s.webp" alt="" loading="lazy" decoding="async"></a></li>
+            <li><a href="#art-fly-away-home" title="Fly Away Home"><img src="assets/images/art/wallace-fly-away-home-s.webp" alt="" loading="lazy" decoding="async"></a></li>
             <li><a href="#art-fluid-mass" title="Fluid Mass"><img src="assets/images/art/wallace-fluid-mass-s.webp" alt="" loading="lazy" decoding="async"></a></li>
-            <li><a href="#art-rainbow-road-mono" title="Rainbow Road (Monochromatic)"><img src="assets/images/art/wallace-rainbow-road-mono-s.webp" alt="" loading="lazy" decoding="async"></a></li>
-            <li><a href="#art-spored-iii" title="Spored III"><img src="assets/images/art/wallace-spored-iii-s.webp" alt="" loading="lazy" decoding="async"></a></li>
-            <li><a href="#art-remembrance-day-mono" title="Remembrance Day (Monochrome)"><img src="assets/images/art/wallace-remembrance-day-mono-s.webp" alt="" loading="lazy" decoding="async"></a></li>
+            <li><a href="#art-01x16289000" title="01x16289000"><img src="assets/images/art/wallace-01x16289000-s.webp" alt="" loading="lazy" decoding="async"></a></li>
+            <li><a href="#art-04x7680000" title="04x7680000"><img src="assets/images/art/wallace-04x7680000-s.webp" alt="" loading="lazy" decoding="async"></a></li>
+            <li><a href="#art-05x7680000" title="05x7680000"><img src="assets/images/art/wallace-05x7680000-s.webp" alt="" loading="lazy" decoding="async"></a></li>
+            <li><a href="#art-cube-xtz" title="cube.xtz"><img src="assets/images/art/wallace-cube-xtz-s.webp" alt="" loading="lazy" decoding="async"></a></li>
+            <li><a href="#art-fluid-mass-se" title="Fluid Mass [SE]"><img src="assets/images/art/wallace-fluid-mass-se-s.webp" alt="" loading="lazy" decoding="async"></a></li>
             <li><a href="#art-chaos-theory-001" title="Chaos Theory 001"><img src="assets/images/art/wallace-chaos-theory-001-s.webp" alt="" loading="lazy" decoding="async"></a></li>
             <li><a href="#art-elrondur" title="Elrondur"><img src="assets/images/art/wallace-elrondur-s.webp" alt="" loading="lazy" decoding="async"></a></li>
-            <li><a href="#art-geometry-of-rain-1" title="The Geometry of Rain #1"><img src="assets/images/art/wallace-geometry-of-rain-1-s.webp" alt="" loading="lazy" decoding="async"></a></li>
-            <li><a href="#art-geometry-of-rain-8" title="The Geometry of Rain #8"><img src="assets/images/art/wallace-geometry-of-rain-8-s.webp" alt="" loading="lazy" decoding="async"></a></li>
-            <li><a href="#art-interplay" title="Interplay"><img src="assets/images/interplay/interplay-3384.webp" alt="" loading="lazy" decoding="async"></a></li>
+            <li><a href="#art-chaos-theory-002" title="Chaos Theory 002"><img src="assets/images/art/wallace-chaos-theory-002-s.webp" alt="" loading="lazy" decoding="async"></a></li>
+            <li><a href="#art-interplay-oe-1" title="Interplay OE 1"><img src="assets/images/art/wallace-interplay-oe-1-s.webp" alt="" loading="lazy" decoding="async"></a></li>
+            <li><a href="#art-interplay-oe-2" title="Interplay OE 2"><img src="assets/images/art/wallace-interplay-oe-2-s.webp" alt="" loading="lazy" decoding="async"></a></li>
+            <li><a href="#art-interplay-oe-3" title="Interplay OE 3"><img src="assets/images/art/wallace-interplay-oe-3-s.webp" alt="" loading="lazy" decoding="async"></a></li>
         </ul>
         <div class="feed">
           <section class="feed-year" id="art-2021" aria-labelledby="art-2021-h">
             <h3 class="feed-when" id="art-2021-h">2021</h3>
-            <p class="feed-intro">I minted my first pieces on hic et nunc, a market on Tezos, in April 2021.</p>
-            <article class="post" id="art-me-and-my-demons" aria-labelledby="art-me-and-my-demons-t">
-              <p class="post-head"><span class="post-n">01 / 11</span></p>
-              <figure class="post-art"><img class="" src="assets/images/art/wallace-me-and-my-demons.webp" alt="A figure with a red, crossed-out face rises from black and red lines, with small faces around it" style="--r: 1.3333" width="1400" height="1050" loading="lazy" decoding="async"></figure>
-              <h4 class="post-title" id="art-me-and-my-demons-t">Me and My Demons</h4>
-              <p class="post-cap">My first digital painting, made in Procreate. I auctioned it on Twitter before I had painted it.</p>
-              <p class="post-foot"><a class="post-go" href="https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/94105" target="_blank" rel="noopener">See it on objkt</a></p>
+            <p class="feed-intro">My first pieces were Retro Rarities, on Foundation in March 2021. Then I put my photographs on hic et nunc, a market on Tezos.</p>
+            <article class="post" id="art-retro-rarities" aria-labelledby="art-retro-rarities-t">
+              <p class="post-head"><span class="post-n">01 / 20</span></p>
+              <figure class="post-art"><video class="post-loop" src="assets/video/art/wallace-retro-rarities.mp4" poster="assets/images/art/wallace-retro-rarities.webp" muted loop playsinline preload="none" style="--r: 1" width="960" height="960" aria-label="A Sigma T-120 video tape box with stripes of yellow, orange and red, on black"></video></figure>
+              <h4 class="post-title" id="art-retro-rarities-t">Retro Rarities</h4>
+              <p class="post-cap">Sigma // No. 1, the first piece of my Retro Rarities collection. “The Message is the Medium.”</p>
+              <p class="post-foot"><a class="post-go" href="https://www.raster.art/artwork/retro-rarities-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></p>
             </article>
-            <article class="post" id="art-glitch-fountain" aria-labelledby="art-glitch-fountain-t">
-              <p class="post-head"><span class="post-n">02 / 11</span></p>
-              <figure class="post-art"><video class="post-loop" src="assets/video/art/wallace-glitch-fountain.mp4" poster="assets/images/art/wallace-glitch-fountain.webp" muted loop playsinline preload="none" style="--r: 1.4988" width="1280" height="854" aria-label="A loop of broken colour that spills down the screen like water"></video></figure>
-              <h4 class="post-title" id="art-glitch-fountain-t">Glitch Fountain</h4>
-              <p class="post-cap">A fountain that is broken. A loop, from an edition of 10.</p>
-              <p class="post-foot"><a class="post-go" href="https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/130228" target="_blank" rel="noopener">See it on objkt</a></p>
+            <article class="post" id="art-infinite-perspective" aria-labelledby="art-infinite-perspective-t">
+              <p class="post-head"><span class="post-ed">1/1</span><span class="post-n">02 / 20</span></p>
+              <figure class="post-art"><img src="assets/images/art/wallace-infinite-perspective.webp" alt="Ridges of brown mountains under a band of cloud and a deep blue sky, seen from a plane" style="--r: 0.6657" width="932" height="1400" loading="lazy" decoding="async"></figure>
+              <h4 class="post-title" id="art-infinite-perspective-t">Infinite Perspective</h4>
+              <p class="post-cap">Five miles above the Earth, I looked out to find an endless horizon and mountains rising into the air.</p>
+              <p class="post-foot"><a class="post-go" href="https://www.raster.art/artwork/infinite-perspective-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></p>
+            </article>
+            <article class="post" id="art-pixel-mountains" aria-labelledby="art-pixel-mountains-t">
+              <p class="post-head"><span class="post-ed">Edition of 500</span><span class="post-n">03 / 20</span></p>
+              <figure class="post-art"><img src="assets/images/art/wallace-pixel-mountains.webp" alt="Snowy mountains over a green valley under blue sky and clouds, in coarse pixels" style="--r: 0.7507" width="768" height="1023" loading="lazy" decoding="async"></figure>
+              <h4 class="post-title" id="art-pixel-mountains-t">Pixel Mountains</h4>
+              <p class="post-cap">A photograph I took in Jackson Hole, Wyoming, made into pixels for the #OBJKT4OBJKT weekend.</p>
+              <p class="post-foot"><a class="post-go" href="https://www.raster.art/artwork/pixel-mountains-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></p>
+            </article>
+            <article class="post" id="art-joy-parade" aria-labelledby="art-joy-parade-t">
+              <p class="post-head"><span class="post-ed">1/1</span><span class="post-n">04 / 20</span></p>
+              <figure class="post-art"><img src="assets/images/art/wallace-joy-parade.webp" alt="A performer in a tall yellow and blue headdress and a red and white striped skirt waves in a parade" style="--r: 1.3333" width="1400" height="1050" loading="lazy" decoding="async"></figure>
+              <h4 class="post-title" id="art-joy-parade-t">Joy Parade</h4>
+              <p class="post-cap">A performer in a parade in 2017, waving to children along the street as she walked by.</p>
+              <p class="post-foot"><a class="post-go" href="https://www.raster.art/artwork/joy-parade-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></p>
+            </article>
+            <article class="post" id="art-haleakala" aria-labelledby="art-haleakala-t">
+              <p class="post-head"><span class="post-ed">Edition of 12</span><span class="post-n">05 / 20</span></p>
+              <figure class="post-art"><img src="assets/images/art/wallace-haleakala.webp" alt="The dark ridge of a mountain under a white sky, in black and white with a dark frame" style="--r: 0.6663" width="681" height="1022" loading="lazy" decoding="async"></figure>
+              <h4 class="post-title" id="art-haleakala-t">Haleakalā</h4>
+              <p class="post-cap">From the peak of Haleakalā, an extinct volcano on Maui, in March 2020.</p>
+              <p class="post-foot"><a class="post-go" href="https://www.raster.art/artwork/haleakala-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></p>
+            </article>
+            <article class="post" id="art-mountain-majesty" aria-labelledby="art-mountain-majesty-t">
+              <p class="post-head"><span class="post-ed">Edition of 25</span><span class="post-n">06 / 20</span></p>
+              <figure class="post-art"><img src="assets/images/art/wallace-mountain-majesty.webp" alt="A field of red brush in front of a line of snowy mountains and blue sky with clouds" style="--r: 1.5005" width="1400" height="933" loading="lazy" decoding="async"></figure>
+              <h4 class="post-title" id="art-mountain-majesty-t">Mountain Majesty</h4>
+              <p class="post-cap">An infrared photograph from Jackson Hole, Wyoming.</p>
+              <p class="post-foot"><a class="post-go" href="https://www.raster.art/artwork/mountain-majesty-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></p>
+            </article>
+            <article class="post" id="art-marslife" aria-labelledby="art-marslife-t">
+              <p class="post-head"><span class="post-ed">Edition of 22</span><span class="post-n">07 / 20</span></p>
+              <figure class="post-art"><img src="assets/images/art/wallace-marslife.webp" alt="Red plants among pale rocks under a teal slope, in a dark frame" style="--r: 0.6667" width="680" height="1020" loading="lazy" decoding="async"></figure>
+              <h4 class="post-title" id="art-marslife-t">Mars//Life</h4>
+              <p class="post-cap">What might life look like on Mars?</p>
+              <p class="post-foot"><a class="post-go" href="https://www.raster.art/artwork/marslife-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></p>
+            </article>
+            <article class="post" id="art-fly-away-home" aria-labelledby="art-fly-away-home-t">
+              <p class="post-head"><span class="post-ed">Edition of 10</span><span class="post-n">08 / 20</span></p>
+              <figure class="post-art"><img src="assets/images/art/wallace-fly-away-home.webp" alt="A blurred brown hillside under a band of white cloud and a blue sky" style="--r: 0.75" width="1050" height="1400" loading="lazy" decoding="async"></figure>
+              <h4 class="post-title" id="art-fly-away-home-t">Fly Away Home</h4>
+              <p class="post-cap">A long exposure, taken as we drove up the side of Haleakalā.</p>
+              <p class="post-foot"><a class="post-go" href="https://www.raster.art/artwork/fly-away-home-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></p>
             </article>
             <article class="post" id="art-fluid-mass" aria-labelledby="art-fluid-mass-t">
-              <p class="post-head"><span class="post-n">03 / 11</span></p>
+              <p class="post-head"><span class="post-ed">Edition of 200</span><span class="post-n">09 / 20</span></p>
               <figure class="post-art"><video class="post-loop" src="assets/video/art/wallace-fluid-mass.mp4" poster="assets/images/art/wallace-fluid-mass.webp" muted loop playsinline preload="none" style="--r: 1" width="960" height="960" aria-label="A black sphere turns and ripples in a pale space"></video></figure>
               <h4 class="post-title" id="art-fluid-mass-t">Fluid Mass</h4>
               <p class="post-cap">An audiovisual piece made with @dominosmusic. It plays here without its sound.</p>
-              <p class="post-foot"><a class="post-go" href="https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/140083" target="_blank" rel="noopener">See it on objkt</a></p>
+              <p class="post-foot"><a class="post-go" href="https://www.raster.art/artwork/fluid-mass-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></p>
             </article>
-            <article class="post" id="art-rainbow-road-mono" aria-labelledby="art-rainbow-road-mono-t">
-              <p class="post-head"><span class="post-n">04 / 11</span></p>
-              <figure class="post-art"><img class="" src="assets/images/art/wallace-rainbow-road-mono.webp" alt="Grey and white particles stream in waves, from a photo of a crosswalk" style="--r: 0.6133" width="628" height="1024" loading="lazy" decoding="async"></figure>
-              <h4 class="post-title" id="art-rainbow-road-mono-t">Rainbow Road (Monochromatic)</h4>
-              <p class="post-cap">A particle painting I made in Houdini from a photo of a crosswalk.</p>
-              <p class="post-foot"><a class="post-go" href="https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/176140" target="_blank" rel="noopener">See it on objkt</a></p>
+            <article class="post" id="art-01x16289000" aria-labelledby="art-01x16289000-t">
+              <p class="post-head"><span class="post-ed">1/1</span><span class="post-n">10 / 20</span></p>
+              <figure class="post-art"><img src="assets/images/art/wallace-01x16289000.webp" alt="Streaks of red, cyan, yellow and white light break up across a dark ground" style="--r: 0.7521" width="1053" height="1400" loading="lazy" decoding="async"></figure>
+              <h4 class="post-title" id="art-01x16289000-t">01x16289000</h4>
+              <p class="post-cap">A generative pixel painting from a photograph of a city at night by Omar Ibrahim.</p>
+              <p class="post-foot"><a class="post-go" href="https://www.raster.art/artwork/01x16289000-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></p>
             </article>
-            <article class="post" id="art-spored-iii" aria-labelledby="art-spored-iii-t">
-              <p class="post-head"><span class="post-n">05 / 11</span></p>
-              <figure class="post-art"><img class="" src="assets/images/art/wallace-spored-iii.webp" alt="Swirls of bright colour on deep blue, like spores seen under a microscope" style="--r: 0.9355" width="958" height="1024" loading="lazy" decoding="async"></figure>
-              <h4 class="post-title" id="art-spored-iii-t">Spored III</h4>
-              <p class="post-cap">The third of four generative paintings I made in Houdini from an abstract painting.</p>
-              <p class="post-foot"><a class="post-go" href="https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/188454" target="_blank" rel="noopener">See it on objkt</a></p>
+            <article class="post" id="art-04x7680000" aria-labelledby="art-04x7680000-t">
+              <p class="post-head"><span class="post-ed">1/1</span><span class="post-n">11 / 20</span></p>
+              <figure class="post-art"><img src="assets/images/art/wallace-04x7680000.webp" alt="Soft strokes of pink, white, teal and black twist across the whole piece" style="--r: 0.75" width="1050" height="1400" loading="lazy" decoding="async"></figure>
+              <h4 class="post-title" id="art-04x7680000-t">04x7680000</h4>
+              <p class="post-cap">I fed a photograph into Houdini and recorded the trails of particles as they bounced around it.</p>
+              <p class="post-foot"><a class="post-go" href="https://www.raster.art/artwork/04x7680000-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></p>
             </article>
-            <article class="post" id="art-remembrance-day-mono" aria-labelledby="art-remembrance-day-mono-t">
-              <p class="post-head"><span class="post-n">06 / 11</span></p>
-              <figure class="post-art"><img class="" src="assets/images/art/wallace-remembrance-day-mono.webp" alt="The carved west door of Westminster Abbey in black and white, with one figure in red" style="--r: 0.5898" width="604" height="1024" loading="lazy" decoding="async"></figure>
-              <h4 class="post-title" id="art-remembrance-day-mono-t">Remembrance Day (Monochrome)</h4>
-              <p class="post-cap">My photograph of Westminster Abbey on Remembrance Day in 2017, in black and white with its one red figure.</p>
-              <p class="post-foot"><a class="post-go" href="https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/198190" target="_blank" rel="noopener">See it on objkt</a></p>
+            <article class="post" id="art-05x7680000" aria-labelledby="art-05x7680000-t">
+              <p class="post-head"><span class="post-ed">1/1</span><span class="post-n">12 / 20</span></p>
+              <figure class="post-art"><img src="assets/images/art/wallace-05x7680000.webp" alt="Strokes of magenta, red, white and dark teal twist across the whole piece" style="--r: 0.75" width="1050" height="1400" loading="lazy" decoding="async"></figure>
+              <h4 class="post-title" id="art-05x7680000-t">05x7680000</h4>
+              <p class="post-cap">The next piece in the same series: particle trails drawn from a photograph.</p>
+              <p class="post-foot"><a class="post-go" href="https://www.raster.art/artwork/05x7680000-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></p>
+            </article>
+            <article class="post" id="art-cube-xtz" aria-labelledby="art-cube-xtz-t">
+              <p class="post-head"><span class="post-n">13 / 20</span></p>
+              <figure class="post-art"><img src="assets/images/art/wallace-cube-xtz.webp" alt="Thousands of small grey and white cubes swirl into a dark curve" style="--r: 1" width="1400" height="1400" loading="lazy" decoding="async"></figure>
+              <h4 class="post-title" id="art-cube-xtz-t">cube.xtz</h4>
+              <p class="post-cap">A swarm of cubes.</p>
+              <p class="post-foot"><a class="post-go" href="https://www.raster.art/artwork/cubextz-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></p>
+            </article>
+            <article class="post" id="art-fluid-mass-se" aria-labelledby="art-fluid-mass-se-t">
+              <p class="post-head"><span class="post-ed">1/1</span><span class="post-n">14 / 20</span></p>
+              <figure class="post-art"><video class="post-loop" src="assets/video/art/wallace-fluid-mass-se.mp4" poster="assets/images/art/wallace-fluid-mass-se.webp" muted loop playsinline preload="none" style="--r: 1" width="960" height="960" aria-label="A purple sphere turns and ripples on a pale blue ground"></video></figure>
+              <h4 class="post-title" id="art-fluid-mass-se-t">Fluid Mass [SE]</h4>
+              <p class="post-cap">A special edition of Fluid Mass, made with Domino for its top collector.</p>
+              <p class="post-foot"><a class="post-go" href="https://www.raster.art/artwork/fluid-mass-se-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></p>
             </article>
           </section>
           <section class="feed-year" id="art-2022" aria-labelledby="art-2022-h">
             <h3 class="feed-when" id="art-2022-h">2022</h3>
             <article class="post" id="art-chaos-theory-001" aria-labelledby="art-chaos-theory-001-t">
-              <p class="post-head"><span class="post-n">07 / 11</span></p>
-              <figure class="post-art"><img class="" src="assets/images/art/wallace-chaos-theory-001.webp" alt="A swirl of purple, white and black particles on a pale grey ground" style="--r: 0.6" width="480" height="800" loading="lazy" decoding="async"></figure>
+              <p class="post-head"><span class="post-ed">Edition of 30</span><span class="post-n">15 / 20</span></p>
+              <figure class="post-art"><img src="assets/images/art/wallace-chaos-theory-001.webp" alt="A swirl of purple, white and black particles on a pale grey ground" style="--r: 0.6" width="840" height="1400" loading="lazy" decoding="async"></figure>
               <h4 class="post-title" id="art-chaos-theory-001-t">Chaos Theory 001</h4>
               <p class="post-cap">A particle simulation of cubes. A small change in the numbers gives a very different result.</p>
-              <p class="post-foot"><a class="post-go" href="https://objkt.com/tokens/KT1LjmAdYQCLBjwv4S2oFkEzyHVkomAf5MrW/952" target="_blank" rel="noopener">See it on objkt</a></p>
+              <p class="post-foot"><a class="post-go" href="https://www.raster.art/artwork/chaos-theory-001-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></p>
             </article>
             <article class="post" id="art-elrondur" aria-labelledby="art-elrondur-t">
-              <p class="post-head"><span class="post-n">08 / 11</span></p>
-              <figure class="post-art"><img class="" src="assets/images/art/wallace-elrondur.webp" alt="Soft orange spheres float and overlap in an orange space" style="--r: 1" width="1400" height="1400" loading="lazy" decoding="async"></figure>
+              <p class="post-head"><span class="post-ed">1/1</span><span class="post-n">16 / 20</span></p>
+              <figure class="post-art"><img src="assets/images/art/wallace-elrondur.webp" alt="Soft orange spheres float and overlap in an orange space" style="--r: 1" width="1400" height="1400" loading="lazy" decoding="async"></figure>
               <h4 class="post-title" id="art-elrondur-t">Elrondur</h4>
-              <p class="post-cap">Structures floating in the space between.</p>
-              <p class="post-foot"><a class="post-go" href="https://objkt.com/tokens/KT1LjmAdYQCLBjwv4S2oFkEzyHVkomAf5MrW/26684" target="_blank" rel="noopener">See it on objkt</a></p>
+              <p class="post-cap">Structures floating in the negative space between.</p>
+              <p class="post-foot"><a class="post-go" href="https://www.raster.art/artwork/elrondur-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></p>
+            </article>
+            <article class="post" id="art-chaos-theory-002" aria-labelledby="art-chaos-theory-002-t">
+              <p class="post-head"><span class="post-ed">Edition of 4</span><span class="post-n">17 / 20</span></p>
+              <figure class="post-art"><img src="assets/images/art/wallace-chaos-theory-002.webp" alt="Grey and white particles fold into waves and loops on a dark ground" style="--r: 0.6" width="840" height="1400" loading="lazy" decoding="async"></figure>
+              <h4 class="post-title" id="art-chaos-theory-002-t">Chaos Theory 002</h4>
+              <p class="post-cap">The same simulation of cubes, with the numbers changed, and a very different result.</p>
+              <p class="post-foot"><a class="post-go" href="https://www.raster.art/artwork/chaos-theory-002-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></p>
             </article>
           </section>
           <section class="feed-year" id="art-2023" aria-labelledby="art-2023-h">
             <h3 class="feed-when" id="art-2023-h">2023</h3>
             <p class="feed-intro">Then I began to write code for my own pieces, with GPT-4 beside me.</p>
-            <article class="post" id="art-geometry-of-rain-1" aria-labelledby="art-geometry-of-rain-1-t">
-              <p class="post-head"><span class="post-n">09 / 11</span></p>
-              <figure class="post-art"><img class="" src="assets/images/art/wallace-geometry-of-rain-1.webp" alt="Navy and green blocks with thin diagonal lines falling across them like rain" style="--r: 0.7" width="840" height="1200" loading="lazy" decoding="async"></figure>
-              <h4 class="post-title" id="art-geometry-of-rain-1-t">The Geometry of Rain #1</h4>
-              <p class="post-cap">The Geometry of Rain is code I wrote in p5.js with GPT-4, by trial and error.</p>
-              <p class="post-foot"><a class="post-go" href="https://objkt.com/tokens/KT1U6EHmNxJTkvaWJ4ThczG4FSDaHC21ssvi/1592622" target="_blank" rel="noopener">See it on objkt</a></p>
+            <article class="post" id="art-interplay-oe-1" aria-labelledby="art-interplay-oe-1-t">
+              <p class="post-head"><span class="post-ed">Open edition</span><span class="post-n">18 / 20</span></p>
+              <figure class="post-art"><img src="assets/images/art/wallace-interplay-oe-1.webp" alt="Flat shapes of orange, yellow and black on a navy corner" style="--r: 0.7071" width="990" height="1400" loading="lazy" decoding="async"></figure>
+              <h4 class="post-title" id="art-interplay-oe-1-t">Interplay OE 1</h4>
+              <p class="post-cap">GPT-4 wrote the code. I prompted it, edited it and chose the outputs.</p>
+              <p class="post-foot"><a class="post-go" href="https://www.raster.art/token/ethereum/0xbb031a71af49dc92bd1944b78ef62c11aefac9dd/1" target="_blank" rel="noopener">See it on raster</a></p>
             </article>
-            <article class="post" id="art-geometry-of-rain-8" aria-labelledby="art-geometry-of-rain-8-t">
-              <p class="post-head"><span class="post-n">10 / 11</span></p>
-              <figure class="post-art"><img class="" src="assets/images/art/wallace-geometry-of-rain-8.webp" alt="Cream blocks and circles on dark brown, crossed by thin diagonal lines like rain" style="--r: 0.7" width="840" height="1200" loading="lazy" decoding="async"></figure>
-              <h4 class="post-title" id="art-geometry-of-rain-8-t">The Geometry of Rain #8</h4>
-              <p class="post-cap">It came out on fx(hash) as a long-form series: 120 outputs of the same code.</p>
-              <p class="post-foot"><a class="post-go" href="https://objkt.com/tokens/KT1U6EHmNxJTkvaWJ4ThczG4FSDaHC21ssvi/1592645" target="_blank" rel="noopener">See it on objkt</a></p>
+            <article class="post" id="art-interplay-oe-2" aria-labelledby="art-interplay-oe-2-t">
+              <p class="post-head"><span class="post-ed">Open edition</span><span class="post-n">19 / 20</span></p>
+              <figure class="post-art"><img src="assets/images/art/wallace-interplay-oe-2.webp" alt="Thousands of small dots of red, orange, green and black fill a pale page" style="--r: 0.7071" width="990" height="1400" loading="lazy" decoding="async"></figure>
+              <h4 class="post-title" id="art-interplay-oe-2-t">Interplay OE 2</h4>
+              <p class="post-cap">Shapes from equations, some filled and some outlined in dots, under a grain like paper.</p>
+              <p class="post-foot"><a class="post-go" href="https://www.raster.art/token/ethereum/0xbb031a71af49dc92bd1944b78ef62c11aefac9dd/7" target="_blank" rel="noopener">See it on raster</a></p>
             </article>
-            <article class="post" id="art-interplay" aria-labelledby="art-interplay-t">
-              <p class="post-head"><span class="post-n">11 / 11</span></p>
-              <figure class="post-art"><img src="assets/images/interplay/interplay-3384.webp" alt="Interplay, Austin palette: orange, teal, yellow and cream shapes bloom on navy, with pen loops across them" style="--r: 0.7073" width="720" height="1018" loading="lazy" decoding="async"></figure>
-              <h4 class="post-title" id="art-interplay-t">Interplay</h4>
-              <p class="post-cap">Interplay went further. I set the rules, GPT-4 helped write the code, and a second hand traces another piece over each one in pen.</p>
-              <p class="post-foot"><a class="post-go" href="#interplay">Open Interplay</a></p>
+            <article class="post" id="art-interplay-oe-3" aria-labelledby="art-interplay-oe-3-t">
+              <p class="post-head"><span class="post-ed">Open edition</span><span class="post-n">20 / 20</span></p>
+              <figure class="post-art"><img src="assets/images/art/wallace-interplay-oe-3.webp" alt="Soft shapes of yellow, blue, orange and black under a heavy grain" style="--r: 0.6057" width="848" height="1400" loading="lazy" decoding="async"></figure>
+              <h4 class="post-title" id="art-interplay-oe-3-t">Interplay OE 3</h4>
+              <p class="post-cap">The next version of the code, with 100% more noise.</p>
+              <p class="post-foot"><a class="post-go" href="https://www.raster.art/token/ethereum/0xbb031a71af49dc92bd1944b78ef62c11aefac9dd/8" target="_blank" rel="noopener">See it on raster</a> · <a class="post-go" href="#interplay">Draw a new Interplay</a></p>
             </article>
           </section>
         </div>
