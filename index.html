@@ -180,6 +180,7 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 .menu { position: relative; display: flex; }
 .menu-key { display: flex; align-items: center; padding: 0 var(--s3); min-width: 40px; }
 .menu-key--pal { padding: 0 var(--s2); }
+.dock-phone { display: none; }      /* Collection's place on the phone's home screen: on a wide screen it is an icon on the desktop */
 .menu-key[aria-expanded="true"] { background: var(--signal); color: var(--surface); }
 .menu-key:focus-visible, .menu-list :focus-visible, .bar-link:focus-visible { outline-offset: -2px; box-shadow: none; outline-color: var(--deep); }
 #pal { width: 33px; height: auto; image-rendering: pixelated; }
@@ -776,12 +777,17 @@ html:not(.js) .desk-icon { display: none; }
    from, or home. */
 @media (max-width: 899px), (max-height: 519px) {
   .desk-icon { display: none; }       /* on a phone Interplay opens from the Art feed, the Open menu or the terminal */
-  :root { --bar-h: 36px; --drop: 0px; --dock-h: 0px; --display-size: 1.625rem; --title-size: 1.25rem; --body-size: 1.0625rem; --label-size: 0.8125rem; --small-size: 0.8125rem; --obj: 56px; }
+  :root { --bar-h: 52px; --drop: 0px; --dock-h: 0px; --display-size: 1.625rem; --title-size: 1.25rem; --body-size: 1.0625rem; --label-size: 0.8125rem; --small-size: 0.8125rem; --obj: 56px; }
   .js .win:not(.is-front) { visibility: hidden; }   /* the windows behind are covered, so they are out of reach too */
   .js .win { inset: 0 !important; width: auto !important; height: auto !important; max-height: none !important; border-width: 0; box-shadow: none; }
-  .win-bar { height: 44px; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); padding: 0 var(--s2) 0 0; font-size: var(--body-size); cursor: default; touch-action: auto; }
+  /* the window that opens by itself on arrival stands a little in from every edge, so the desktop shows round it */
+  .js .win.is-first { inset: var(--s4) var(--s4) 18vh !important; border-width: var(--line); box-shadow: 4px 4px 0 var(--deep); }
+  .bar { font-size: 1rem; }
+  .menu-key { min-width: 48px; }
+  #pal { width: 44px; }
+  .win-bar { height: 56px; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); padding: 0 var(--s2) 0 0; font-size: var(--body-size); cursor: default; touch-action: auto; }
   .win.is-front .win-bar { background: var(--surface); }
-  .js .win-close { display: grid; place-items: center; justify-self: start; width: 44px; height: 44px; border: 0; box-shadow: none; background: none; font: 400 var(--display-size)/1 var(--ui); color: var(--signal); }
+  .js .win-close { display: grid; place-items: center; justify-self: start; width: 56px; height: 56px; border: 0; box-shadow: none; background: none; font: 400 var(--display-size)/1 var(--ui); color: var(--signal); }
   .js .win-close::before { content: "\00d7"; position: static; }      /* a cross, with no words beside it */
   .js .win-close:active { background: var(--wash); }
   .win-zoom { visibility: hidden; }
@@ -796,10 +802,15 @@ html:not(.js) .desk-icon { display: none; }
   .menu--wide, .bar-link { display: none; }
   .menu-list a, .menu-list button { padding-block: var(--s3); }
   .dock { top: var(--bar-h); bottom: var(--foot); align-items: center; padding: 0 var(--s4) 12vh; }
-  .dock ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s8) 0; width: min(100%, 24rem); padding: 0; }
+  .dock-phone { display: list-item; }
+  .dock ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s8) 0; width: min(100%, 24rem); padding: 0; }
   .dock-item { width: auto; padding-bottom: 12px; }
   .has-app .dock { visibility: hidden; }            /* an app is open: it has the whole screen */
   .desk { bottom: max(var(--foot), var(--kb, 0px)); }       /* `--kb`: the height of a phone's keyboard while it is up */
+  /* While the keyboard is up a phone may pan its view down the page (`--vv-top`): the bar, the desk and the home screen
+     move with the view, so they stay where the reader sees them in place of sliding up and out of sight. */
+  .bar, .desk, .dock { translate: 0 var(--vv-top, 0px); }
+  .kb-up .win.is-first { inset: 0 !important; border-width: 0; box-shadow: none; }   /* with the keyboard up, the first window takes all the room left */
   .win[data-tone="crt"] .win-body { overflow: hidden; padding: 0; }
   .term-foot { padding-bottom: calc(var(--s2) + env(safe-area-inset-bottom)); }
   .crt { padding: var(--s4); }
@@ -885,7 +896,7 @@ html:not(.js) .win-bar { cursor: default; }
         <h1>I design digital products that define new categories.</h1>
         <p>Hi, I’m Chris. I’ve been a designer, technologist, and founder for 20+ years, and I learn by making things.</p>
         <p>I’m most curious about a technology when it’s new and nobody has worked out the rules yet. Most of my work starts as a question, and I answer it by building. That has taken me from <a href="#work">second screens for TV</a> to <a href="#woodies">characters that began on the blockchain</a>, <a href="#art">art made with AI and code</a>, <a href="#pendium">games</a>, and now <a href="#homebase">an AI assistant for small business operators</a>.</p>
-        <p>What’s your bigger question? <a href="#mail">Write to me.</a></p>
+        <p>Got something to say? <a href="#mail">Have your agent email my agent.</a></p>
       </div>
     </div>
   </section>
@@ -1581,10 +1592,10 @@ html:not(.js) .win-bar { cursor: default; }
     <header class="win-bar"><button type="button" class="win-box win-close" aria-label="Close Currently"></button><span class="win-title" id="t-homebase">Currently</span><button type="button" class="win-box win-zoom" aria-label="Zoom Currently"></button></header>
     <div class="win-body">
       <div class="doc">
-        <h2>I lead design at Homebase.</h2>
-        <p>I lead design for <a href="https://joinhomebase.com" target="_blank" rel="noopener">Homebase Assistant</a>, an AI assistant for small business operators.</p>
+        <h2>I’m a staff product designer at Homebase.</h2>
+        <p>I work on <a href="https://joinhomebase.com" target="_blank" rel="noopener">Homebase Assistant</a>, an AI assistant for small business operators.</p>
         <p>I’m here to raise the quality of what Homebase makes. I bring years of brand, visual design and UX work to our design language, to the features we ship, and to a vision of where Homebase goes next. The clearest result so far is Homebase Assistant, our first general-purpose AI assistant, now on iOS and the web. Beyond it, I build research prototypes of the AI features that could come after. And so everyone can design this way, I released agentic design tools and skills to product, engineering and design. Even our CEO uses them to prototype new feature ideas.</p>
-        <p>More of my career is on <a href="https://www.linkedin.com/in/chriswallace2" target="_blank" rel="noopener">LinkedIn</a>.</p>
+        <p>My full résumé is on <a href="https://www.linkedin.com/in/chriswallace2" target="_blank" rel="noopener">LinkedIn</a>.</p>
       </div>
     </div>
   </section>
@@ -1614,9 +1625,9 @@ html:not(.js) .win-bar { cursor: default; }
     <header class="win-bar"><button type="button" class="win-box win-close" aria-label="Close Mail"></button><span class="win-title" id="t-mail">Mail</span><button type="button" class="win-box win-zoom" aria-label="Zoom Mail"></button></header>
     <div class="win-body">
       <div class="doc">
-        <h2>What’s your bigger question?</h2>
+        <h2>Got something to say? Have your agent email my agent.</h2>
         <p>
-          <a class="write" href="mailto:chris@chriswallace.net" aria-label="Ask me by email">Ask me</a>
+          <a class="write" href="mailto:chris@chriswallace.net" aria-label="Email my agent">Email my agent</a>
         </p>
       </div>
     </div>
@@ -1631,6 +1642,7 @@ html:not(.js) .win-bar { cursor: default; }
     <li><a class="dock-item" href="#terminal"><span class="obj obj--term" aria-hidden="true"><i></i><i></i><i></i></span><span class="dock-name">Terminal</span></a></li>
     <li><a class="dock-item" href="#work"><span class="obj obj--case" aria-hidden="true"><i></i><i></i><i></i></span><span class="dock-name">Work</span></a></li>
     <li><a class="dock-item" href="#art"><span class="obj obj--easel" aria-hidden="true"><i></i><i></i><i></i></span><span class="dock-name">Art</span></a></li>
+    <li class="dock-phone"><a class="dock-item" href="#collection"><span class="obj obj--frame" aria-hidden="true"><i></i><i></i><i></i></span><span class="dock-name">Collection</span></a></li>
     <li><a class="dock-item" href="#woodies"><span class="obj obj--tree" aria-hidden="true"><i></i><i></i><i></i></span><span class="dock-name">Woodies</span></a></li>
     <li><a class="dock-item" href="#homebase"><span class="obj obj--house" aria-hidden="true"><i></i><i></i><i></i></span><span class="dock-name">Currently</span></a></li>
     <li><a class="dock-item" href="#pendium"><span class="obj obj--folder" aria-hidden="true"><i></i><i></i><i></i></span><span class="dock-name">Pendium</span></a></li>
@@ -1938,7 +1950,7 @@ html:not(.js) .win-bar { cursor: default; }
     }
 
     function draw() {
-      var BODY = SIGNAL, FACE = SURFACE;          // the page's blue and white, on the dark bar and on its pale key alike
+      var BODY = flipped ? SIGNAL : "#ffffff", FACE = flipped ? "#ffffff" : SIGNAL;   // white with blue features on the dark bar; blue with white ones on its pale key, while its menu is open
       var surprised = Date.now() < joltUntil;
       var eyes = surprised ? "wide" : blinking ? "shut" : mood.eyes;
       var mouth = surprised ? "o" : mood.mouth;
@@ -2163,7 +2175,7 @@ html:not(.js) .win-bar { cursor: default; }
     var from = rectOf(app.el), plain = o && o.plain;
     setZoom(id, false);
     app.open = false;
-    app.el.classList.remove("is-open");
+    app.el.classList.remove("is-open", "is-first");
     app.el.style.visibility = "";
     if (hooks.close[id]) hooks.close[id](app);
     order = order.filter(function (x) { return x !== id; });
@@ -2210,7 +2222,10 @@ html:not(.js) .win-bar { cursor: default; }
     var want = resolve(location.hash);
     function done() { booted = true; }
     if (want) open(want.id, { plain: true, quiet: true, at: want.at, then: done });
-    else open("terminal", { quiet: true, plain: small.matches, then: done });
+    else {
+      if (small.matches) apps.terminal.el.classList.add("is-first");   // on a phone it stands in from the edges, over the desktop
+      open("terminal", { quiet: true, plain: small.matches, then: done });
+    }
   }
 
   // a press anywhere on a window brings it forward; a press on its title bar takes hold of it
@@ -2286,11 +2301,14 @@ html:not(.js) .win-bar { cursor: default; }
   if (window.visualViewport) {
     var vv = window.visualViewport, kbNow = -1;
     var kb = function () {
-      var h = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+      var top = Math.max(0, Math.round(vv.offsetTop)), h = Math.max(0, Math.round(window.innerHeight - vv.height - top));
       if (h < 80) h = 0;
-      if (h === kbNow) return;
-      kbNow = h;
-      root.style.setProperty("--kb", h + "px");
+      if (!small.matches) top = 0;
+      root.style.setProperty("--vv-top", top + "px");      // how far the phone has panned its view down the page
+      root.classList.toggle("kb-up", h > 0);
+      if (h + top * 10000 === kbNow) return;
+      kbNow = h + top * 10000;
+      root.style.setProperty("--kb", (h ? h + top : 0) + "px");    // the desk moves down by `top`, so it ends that much higher
       if (h) window.scrollTo(0, 0);
     };
     vv.addEventListener("resize", kb);
@@ -2478,13 +2496,12 @@ html:not(.js) .win-bar { cursor: default; }
     // What the terminal is for: things to run. A program takes the whole screen and draws in its dots until q, Escape
     // or Control-C stops it. `tower` is a game; the rest are things to watch. Each line of the welcome can be pressed.
     var MENU = [
-      ["tower", "build vs. kaiju"], ["life", "cells live and die"], ["fire", "a fire of dots"], ["plasma", "waves of light"],
+      ["tower", "build vs. kaiju"], ["life", "cells live, die"], ["fire", "a fire of dots"], ["plasma", "waves of light"],
       ["stars", "fly through space"], ["maze", "dig, then solve"], ["woodies", "a Woodie, in dots"]
     ];
     function welcome() {
-      var e = { ban: true, born: 0, shown: 0 }, out = [function () { e.born = performance.now(); buf.push(e); scroll = 0; busy(0, 500); return 40; }];
-      for (var i = 0; i < 14; i++) out.push(function () { e.shown += CH; return 32; });       // the banner comes down the screen a line at a time
-      out.push(function () { e.shown = 1e5; if (log) log.textContent = "Hi, I'm Chris Wallace. Designer, technologist, founder."; return 0; }, say(""), say("Things to run", 60, 99), say(""));
+      // one plain line to say hello, then the things to run. (The animated banner, `scene`, is no longer shown.)
+      var out = [function () { scroll = 0; busy(0, 500); return 40; }, say("Hi, I'm Chris Wallace.", 120, 99), say(""), say("Things to run", 60), say("")];
       MENU.forEach(function (m, i) { out.push(say(" " + (i + 1) + "  " + (m[0] + "         ").slice(0, 9) + m[1], 60, 0, { inv: 3, cmd: m[0], dim: 13 })); });
       return out;
     }
