@@ -810,6 +810,7 @@ html:not(.js) .desk-icon { display: none; }
   /* While the keyboard is up a phone may pan its view down the page (`--vv-top`): the bar, the desk and the home screen
      move with the view, so they stay where the reader sees them in place of sliding up and out of sight. */
   .bar, .desk, .dock { translate: 0 var(--vv-top, 0px); }
+  .kb-up .desk { bottom: auto; height: calc(var(--vv-h) - var(--bar-h)); }   /* while the keyboard is up, the desk is exactly the room the reader can see under the bar */
   .kb-up .win.is-first { inset: 0 !important; border-width: 0; box-shadow: none; }   /* with the keyboard up, the first window takes all the room left */
   .win[data-tone="crt"] .win-body { overflow: hidden; padding: 0; }
   .term-foot { padding-bottom: calc(var(--s2) + env(safe-area-inset-bottom)); }
@@ -2305,14 +2306,18 @@ html:not(.js) .win-bar { cursor: default; }
       if (h < 80) h = 0;
       if (!small.matches) top = 0;
       root.style.setProperty("--vv-top", top + "px");      // how far the phone has panned its view down the page
+      root.style.setProperty("--vv-h", Math.round(vv.height) + "px");   // and how much of it the reader can see
       root.classList.toggle("kb-up", h > 0);
-      if (h + top * 10000 === kbNow) return;
-      kbNow = h + top * 10000;
+      if (h + top * 10000 + vv.height * 1e8 === kbNow) return;
+      kbNow = h + top * 10000 + vv.height * 1e8;
       root.style.setProperty("--kb", (h ? h + top : 0) + "px");    // the desk moves down by `top`, so it ends that much higher
       if (h) window.scrollTo(0, 0);
     };
-    vv.addEventListener("resize", kb);
+    var kbLater = function () { kb(); setTimeout(kb, 120); setTimeout(kb, 400); };   // again once the keyboard has finished sliding in or out
+    vv.addEventListener("resize", kbLater);
     vv.addEventListener("scroll", kb);
+    document.addEventListener("focusin", kbLater);
+    document.addEventListener("focusout", kbLater);
   }
 
   var resizing = 0;
