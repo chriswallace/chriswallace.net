@@ -807,6 +807,10 @@ html:not(.js) .desk-icon { display: none; }
   .dock-item { width: auto; padding-bottom: 12px; }
   .has-app .dock { visibility: hidden; }            /* an app is open: it has the whole screen */
   .desk { bottom: max(var(--foot), var(--kb, 0px)); }       /* `--kb`: the height of a phone's keyboard while it is up */
+  /* While the keyboard is up a phone may pan its view down the page (`--vv-top`): the bar, the desk and the home screen
+     move with the view, so they stay where the reader sees them in place of sliding up and out of sight. */
+  .bar, .desk, .dock { translate: 0 var(--vv-top, 0px); }
+  .kb-up .win.is-first { inset: 0 !important; border-width: 0; box-shadow: none; }   /* with the keyboard up, the first window takes all the room left */
   .win[data-tone="crt"] .win-body { overflow: hidden; padding: 0; }
   .term-foot { padding-bottom: calc(var(--s2) + env(safe-area-inset-bottom)); }
   .crt { padding: var(--s4); }
@@ -2297,11 +2301,14 @@ html:not(.js) .win-bar { cursor: default; }
   if (window.visualViewport) {
     var vv = window.visualViewport, kbNow = -1;
     var kb = function () {
-      var h = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+      var top = Math.max(0, Math.round(vv.offsetTop)), h = Math.max(0, Math.round(window.innerHeight - vv.height - top));
       if (h < 80) h = 0;
-      if (h === kbNow) return;
-      kbNow = h;
-      root.style.setProperty("--kb", h + "px");
+      if (!small.matches) top = 0;
+      root.style.setProperty("--vv-top", top + "px");      // how far the phone has panned its view down the page
+      root.classList.toggle("kb-up", h > 0);
+      if (h + top * 10000 === kbNow) return;
+      kbNow = h + top * 10000;
+      root.style.setProperty("--kb", (h ? h + top : 0) + "px");    // the desk moves down by `top`, so it ends that much higher
       if (h) window.scrollTo(0, 0);
     };
     vv.addEventListener("resize", kb);
