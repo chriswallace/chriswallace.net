@@ -698,9 +698,6 @@ img.obj--pic { object-fit: contain; }
 /* a compact disc */
 /* an instant photo of the Interplay piece */
 /* About: a name badge with Chris's mascot on it */
-.obj--badge i:nth-child(1) { inset: 6% 12%; background: var(--surface); border: var(--line) solid var(--deep); }
-.obj--badge i:nth-child(2) { top: 6%; left: 12%; right: 12%; height: 26%; margin: 2px 2px 0; background: var(--signal); }
-.obj--badge i:nth-child(3) { top: 40%; left: 30%; width: 40%; height: 34%; background: radial-gradient(circle at 32% 42%, var(--surface) 0 2.5px, transparent 3px), radial-gradient(circle at 68% 42%, var(--surface) 0 2.5px, transparent 3px), linear-gradient(var(--surface), var(--surface)) 50% 78% / 40% 2px no-repeat, var(--signal); border: var(--line) solid var(--deep); }
 /* Terminal: a small computer with a prompt on its screen */
 .obj--term i:nth-child(1) { inset: 4% 6% 22%; background: #d9d4c4; border: var(--line) solid var(--deep); }
 .obj--term i:nth-child(2) { inset: 13% 15% 31%; background: linear-gradient(var(--live), var(--live)) 5px 6px / 4px 3px no-repeat, linear-gradient(#9fe08a, #9fe08a) 11px 6px / 12px 2px no-repeat, linear-gradient(#9fe08a, #9fe08a) 5px 12px / 8px 2px no-repeat, var(--tube); border: var(--line) solid var(--deep); }
@@ -714,32 +711,22 @@ img.obj--pic { object-fit: contain; }
 .obj--easel i:nth-child(2) { top: 4%; left: 14%; right: 14%; height: 56%; background: radial-gradient(circle at 34% 42%, #f08a3c 0 20%, transparent 21%), radial-gradient(circle at 66% 58%, #2bb3a3 0 18%, transparent 19%), linear-gradient(transparent 70%, #f4d24a 70%), var(--surface); border: var(--line) solid var(--deep); }
 .obj--easel i:nth-child(3) { top: 58%; left: 8%; right: 8%; height: 8%; background: #a5643a; border: var(--line) solid var(--deep); }
 /* Woodies: a tree */
-.obj--tree i:nth-child(1) { top: 60%; bottom: 4%; left: 41%; right: 41%; background: #7d4526; border: var(--line) solid var(--deep); }
-.obj--tree i:nth-child(2) { top: 4%; left: 10%; right: 10%; height: 62%; border-radius: 50%; background: radial-gradient(circle at 34% 34%, #8fd06a 0 18%, transparent 19%), #3f8f3a; border: var(--line) solid var(--deep); }
-.obj--tree i:nth-child(3) { bottom: 4%; left: 16%; right: 16%; height: 6%; background: #3f8f3a; border: var(--line) solid var(--deep); }
-/* Currently (Homebase): a house */
-.obj--house i:nth-child(1) { top: 44%; bottom: 6%; left: 14%; right: 14%; background: var(--surface); border: var(--line) solid var(--deep); }
-.obj--house i:nth-child(2) { top: 6%; left: 4%; right: 4%; height: 42%; background: var(--deep); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-.obj--house i:nth-child(2)::after { content: ""; position: absolute; inset: 5px 7px 2px; background: #e0543e; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-.obj--house i:nth-child(3) { bottom: 6%; left: 42%; right: 42%; height: 26%; background: var(--signal); border: var(--line) solid var(--deep); border-bottom: 0; }
-/* Pendium: a folder of things being built */
-.obj--folder i:nth-child(1) { top: 14%; left: 6%; width: 40%; height: 16%; background: #e8b84a; border: var(--line) solid var(--deep); border-bottom: 0; }
-.obj--folder i:nth-child(2) { top: 26%; bottom: 10%; left: 6%; right: 6%; background: #e8b84a; border: var(--line) solid var(--deep); }
-.obj--folder i:nth-child(3) { top: 38%; bottom: 10%; left: 6%; right: 6%; background: linear-gradient(var(--live), var(--live)) 70% 40% / 18% 26% no-repeat, #f4cd63; border: var(--line) solid var(--deep); }
+/* About, Woodies, Currently, Pendium, Mail and the Collection wear their own marks, drawn on a grid of 24 squares: 2px each at the shelf's size. */
+.obj--mark { background: center / 100% 100% no-repeat; image-rendering: pixelated; }
+.obj--about { background-image: url(assets/images/dock/about.svg); }
+.obj--woodies { background-image: url(assets/images/dock/woodies-w.svg); }
+.obj--homebase { background-image: url(assets/images/dock/homebase.svg); }
+.obj--pendium { background-image: url(assets/images/dock/pendium.svg); }
+.obj--collection { background-image: url(assets/images/dock/collection.svg); }
+.obj--mail { background-image: url(assets/images/dock/mail.svg); }
 .obj--photo i:nth-child(1) { inset: 2% 12%; background: var(--surface); border: var(--line) solid var(--deep); }
 .obj--photo i:nth-child(2) { top: 2%; left: 12%; right: 12%; height: 70%; margin: 6px 6px 0; background: radial-gradient(circle at 36% 40%, #f08a3c 0 24%, transparent 25%), radial-gradient(circle at 66% 52%, #2bb3a3 0 22%, transparent 23%), radial-gradient(circle at 46% 72%, #f4d24a 0 15%, transparent 16%), var(--paper); }
 /* a 35 mm slide: a white mount with a small picture in its window */
 /* a picture in a frame: the Collection */
-.obj--frame i:nth-child(1) { inset: 8% 4%; background: #c9a24a; border: var(--line) solid var(--deep); }
-.obj--frame i:nth-child(2) { inset: 22% 18%; background: #14142f; border: var(--line) solid var(--deep); }
-.obj--frame i:nth-child(3) { left: 30%; top: 36%; width: 22%; height: 30%; background: #f08a3c; box-shadow: 10px 6px 0 #2bb3a3; }
 /* a video tape */
 /* a time card for the clock by the door */
 /* a game cartridge */
 /* a letter */
-.obj--mail i:nth-child(1) { inset: 20% 3%; background: var(--surface); border: var(--line) solid var(--deep); }
-.obj--mail i:nth-child(2) { top: 20%; left: 3%; right: 3%; height: 34%; margin: 2px 2px 0; background: linear-gradient(to bottom right, transparent calc(50% - 1px), var(--deep) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)) left / 50% 100% no-repeat, linear-gradient(to bottom left, transparent calc(50% - 1px), var(--deep) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)) right / 50% 100% no-repeat; }
-.obj--mail i:nth-child(3) { top: 28%; right: 10%; width: 18%; height: 20%; background: var(--live); border: 1px solid var(--deep); }
 
 /* a thing on the desk itself: Interplay, at the top right, under the windows */
 .desk-icon { position: absolute; top: var(--s6); right: var(--s6); z-index: 0; }
@@ -759,6 +746,7 @@ html:not(.js) .desk-icon { display: none; }
   [data-tone="white"] .doc a:hover { color: #fff; }
   .hall-key:hover { background: var(--deep); color: #fff; }
   .btn:hover, .doc .write:hover { background: var(--deep); color: var(--surface); }
+  .win:not([data-tone]) .btn:hover, .win:not([data-tone]) .doc .write:hover { background: var(--surface); color: var(--signal); border-color: var(--signal); }   /* in a dark window the deep fill would hide the words */
   .btn--quiet:hover { background: var(--wash); color: var(--signal); }
   .work-rail a:hover { background: var(--signal); color: var(--surface); }
   [data-tone] .work-rail a:hover { background: var(--surface); color: var(--deep); }
@@ -902,10 +890,10 @@ html:not(.js) .win-bar { cursor: default; }
 <main class="desk" id="desk">
   <!-- Two things on the desk itself, not on the shelf: Interplay, the instant photo, and the Collection, a picture in a frame. Only on a wide screen. -->
   <a class="dock-item desk-icon" href="#interplay"><span class="obj obj--photo" aria-hidden="true"><i></i><i></i><i></i></span><span class="dock-name">Interplay</span></a>
-  <a class="dock-item desk-icon" href="#collection"><span class="obj obj--frame" aria-hidden="true"><i></i><i></i><i></i></span><span class="dock-name">Collection</span></a>
+  <a class="dock-item desk-icon" href="#collection"><span class="obj obj--mark obj--collection" aria-hidden="true"></span><span class="dock-name">Collection</span></a>
 
   <!-- The about: a few sentences, opened from the shelf or the mascot's menu, not at the start. -->
-  <section class="win" id="readme" tabindex="-1" aria-labelledby="t-readme" data-w="480">
+  <section class="win" id="readme" tabindex="-1" data-spot="tl" aria-labelledby="t-readme" data-w="480">
     <header class="win-bar"><button type="button" class="win-box win-close" aria-label="Close About"></button><span class="win-title" id="t-readme">About</span><button type="button" class="win-box win-zoom" aria-label="Zoom About"></button></header>
     <div class="win-body">
       <div class="doc">
@@ -1649,7 +1637,7 @@ html:not(.js) .win-bar { cursor: default; }
   </section>
 
   <!-- Currently: what Chris does now, in a few lines. The id stays #homebase, so the old links still open it. -->
-  <section class="win" id="homebase" tabindex="-1" aria-labelledby="t-homebase" data-w="440" data-max="520">
+  <section class="win" id="homebase" tabindex="-1" data-spot="bl" aria-labelledby="t-homebase" data-w="440" data-max="520">
     <header class="win-bar"><button type="button" class="win-box win-close" aria-label="Close Currently"></button><span class="win-title" id="t-homebase">Currently</span><button type="button" class="win-box win-zoom" aria-label="Zoom Currently"></button></header>
     <div class="win-body">
       <div class="doc">
@@ -1662,7 +1650,7 @@ html:not(.js) .win-bar { cursor: default; }
   </section>
 
   <!-- Pendium: what it is, in two lines, and a folder of what is being built now. Each thing in the folder is a link. -->
-  <section class="win win--fit" id="pendium" tabindex="-1" aria-labelledby="t-pendium" data-w="460">
+  <section class="win win--fit" id="pendium" tabindex="-1" data-spot="tr" aria-labelledby="t-pendium" data-w="460">
     <header class="win-bar"><button type="button" class="win-box win-close" aria-label="Close Pendium"></button><span class="win-title" id="t-pendium">Pendium</span><button type="button" class="win-box win-zoom" aria-label="Zoom Pendium"></button></header>
     <div class="win-body">
       <div class="doc">
@@ -1682,13 +1670,13 @@ html:not(.js) .win-bar { cursor: default; }
     </div>
   </section>
 
-  <section class="win win--fit" id="mail" tabindex="-1" aria-labelledby="t-mail" data-w="300">
+  <section class="win win--fit" id="mail" tabindex="-1" data-spot="br" aria-labelledby="t-mail" data-w="300">
     <header class="win-bar"><button type="button" class="win-box win-close" aria-label="Close Mail"></button><span class="win-title" id="t-mail">Mail</span><button type="button" class="win-box win-zoom" aria-label="Zoom Mail"></button></header>
     <div class="win-body">
       <div class="doc">
         <h2>Got something to say? Have your agent email my agent.</h2>
         <p>
-          <a class="write" href="mailto:chris@chriswallace.net" aria-label="Email my agent">Email my agent</a>
+          <a class="write" href="mailto:chris@chriswallace.net">Contact me</a>
         </p>
       </div>
     </div>
@@ -1699,15 +1687,15 @@ html:not(.js) .win-bar { cursor: default; }
 <!-- The shelf: a dock where every app is a thing you once put in a machine. Each is drawn in CSS. -->
 <nav class="dock" aria-label="Shelf">
   <ul>
-    <li><a class="dock-item" href="#readme"><span class="obj obj--badge" aria-hidden="true"><i></i><i></i><i></i></span><span class="dock-name">About</span></a></li>
+    <li><a class="dock-item" href="#readme"><span class="obj obj--mark obj--about" aria-hidden="true"></span><span class="dock-name">About</span></a></li>
     <li><a class="dock-item" href="#terminal"><span class="obj obj--term" aria-hidden="true"><i></i><i></i><i></i></span><span class="dock-name">Terminal</span></a></li>
     <li><a class="dock-item" href="#work"><span class="obj obj--case" aria-hidden="true"><i></i><i></i><i></i></span><span class="dock-name">Work</span></a></li>
     <li><a class="dock-item" href="#art"><span class="obj obj--easel" aria-hidden="true"><i></i><i></i><i></i></span><span class="dock-name">Art</span></a></li>
-    <li class="dock-phone"><a class="dock-item" href="#collection"><span class="obj obj--frame" aria-hidden="true"><i></i><i></i><i></i></span><span class="dock-name">Collection</span></a></li>
-    <li><a class="dock-item" href="#woodies"><span class="obj obj--tree" aria-hidden="true"><i></i><i></i><i></i></span><span class="dock-name">Woodies</span></a></li>
-    <li><a class="dock-item" href="#homebase"><span class="obj obj--house" aria-hidden="true"><i></i><i></i><i></i></span><span class="dock-name">Currently</span></a></li>
-    <li><a class="dock-item" href="#pendium"><span class="obj obj--folder" aria-hidden="true"><i></i><i></i><i></i></span><span class="dock-name">Pendium</span></a></li>
-    <li><a class="dock-item" href="#mail"><span class="obj obj--mail" aria-hidden="true"><i></i><i></i><i></i></span><span class="dock-name">Mail</span></a></li>
+    <li class="dock-phone"><a class="dock-item" href="#collection"><span class="obj obj--mark obj--collection" aria-hidden="true"></span><span class="dock-name">Collection</span></a></li>
+    <li><a class="dock-item" href="#woodies"><span class="obj obj--mark obj--woodies" aria-hidden="true"></span><span class="dock-name">Woodies</span></a></li>
+    <li><a class="dock-item" href="#homebase"><span class="obj obj--mark obj--homebase" aria-hidden="true"></span><span class="dock-name">Currently</span></a></li>
+    <li><a class="dock-item" href="#pendium"><span class="obj obj--mark obj--pendium" aria-hidden="true"></span><span class="dock-name">Pendium</span></a></li>
+    <li><a class="dock-item" href="#mail"><span class="obj obj--mark obj--mail" aria-hidden="true"></span><span class="dock-name">Mail</span></a></li>
   </ul>
 </nav>
 <canvas id="zoom" aria-hidden="true"></canvas>
@@ -2136,7 +2124,14 @@ html:not(.js) .win-bar { cursor: default; }
     s.width = w + "px";
     s.height = big ? (dh - 24) + "px" : "";
     s.maxHeight = Math.min(+el.getAttribute("data-max") || 9999, dh - 24) + "px";     // no taller than its words need, nor than the desktop
-    if (fresh || app.x === null) {                    // every window opens near the middle of the desktop, over the ones already there
+    var spot = el.getAttribute("data-spot");
+    if ((fresh || app.x === null) && spot && !big) {  // a small window with a place of its own opens in its corner of the desktop
+      var h = el.offsetHeight, m = 24, clear = 150;   // `clear`: room on the right for the things on the desk
+      app.x = spot[1] === "l" ? m : dw - w - (spot[0] === "t" ? clear : m);
+      app.y = spot[0] === "t" ? m : dh - h - m;
+      app.x = Math.max(12, Math.round(app.x));
+      app.y = Math.max(12, Math.round(app.y));
+    } else if (fresh || app.x === null) {             // the rest open near the middle of the desktop, over the ones already there
       var cx = (dw - w) / 2, cy = (dh - el.offsetHeight) / 2;
       if (!middle) {                                  // up to 96px across and 56px down, and never past the desktop's edge
         cx += nudge(Math.min(96, Math.max(0, cx - 12)));
@@ -2276,7 +2271,7 @@ html:not(.js) .win-bar { cursor: default; }
   }
   function closeAll() { order.slice().forEach(function (id) { close(id, { plain: true }); }); }
   function tidy() {
-    order.forEach(function (id) { setZoom(id, false); fit(apps[id], true, true); });   // tidy puts each one back in the very middle
+    order.forEach(function (id) { setZoom(id, false); fit(apps[id], true, true); });   // tidy puts each one back in its corner, or in the very middle
   }
   // Starting up: the address's window if it names one, or else the terminal alone, which says hello.
   function start() {
@@ -2565,8 +2560,10 @@ html:not(.js) .win-bar { cursor: default; }
       ["stars", "fly through space"], ["maze", "dig, then solve"], ["woodies", "a Woodie, in dots"]
     ];
     function welcome() {
-      // one plain line to say hello, then the things to run. (The animated banner, `scene`, is no longer shown.)
-      var out = [function () { scroll = 0; busy(0, 500); return 40; }, say("Hi, I'm Chris Wallace.", 120, 99), say(""), say("Things to run", 60), say("")];
+      // the banner, then one plain line to say hello, then the things to run
+      var e = { ban: true, born: 0, shown: 0 }, out = [function () { e.born = performance.now(); buf.push(e); scroll = 0; busy(0, 500); return 40; }];
+      for (var i = 0; i < 14; i++) out.push(function () { e.shown += CH; return 32; });       // the banner comes down the screen a line at a time
+      out.push(function () { e.shown = 1e5; return 0; }, say(""), say("Hi, I'm Chris Wallace.", 120, 99), say(""), say("Things to run", 60), say(""));
       MENU.forEach(function (m, i) { out.push(say(" " + (i + 1) + "  " + (m[0] + "         ").slice(0, 9) + m[1], 60, 0, { inv: 3, cmd: m[0], dim: 13 })); });
       return out;
     }
@@ -3024,10 +3021,9 @@ html:not(.js) .win-bar { cursor: default; }
     // at night, in front of it, the whole of its body above the water (it has no feet here). It rides up and down,
     // blinks, and looks toward the pointer, and the lamp on its antenna flashes. It is one flat colour. The river
     // slides by in dashes, rings spread from the mascot, and the moon lies broken on
-    // the water. The name is set in large letters made of the same dots, with a shade behind them. Stars come and
-    // go, and a line under the name types what Chris does. It is drawn again ten times a second while it is on the screen.
+    // the water. DESIGNER is set in large letters made of the same dots, with a shade behind them, and nothing under
+    // it. Stars come and go. It is drawn again ten times a second while it is on the screen.
     // Reduced motion draws it once, standing still. Its size follows the width of the screen (`banK`).
-    var WORDS = ["designer", "technologist", "founder"];
     var STARS = (function () {
       var out = [], v = 11, a;
       for (var i = 0; i < 34; i++) { v = v * 16807 % 2147483647; a = v / 2147483647; v = v * 16807 % 2147483647; out.push([a, v / 2147483647]); }
@@ -3035,27 +3031,11 @@ html:not(.js) .win-bar { cursor: default; }
     })();
     function banK() { return cols >= 38 ? 3 : cols >= 23 ? 2 : 1; }
     function banRows() { return Math.ceil((29 * banK() + 16) / CH); }      // down to a little under the water the mascot is on
-    function tag(t) {                  // the word being typed under the name, and whether its cursor stays lit
-      if (t < 0) return { s: "", cur: true };
-      var sum = WORDS.reduce(function (a, w) { return a + w.length * 105 + 1750; }, 0), i, w, d;
-      t %= sum;
-      for (i = 0; i < WORDS.length; i++) {
-        w = WORDS[i]; d = w.length * 105 + 1750;
-        if (t < d) {
-          if (t < w.length * 70) return { s: w.slice(0, Math.floor(t / 70) + 1), cur: true };
-          t -= w.length * 70;
-          if (t < 1500) return { s: w, cur: false };
-          return { s: w.slice(0, Math.max(0, w.length - 1 - Math.floor((t - 1500) / 35))), cur: true };
-        }
-        t -= d;
-      }
-      return { s: "", cur: true };
-    }
     function scene(e, top) {           // `top`: the row of dots its first line is on
       var k = banK(), S = k + 1, W = cols * CW, H = banRows() * CH, still = reduce.matches, now = performance.now();
       var age = still ? 1e7 : now - e.born, f = Math.floor(age / 100), i, j, c, n, x, y, yy;
       var gy = top + 24 * k + 10, wy = gy + 5 * k + 2, mx = 3 * k, my = wy - 13 * S - Math.ceil(S / 2);     // the far edge of the river; the water under the mascot, which is in front of the river; and the mascot, all of it a little above the water
-      var nx = mx + 16 * S + 3 * k, ny = top + 4 * k, ne = nx + 41 * k, ty = top + 21 * k + 1;   // the name, and the line under it
+      var nx = mx + 16 * S + 3 * k, ny = top + 8 * k, ne = nx + 47 * k;     // the word, on one line where the name's two stood
       var mr = 2 * k + 3, cx = W - 5 * k - mr, cy = top + 3 * k + mr + 1, sky = cx - mr > ne + 6; // the moon, where there is room
       pen.save();
       pen.beginPath(); pen.rect(0, top * dot, W * dot, Math.min(e.shown, H) * dot); pen.clip();
@@ -3065,7 +3045,7 @@ html:not(.js) .win-bar { cursor: default; }
       STARS.forEach(function (st, at) {
         var sx = 4 + Math.floor(st[0] * (W - 8)), sy = top + 4 + Math.floor(st[1] * (gy - top - 10));
         if (sx > mx - 4 && sx < mx + 16 * S + 3 && sy > my - 9) return;
-        if (sx > nx - 5 && sx < ne + 5 && sy > ny - 5 && sy < ty + 12) return;
+        if (sx > nx - 5 && sx < ne + 5 && sy > ny - 5 && sy < ny + 8 * k + 5) return;
         if (sky && Math.abs(sx - cx) < mr + 4 && Math.abs(sy - cy) < mr + 4) return;
         var ph = still ? 9 : (f + at * 5) % 29;
         if (ph < 2) return;
@@ -3142,22 +3122,13 @@ html:not(.js) .win-bar { cursor: default; }
           }
         }
       }
-      // the name, a letter at a time
-      var count = still ? 12 : Math.max(0, Math.min(12, Math.floor((age - 500) / 70)));
-      ["CHRIS", "WALLACE"].forEach(function (word, li) {
-        var some = Math.max(0, Math.min(word.length, count - li * 5)), wy = ny + li * (8 * k + 1);
-        for (i = 0; i < some; i++) {
-          if (k > 1) { pen.fillStyle = tube.ink; haze(word.charCodeAt(i), nx + i * 6 * k + k - 1, wy + k - 1, k); }
-          pen.fillStyle = tube.hot;
-          glyph(word.charCodeAt(i), nx + i * 6 * k, wy, k);
-        }
-      });
-      var room = Math.floor((W - 4 - nx) / CW), words = "", cur = false;
-      if (still) words = ["Designer, technologist, founder", "Designer and founder", "Designer"].filter(function (w) { return w.length <= room; })[0] || "";
-      else if (age > 1500) { var part = tag(age - 1900); words = "I'm a " + part.s; cur = part.cur; }
-      pen.fillStyle = tube.ink;
-      for (i = 0; i < words.length && i < room; i++) glyph(words.charCodeAt(i), nx + i * CW, ty, 1);
-      if (!still && age > 1500 && (cur || f % 8 < 4)) { pen.fillStyle = tube.hot; for (y = 0; y < 7; y++) lit(nx + words.length * CW, ty + y, 5); }
+      // the word, a letter at a time
+      var word = "DESIGNER", some = still ? word.length : Math.max(0, Math.min(word.length, Math.floor((age - 500) / 70)));
+      for (i = 0; i < some; i++) {
+        if (k > 1) { pen.fillStyle = tube.ink; haze(word.charCodeAt(i), nx + i * 6 * k + k - 1, ny + k - 1, k); }
+        pen.fillStyle = tube.hot;
+        glyph(word.charCodeAt(i), nx + i * 6 * k, ny, k);
+      }
       pen.restore();
       if (!still) moving = true;
     }
