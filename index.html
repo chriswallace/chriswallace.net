@@ -2489,13 +2489,12 @@ html:not(.js) .win-bar { cursor: default; }
     // What the terminal is for: things to run. A program takes the whole screen and draws in its dots until q, Escape
     // or Control-C stops it. `tower` is a game; the rest are things to watch. Each line of the welcome can be pressed.
     var MENU = [
-      ["tower", "build vs. kaiju"], ["life", "cells live and die"], ["fire", "a fire of dots"], ["plasma", "waves of light"],
+      ["tower", "build vs. kaiju"], ["life", "cells live, die"], ["fire", "a fire of dots"], ["plasma", "waves of light"],
       ["stars", "fly through space"], ["maze", "dig, then solve"], ["woodies", "a Woodie, in dots"]
     ];
     function welcome() {
-      var e = { ban: true, born: 0, shown: 0 }, out = [function () { e.born = performance.now(); buf.push(e); scroll = 0; busy(0, 500); return 40; }];
-      for (var i = 0; i < 14; i++) out.push(function () { e.shown += CH; return 32; });       // the banner comes down the screen a line at a time
-      out.push(function () { e.shown = 1e5; if (log) log.textContent = "Hi, I'm Chris Wallace. Designer, technologist, founder."; return 0; }, say(""), say("Things to run", 60, 99), say(""));
+      // one plain line to say hello, then the things to run. (The animated banner, `scene`, is no longer shown.)
+      var out = [function () { scroll = 0; busy(0, 500); return 40; }, say("Hi, I'm Chris Wallace.", 120, 99), say(""), say("Things to run", 60), say("")];
       MENU.forEach(function (m, i) { out.push(say(" " + (i + 1) + "  " + (m[0] + "         ").slice(0, 9) + m[1], 60, 0, { inv: 3, cmd: m[0], dim: 13 })); });
       return out;
     }
