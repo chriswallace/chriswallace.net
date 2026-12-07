@@ -341,6 +341,18 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 .doc a:active { background: var(--signal); color: var(--surface); }
 [data-tone] .doc a:active { background: var(--surface); color: var(--deep); }
 
+/* the note to Chris in the Mail window */
+.note { display: grid; gap: var(--s2); margin-top: var(--s6); }
+.note-label { margin-top: var(--s2); font: 400 var(--label-size)/1.3 var(--ui); letter-spacing: 0.01em; }
+.note-field { display: block; width: 100%; padding: var(--s2) var(--s3); background: transparent; color: inherit; border: var(--line) solid currentColor; border-radius: 0; font: 400 var(--body-size)/var(--lead) var(--ui); }
+textarea.note-field { min-height: 8rem; resize: vertical; }
+.note-field:focus-visible { box-shadow: none; outline-offset: 0; }
+.note-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.note-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s4); margin-top: var(--s3); }
+.note-say { margin: 0; font: 400 var(--label-size)/1.4 var(--ui); }
+.note-say:empty { display: none; }
+.note[aria-busy="true"] .write { opacity: 0.6; pointer-events: none; }
+
 /* the one kind of button (`.write` is the letter's own, kept from the page before) */
 .btn, .write {
   display: inline-flex;
@@ -1743,14 +1755,22 @@ html:not(.js) .win-bar { cursor: default; }
     </div>
   </section>
 
-  <section class="win win--fit" id="mail" tabindex="-1" data-spot="br" aria-labelledby="t-mail" data-w="300">
+  <section class="win win--fit" id="mail" tabindex="-1" data-spot="br" aria-labelledby="t-mail" data-w="380">
     <header class="win-bar"><button type="button" class="win-box win-close" aria-label="Close Mail"></button><span class="win-title" id="t-mail">Mail</span><button type="button" class="win-box win-zoom" aria-label="Zoom Mail"></button></header>
     <div class="win-body">
       <div class="doc">
         <h2>Got something to say? Have your agent email my agent.</h2>
-        <p>
-          <a class="write" href="mailto:chris@chriswallace.net">Contact me</a>
-        </p>
+        <!-- A note to Chris, sent through Formspree, which emails it to him. `_gotcha` is Formspree's trap for robots:
+             it is hidden, and a note that fills it in is dropped. Without the script the form still posts to Formspree. -->
+        <form class="note" action="https://formspree.io/f/FORMSPREE_ID" method="POST" novalidate>
+          <input type="hidden" name="_subject" value="A note from chriswallace.net">
+          <label class="note-label" for="note-text">Your message</label>
+          <textarea class="note-field" id="note-text" name="message" rows="5" maxlength="5000" required></textarea>
+          <label class="note-label" for="note-from">Your email, for a reply</label>
+          <input class="note-field" id="note-from" name="email" type="email" autocomplete="email" inputmode="email">
+          <div class="note-trap" aria-hidden="true"><label for="note-trap">Leave this empty</label><input id="note-trap" type="text" name="_gotcha" tabindex="-1" autocomplete="off"></div>
+          <div class="note-foot"><button class="write" type="submit">Send</button><p class="note-say" role="status" aria-live="polite"></p></div>
+        </form>
       </div>
     </div>
   </section>
@@ -4117,6 +4137,39 @@ html:not(.js) .win-bar { cursor: default; }
       if (zb) { zb.setAttribute("aria-label", on ? "Put Interplay back in its window" : "Show Interplay on the whole screen"); zb.title = on ? "Leave full screen" : "Full screen"; }
     };
     if (again) again.addEventListener("click", fresh);
+  })();
+
+  // ---- the note to Chris (Mail) ----
+  // It is sent to Formspree, which emails it to Chris. Before it goes, three checks keep robots out: the hidden
+  // `_gotcha` field must be empty, the window must have been open a few seconds, and the note may hold two links at
+  // most. A note that fails them is told it was sent and is dropped. Formspree runs its own spam filter as well.
+  (function () {
+    var form = document.querySelector("#mail .note");
+    if (!form) return;
+    var say = form.querySelector(".note-say"), text = form.querySelector("#note-text"), from = form.querySelector("#note-from");
+    var trap = form.querySelector('[name="_gotcha"]'), opened = Date.now(), MAIL = "chris@chriswallace.net";
+    hooks.open.mail = function () { opened = Date.now(); };
+    function tell(words) { say.textContent = words; }
+    function sent() { form.reset(); tell("Sent. Thank you."); }
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var words = text.value.trim();
+      if (words.length < 10) { tell("Write a little more first."); text.focus(); return; }
+      if (from.value.trim() && !from.checkValidity()) { tell("That email doesn’t look right."); from.focus(); return; }
+      if (trap.value || Date.now() - opened < 3000 || (words.match(/https?:\/\/|www\./gi) || []).length > 2) { sent(); return; }
+      if (/FORMSPREE_ID/.test(form.action)) { tell("This form isn’t connected yet. Email " + MAIL + "."); return; }
+      form.setAttribute("aria-busy", "true");
+      tell("Sending…");
+      fetch(form.action, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (res) {
+          if (res.ok) { sent(); return; }
+          var why = res.j.errors && res.j.errors[0] && res.j.errors[0].message;
+          tell((why ? why + ". " : "") + "It didn’t send. Try again, or email " + MAIL + ".");
+        })
+        .catch(function () { tell("It didn’t send. Try again, or email " + MAIL + "."); })
+        .then(function () { form.removeAttribute("aria-busy"); });
+    });
   })();
 
   start();
