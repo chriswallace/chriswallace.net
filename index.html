@@ -781,7 +781,7 @@ html:not(.js) .desk-icon { display: none; }
   .js .win:not(.is-front) { visibility: hidden; }   /* the windows behind are covered, so they are out of reach too */
   .js .win { inset: 0 !important; width: auto !important; height: auto !important; max-height: none !important; border-width: 0; box-shadow: none; }
   /* the window that opens by itself on arrival stands a little in from every edge, so the desktop shows round it */
-  .js .win.is-first { inset: var(--s4) var(--s4) 18vh !important; border-width: var(--line); box-shadow: 4px 4px 0 var(--deep); }
+  .js .win.is-first { inset: var(--s4) var(--s4) calc(var(--s4) + env(safe-area-inset-bottom)) !important; border-width: var(--line); box-shadow: 4px 4px 0 var(--deep); }
   .bar { font-size: 1rem; }
   .menu-key { min-width: 48px; }
   #pal { width: 44px; }
