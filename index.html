@@ -270,6 +270,7 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 .win[data-tone="paper"] .win-body { background: var(--paper); color: var(--surface); scrollbar-color: var(--ink-soft) var(--paper); }
 .win[data-tone="white"] .win-body { --surface: var(--deep); --ink-soft: #5b6078; background: #fff; color: var(--deep); scrollbar-color: #b8bccb #fff; }   /* the Collection: a white wall */
 [data-tone="white"] .doc a:active { color: #fff; }
+.win[data-tone="white"] .win-bar { color-scheme: light; --surface: #fff; --signal: var(--deep); --wash: #e6e9ff; }   /* its title bar is the wall's white with dark rules */
 .win[data-tone="crt"] .win-body { display: flex; flex-direction: column; background: var(--tube); padding: 0; overflow: hidden; }
 
 /* ---------- Work: the jobs, the latest first ---------- */
@@ -583,11 +584,24 @@ html:not(.js) .gallery-keys, .gallery-rail { display: none; }
 .stage-art { --tall: min(var(--hall-h) - 8rem, 40rem); }
 .win[data-show].is-zoomed .stage-art { --tall: min(var(--hall-h) - 8rem, 64rem); }
 .stage-art > img, .stage-art > video { display: block; width: min(100%, calc(var(--tall) * var(--r, 1))); height: auto; }
+.stage-live { position: relative; width: min(100%, calc(var(--tall) * var(--r, 1))); aspect-ratio: var(--r, 1); }
+.stage-live > img { display: block; width: 100%; height: 100%; }
+.stage-live > iframe { position: absolute; inset: 0; display: block; width: 100%; height: 100%; border: 0; background: #fff; }     /* a piece whose page has no ground of its own sits on the window's white */
 .stage-label { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 2px var(--s2); max-width: 40rem; font: 400 var(--label-size)/1.5 var(--ui); text-align: center; color: var(--ink-soft); }
 .stage-title { font-size: var(--body-size); color: var(--surface); text-decoration-line: underline; text-decoration-thickness: 0.07em; text-underline-offset: 0.16em; }      /* the title links to the piece on raster.art */
 .stage-ed { font-size: var(--body-size); color: var(--ink-soft); }
 .stage-who { flex: 0 0 100%; }
 .win[data-show].is-zoomed .hall { max-width: 72rem; padding: 0 var(--s8); }
+/* two keys at the window's lower left step from piece to piece, as the arrow keys do */
+.hall-keys { position: absolute; left: var(--s3); bottom: var(--s3); z-index: 1; display: flex; flex-direction: column; }
+html:not(.js) .hall-keys { display: none; }
+.hall-key { display: grid; place-items: center; width: 28px; height: 28px; background: #fff; border: var(--line) solid var(--deep); color: var(--deep); }
+.hall-key + .hall-key { margin-top: calc(var(--line) * -1); }
+.hall-key i { width: 10px; height: 6px; background: currentColor; clip-path: polygon(40% 0, 60% 0, 60% 33.3%, 80% 33.3%, 80% 66.6%, 100% 66.6%, 100% 100%, 0 100%, 0 66.6%, 20% 66.6%, 20% 33.3%, 40% 33.3%); }   /* an arrowhead in 2 px steps */
+.hall-key[data-by="1"] i { transform: rotate(180deg); }
+.hall-key:active { background: var(--deep); color: #fff; }
+.hall-key[aria-disabled="true"] { color: #b8bccb; pointer-events: none; }
+.hall-key:focus-visible { outline-offset: 2px; }
 
 /* ---------- Interplay ---------- */
 .art { display: grid; gap: var(--pad); align-items: start; }
@@ -743,6 +757,7 @@ html:not(.js) .desk-icon { display: none; }
   .tile:hover .tile-arrow { transform: translate(6px, -6px); }
   [data-tone] .doc a:hover { background: var(--surface); color: var(--deep); }
   [data-tone="white"] .doc a:hover { color: #fff; }
+  .hall-key:hover { background: var(--deep); color: #fff; }
   .btn:hover, .doc .write:hover { background: var(--deep); color: var(--surface); }
   .btn--quiet:hover { background: var(--wash); color: var(--signal); }
   .work-rail a:hover { background: var(--signal); color: var(--surface); }
@@ -1306,10 +1321,6 @@ html:not(.js) .win-bar { cursor: default; }
               <figure class="stage-art"><img class="" src="assets/images/art/vanhoutte-ward-99.webp" alt="A tower of small white, purple and red blocks rises on a black ground" style="--r: 1" width="1400" height="1400" loading="lazy" decoding="async"></figure>
               <p class="stage-label"><a class="stage-title" id="art-vanhoutte-ward-99-t" href="https://www.raster.art/artwork/ward-99-by-frederik-vanhoutte" target="_blank" rel="noopener">Ward 99</a> <span class="stage-ed">Edition of 10</span><span class="stage-who">Frederik Vanhoutte</span></p>
           </article>
-          <article class="stage" id="art-lia-sync" aria-labelledby="art-lia-sync-t">
-              <figure class="stage-art"><img class="" src="assets/images/art/lia-sync.webp" alt="Black and white rings and curves overlap like records on a turntable" style="--r: 1" width="1400" height="1400" loading="lazy" decoding="async"></figure>
-              <p class="stage-label"><a class="stage-title" id="art-lia-sync-t" href="https://www.raster.art/artwork/sync-var-01-by-lia" target="_blank" rel="noopener">Sync [var. 01]</a> <span class="stage-ed">Edition of 36</span><span class="stage-who">LIA</span></p>
-          </article>
           <article class="stage" id="art-deslauriers-ranges02" aria-labelledby="art-deslauriers-ranges02-t">
               <figure class="stage-art"><video class="post-loop is-px" src="assets/video/art/deslauriers-ranges02.mp4" poster="assets/images/art/deslauriers-ranges02.webp" muted loop playsinline preload="none" style="--r: 1" width="1024" height="1024" aria-label="A loop of black lines on red-orange that rise into a range of peaks"></video></figure>
               <p class="stage-label"><a class="stage-title" id="art-deslauriers-ranges02-t" href="https://www.raster.art/artwork/ranges02-by-matt-deslauriers" target="_blank" rel="noopener">RANGES02</a> <span class="stage-ed">Edition of 50</span><span class="stage-who">Matt DesLauriers</span></p>
@@ -1330,16 +1341,12 @@ html:not(.js) .win-bar { cursor: default; }
               <figure class="stage-art"><img class="" src="assets/images/art/pasma-chaos-candy.webp" alt="Orange ribbons twist out of a dark hole in a grey ground" style="--r: 1" width="1024" height="1024" loading="lazy" decoding="async"></figure>
               <p class="stage-label"><a class="stage-title" id="art-pasma-chaos-candy-t" href="https://www.raster.art/artwork/chaos-candy-plasma-vent-by-piter-pasma" target="_blank" rel="noopener">Chaos Candy Plasma Vent</a> <span class="stage-ed">Edition of 21</span><span class="stage-who">Piter Pasma</span></p>
           </article>
-          <article class="stage" id="art-watz-nshards" aria-labelledby="art-watz-nshards-t">
-              <figure class="stage-art"><img class="" src="assets/images/art/watz-nshards.webp" alt="Bright shards of colour break across a pale vertical ground" style="--r: 0.5625" width="576" height="1024" loading="lazy" decoding="async"></figure>
-              <p class="stage-label"><a class="stage-title" id="art-watz-nshards-t" href="https://www.raster.art/artwork/nshards03ab-b-008-by-marius-watz" target="_blank" rel="noopener">NShards03AB-B 008</a> <span class="stage-ed">Edition of 12</span><span class="stage-who">Marius Watz</span></p>
-          </article>
           <article class="stage" id="art-kumas-lost-paradise-41" aria-labelledby="art-kumas-lost-paradise-41-t">
               <figure class="stage-art"><img class="" src="assets/images/art/kumas-lost-paradise-41.webp" alt="Lake Urmia, pale and flat under a blue sky, seen through the windows of a dark, rotting ship" style="--r: 1.4989" width="1400" height="934" loading="lazy" decoding="async"></figure>
               <p class="stage-label"><a class="stage-title" id="art-kumas-lost-paradise-41-t" href="https://opensea.io/assets/ethereum/0x253185EfAF3bf203FE9E899205b88fC433843017/47" target="_blank" rel="noopener">Lost Paradise #41 (Windows)</a> <span class="stage-ed">1/1</span><span class="stage-who">Rizacan Kumas</span></p>
           </article>
           <article class="stage" id="art-soria-contrapuntos-500" aria-labelledby="art-soria-contrapuntos-500-t">
-              <figure class="stage-art"><img class="" src="assets/images/art/soria-contrapuntos-500.webp" alt="Hundreds of thin vertical bars in many colours, packed side by side" style="--r: 1" width="1400" height="1400" loading="lazy" decoding="async"></figure>
+              <figure class="stage-art"><div class="stage-live" style="--r: 1" data-live="https://gw.ipfs-lens.dev/ipfs/QmT9xyRb5fGSjJeRQhNkzJSxzDD2YCvDvfBmCc71ZNkHQX/" data-label="contrapuntos #500 by Marcelo Soria-Rodríguez, running live from its original code"><img src="assets/images/art/soria-contrapuntos-500.webp" alt="Hundreds of thin vertical bars in many colours, packed side by side" width="1400" height="1400" loading="lazy" decoding="async"></div></figure>
               <p class="stage-label"><a class="stage-title" id="art-soria-contrapuntos-500-t" href="https://www.raster.art/token/tezos/KT1KEa8z6vWXDJrVqtMrAeDVzsvxat3kHaCE/43527" target="_blank" rel="noopener">contrapuntos #500/773</a><span class="stage-who">Marcelo Soria-Rodríguez</span></p>
           </article>
           <article class="stage" id="art-mapan-dragons-489" aria-labelledby="art-mapan-dragons-489-t">
@@ -1347,7 +1354,7 @@ html:not(.js) .win-bar { cursor: default; }
               <p class="stage-label"><a class="stage-title" id="art-mapan-dragons-489-t" href="https://www.raster.art/token/tezos/KT1KEa8z6vWXDJrVqtMrAeDVzsvxat3kHaCE/131031" target="_blank" rel="noopener">Dragons #489/512</a><span class="stage-who">William Mapan</span></p>
           </article>
           <article class="stage" id="art-zancan-garden-monoliths-125" aria-labelledby="art-zancan-garden-monoliths-125-t">
-              <figure class="stage-art"><img class="" src="assets/images/art/zancan-garden-monoliths-125.webp" alt="A dense drawing of grass and leaves in black line on pale green, with a tall stone standing in it" style="--r: 1" width="1024" height="1024" loading="lazy" decoding="async"></figure>
+              <figure class="stage-art"><div class="stage-live" style="--r: 1" data-live="https://gw.ipfs-lens.dev/ipfs/QmdbZFfNngKUEkeSZmu4J8L8zQBxpQKwYDUTb2Z8cVPLZJ/" data-label="Garden, Monoliths #125 by zancan, running live from its original code"><img src="assets/images/art/zancan-garden-monoliths-125.webp" alt="A dense drawing of grass and leaves in black line on pale green, with a tall stone standing in it" width="1024" height="1024" loading="lazy" decoding="async"></div></figure>
               <p class="stage-label"><a class="stage-title" id="art-zancan-garden-monoliths-125-t" href="https://www.raster.art/token/tezos/KT1KEa8z6vWXDJrVqtMrAeDVzsvxat3kHaCE/146113" target="_blank" rel="noopener">Garden, Monoliths #125/255</a><span class="stage-who">zancan</span></p>
           </article>
           <article class="stage" id="art-akten-hello-world" aria-labelledby="art-akten-hello-world-t">
@@ -1359,7 +1366,7 @@ html:not(.js) .win-bar { cursor: default; }
               <p class="stage-label"><a class="stage-title" id="art-cherniak-dead-ringers-edition-t" href="https://www.raster.art/artwork/dead-ringers-edition-by-dmitri-cherniak" target="_blank" rel="noopener">Dead Ringers: Edition</a> <span class="stage-ed">Edition of 23,480</span><span class="stage-who">Dmitri Cherniak</span></p>
           </article>
           <article class="stage" id="art-asendorf-nazca-109" aria-labelledby="art-asendorf-nazca-109-t">
-              <figure class="stage-art"><img class="is-px" src="assets/images/art/asendorf-nazca-109.webp" alt="White marks and small numbers scattered on black, like a map seen from the air" style="--r: 1" width="1200" height="1200" loading="lazy" decoding="async"></figure>
+              <figure class="stage-art"><div class="stage-live" style="--r: 1" data-live="https://gw.ipfs-lens.dev/ipfs/QmbtenHzwLSxffroZUrkKR7enJStJFR9imPgiUWzrahkXn/?fxhash=oneDWbEtZMGUS18BEfPjuDFr7BT6VisEDetcH36eELjix42DoKP" data-label="NAZCA #109 by Kim Asendorf, running live from its original code"><img class="is-px" src="assets/images/art/asendorf-nazca-109.webp" alt="White marks and small numbers scattered on black, like a map seen from the air" width="1200" height="1200" loading="lazy" decoding="async"></div></figure>
               <p class="stage-label"><a class="stage-title" id="art-asendorf-nazca-109-t" href="https://www.raster.art/token/tezos/KT1U6EHmNxJTkvaWJ4ThczG4FSDaHC21ssvi/964783" target="_blank" rel="noopener">NAZCA #109/256</a><span class="stage-who">Kim Asendorf</span></p>
           </article>
           <article class="stage" id="art-velitchkova-horizontes-375" aria-labelledby="art-velitchkova-horizontes-375-t">
@@ -1406,9 +1413,62 @@ html:not(.js) .win-bar { cursor: default; }
               <figure class="stage-art"><video class="post-loop" src="assets/video/art/poole-acequia-219.mp4" poster="assets/images/art/poole-acequia-219.webp" muted loop playsinline preload="none" style="--r: 0.6671" width="934" height="1400" aria-label="Blue isometric blocks stack into stairs and channels, and water slowly fills the channels"></video></figure>
               <p class="stage-label"><a class="stage-title" id="art-poole-acequia-219-t" href="https://www.raster.art/token/tezos/KT1U6EHmNxJTkvaWJ4ThczG4FSDaHC21ssvi/1274423" target="_blank" rel="noopener">Acequia #219/343</a><span class="stage-who">Rich Poole</span></p>
           </article>
+          <article class="stage" id="art-staal-immaterial-153" aria-labelledby="art-staal-immaterial-153-t">
+              <figure class="stage-art"><div class="stage-live" style="--r: 0.5625" data-live="https://generator.artblocks.io/1/0x99a9b7c1116f9ceeb1652de04d5969cce509b069/481000153" data-label="Immaterial #153 by Bjørn Staal, running live from its original code"><img src="assets/images/art/staal-immaterial-153.webp" alt="Folded sheets in pale pink and grey crowd together like the gills of a fungus" width="788" height="1400" loading="lazy" decoding="async"></div></figure>
+              <p class="stage-label"><a class="stage-title" id="art-staal-immaterial-153-t" href="https://www.raster.art/token/ethereum/0x99a9B7c1116f9ceEB1652de04d5969CcE509B069/481000153" target="_blank" rel="noopener">Immaterial #153/279</a><span class="stage-who">Bjørn Staal</span></p>
+          </article>
+          <article class="stage" id="art-staal-immaterial-154" aria-labelledby="art-staal-immaterial-154-t">
+              <figure class="stage-art"><div class="stage-live" style="--r: 0.5625" data-live="https://generator.artblocks.io/1/0x99a9b7c1116f9ceeb1652de04d5969cce509b069/481000154" data-label="Immaterial #154 by Bjørn Staal, running live from its original code"><img src="assets/images/art/staal-immaterial-154.webp" alt="Folded sheets in cream, gold and grey crowd together like the gills of a fungus" width="788" height="1400" loading="lazy" decoding="async"></div></figure>
+              <p class="stage-label"><a class="stage-title" id="art-staal-immaterial-154-t" href="https://www.raster.art/token/ethereum/0x99a9B7c1116f9ceEB1652de04d5969CcE509B069/481000154" target="_blank" rel="noopener">Immaterial #154/279</a><span class="stage-who">Bjørn Staal</span></p>
+          </article>
+          <article class="stage" id="art-sarin-susurro-lenis" aria-labelledby="art-sarin-susurro-lenis-t">
+              <figure class="stage-art"><img class="" src="assets/images/art/sarin-susurro-lenis.webp" alt="A leaf of lettuce, green and dark red, behind a grid of black lines with small black squares on a cream ground" style="--r: 1" width="1400" height="1400" loading="lazy" decoding="async"></figure>
+              <p class="stage-label"><a class="stage-title" id="art-sarin-susurro-lenis-t" href="https://www.raster.art/token/ethereum/0x48B17A2c46007471b3eB72d16268eaECDd1502b7/770" target="_blank" rel="noopener">Susurro Lenis</a> <span class="stage-ed">1/1</span><span class="stage-who">Helena Sarin</span></p>
+          </article>
+          <article class="stage" id="art-sarin-stipula-praecox" aria-labelledby="art-sarin-stipula-praecox-t">
+              <figure class="stage-art"><img class="" src="assets/images/art/sarin-stipula-praecox.webp" alt="A long green leaf with a red stem, behind black and red lines on white" style="--r: 1" width="1400" height="1400" loading="lazy" decoding="async"></figure>
+              <p class="stage-label"><a class="stage-title" id="art-sarin-stipula-praecox-t" href="https://www.raster.art/token/ethereum/0x48B17A2c46007471b3eB72d16268eaECDd1502b7/742" target="_blank" rel="noopener">Stipula Praecox</a> <span class="stage-ed">1/1</span><span class="stage-who">Helena Sarin</span></p>
+          </article>
+          <article class="stage" id="art-sarin-rusticus-romaineus" aria-labelledby="art-sarin-rusticus-romaineus-t">
+              <figure class="stage-art"><img class="" src="assets/images/art/sarin-rusticus-romaineus.webp" alt="A head of red and green lettuce behind a hand-drawn grid, with black ink spattered on white" style="--r: 1" width="1400" height="1400" loading="lazy" decoding="async"></figure>
+              <p class="stage-label"><a class="stage-title" id="art-sarin-rusticus-romaineus-t" href="https://www.raster.art/token/ethereum/0x48B17A2c46007471b3eB72d16268eaECDd1502b7/573" target="_blank" rel="noopener">Rusticus Romaineus</a> <span class="stage-ed">1/1</span><span class="stage-who">Helena Sarin</span></p>
+          </article>
+          <article class="stage" id="art-sarin-inceptio-levis" aria-labelledby="art-sarin-inceptio-levis-t">
+              <figure class="stage-art"><img class="" src="assets/images/art/sarin-inceptio-levis.webp" alt="Dark red lettuce leaves caught in a grid of rough black lines on white" style="--r: 1" width="1400" height="1400" loading="lazy" decoding="async"></figure>
+              <p class="stage-label"><a class="stage-title" id="art-sarin-inceptio-levis-t" href="https://www.raster.art/token/ethereum/0x48B17A2c46007471b3eB72d16268eaECDd1502b7/355" target="_blank" rel="noopener">Inceptio Levis</a> <span class="stage-ed">1/1</span><span class="stage-who">Helena Sarin</span></p>
+          </article>
+          <article class="stage" id="art-wu-decal-41" aria-labelledby="art-wu-decal-41-t">
+              <figure class="stage-art"><img class="" src="assets/images/art/wu-decal-41.webp" alt="Five glowing bars of white light hang in the night sky over red desert rocks" style="--r: 1" width="1400" height="1400" loading="lazy" decoding="async"></figure>
+              <p class="stage-label"><a class="stage-title" id="art-wu-decal-41-t" href="https://www.raster.art/token/ethereum/0x1F493aA73C628259f755FD8B6540a3b4de3e994C/41" target="_blank" rel="noopener">Decal #41/100</a><span class="stage-who">Reuben Wu</span></p>
+          </article>
+          <article class="stage" id="art-adad-in-love-monochrome" aria-labelledby="art-adad-in-love-monochrome-t">
+              <figure class="stage-art"><img class="" src="assets/images/art/adad-in-love-monochrome.webp" alt="A grey and black painting crowded with scrawled faces, hearts, words and figures" style="--r: 1.3146" width="1400" height="1065" loading="lazy" decoding="async"></figure>
+              <p class="stage-label"><a class="stage-title" id="art-adad-in-love-monochrome-t" href="https://www.raster.art/token/tezos/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/158056" target="_blank" rel="noopener">In Love - Monochrome</a> <span class="stage-ed">1/1</span><span class="stage-who">AD_AD</span></p>
+          </article>
+          <article class="stage" id="art-asendorf-reading-a-book-242" aria-labelledby="art-asendorf-reading-a-book-242-t">
+              <figure class="stage-art"><div class="stage-live" style="--r: 1" data-live="https://gw.ipfs-lens.dev/ipfs/QmdFPCEs2KSnf7p6dANjifSWvYpXxizqYHnn43KbMLrYaq/" data-label="Reading a book #242 by Kim Asendorf, running live from its original code"><img class="is-px" src="assets/images/art/asendorf-reading-a-book-242.webp" alt="Blocks of tiny green, white and blue pixel marks laid out like pages on black" width="800" height="800" loading="lazy" decoding="async"></div></figure>
+              <p class="stage-label"><a class="stage-title" id="art-asendorf-reading-a-book-242-t" href="https://www.raster.art/token/tezos/KT1KEa8z6vWXDJrVqtMrAeDVzsvxat3kHaCE/21146" target="_blank" rel="noopener">Reading a book #242/1,000</a><span class="stage-who">Kim Asendorf</span></p>
+          </article>
+          <article class="stage" id="art-asendorf-tr4ns4ctions-224" aria-labelledby="art-asendorf-tr4ns4ctions-224-t">
+              <figure class="stage-art"><div class="stage-live" style="--r: 1" data-live="https://gw.ipfs-lens.dev/ipfs/QmTQn5FefPrLXtbDepLbMRYBLVMcD9N4jpnNSb6KsVvjgD/?fxhash=opFCNyEKcRFm9S4Fe3Vn54maLi2W1WKB6Ud9XD7CKY8p1oa6t1A" data-label="tr4ns4ctions #224 by Kim Asendorf, running live from its original code"><img class="is-px" src="assets/images/art/asendorf-tr4ns4ctions-224.webp" alt="Streams of blue and green pixels run in stepped paths across black" width="640" height="640" loading="lazy" decoding="async"></div></figure>
+              <p class="stage-label"><a class="stage-title" id="art-asendorf-tr4ns4ctions-224-t" href="https://www.raster.art/token/tezos/KT1KEa8z6vWXDJrVqtMrAeDVzsvxat3kHaCE/304410" target="_blank" rel="noopener">tr4ns4ctions #224/320</a><span class="stage-who">Kim Asendorf</span></p>
+          </article>
+          <article class="stage" id="art-golid-decagon-985" aria-labelledby="art-golid-decagon-985-t">
+              <figure class="stage-art"><img class="" src="assets/images/art/golid-decagon-985.webp" alt="Slate blue blocks and black shadows among cream tiles, seen from above at an angle" style="--r: 1" width="1400" height="1400" loading="lazy" decoding="async"></figure>
+              <p class="stage-label"><a class="stage-title" id="art-golid-decagon-985-t" href="https://www.raster.art/token/ethereum/0xd93206BD0062cC054E397eCCCdB8436c3fa5700e/985" target="_blank" rel="noopener">Decagon #985</a><span class="stage-who">Kjetil Golid</span></p>
+          </article>
+          <article class="stage" id="art-golid-decagon-10907" aria-labelledby="art-golid-decagon-10907-t">
+              <figure class="stage-art"><img class="" src="assets/images/art/golid-decagon-10907.webp" alt="Green and white tiles in small stepped blocks, seen from above at an angle" style="--r: 1" width="1400" height="1400" loading="lazy" decoding="async"></figure>
+              <p class="stage-label"><a class="stage-title" id="art-golid-decagon-10907-t" href="https://www.raster.art/token/ethereum/0xd93206BD0062cC054E397eCCCdB8436c3fa5700e/10907" target="_blank" rel="noopener">Decagon #10907</a><span class="stage-who">Kjetil Golid</span></p>
+          </article>
+          <article class="stage" id="art-golid-decagon-38283" aria-labelledby="art-golid-decagon-38283-t">
+              <figure class="stage-art"><img class="" src="assets/images/art/golid-decagon-38283.webp" alt="Red blocks with rows of white windows rise from cream tiles, seen from above at an angle" style="--r: 1" width="1400" height="1400" loading="lazy" decoding="async"></figure>
+              <p class="stage-label"><a class="stage-title" id="art-golid-decagon-38283-t" href="https://www.raster.art/token/ethereum/0xd93206BD0062cC054E397eCCCdB8436c3fa5700e/38283" target="_blank" rel="noopener">Decagon #38283</a><span class="stage-who">Kjetil Golid</span></p>
+          </article>
         </div>
       </div>
     </div>
+    <nav class="hall-keys" aria-label="Step through the collection"><button type="button" class="hall-key" data-by="-1" aria-label="Previous piece" title="Previous (k)"><i></i></button><button type="button" class="hall-key" data-by="1" aria-label="Next piece" title="Next (j)"><i></i></button></nav>
   </section>
 
   <section class="win" id="interplay" tabindex="-1" aria-labelledby="t-interplay" data-tone="paper" data-w="720" data-max="640" data-show>
@@ -3824,33 +3884,81 @@ html:not(.js) .win-bar { cursor: default; }
       var by = e.key === "ArrowDown" || e.key === "j" ? 1 : e.key === "ArrowUp" || e.key === "k" ? -1 : 0;
       if (!by) return;
       e.preventDefault();
-      var st = stages();
-      go(st[Math.max(0, Math.min(st.length - 1, at() + by))]);
+      step(by);
     });
+    // a step up from the first piece goes back to the opening line
+    function step(by) {
+      var st = stages(), i = at() + by;
+      if (i < 0) body.scrollTo({ top: 0, behavior: reduce.matches ? "auto" : "smooth" });
+      else go(st[Math.min(st.length - 1, i)]);
+    }
+    var keys = all(".hall-key", win);
+    keys.forEach(function (k) { k.addEventListener("click", function () { step(+k.getAttribute("data-by")); }); });
+    function mark() {
+      var i = at(), last = stages().length - 1;
+      keys[0].setAttribute("aria-disabled", i < 0 ? "true" : "false");
+      keys[1].setAttribute("aria-disabled", i >= last && body.scrollTop + body.clientHeight >= body.scrollHeight - 4 ? "true" : "false");
+    }
+    body.addEventListener("scroll", function () { requestAnimationFrame(mark); }, { passive: true });
     // When a scroll comes to rest near a piece, the piece eases into the middle. A scroll that stops far between two
     // pieces is left where it is, and nothing moves while the reader is still scrolling.
     var settling = false, rest = 0;
-    function settle() {
-      if (reduce.matches || body.scrollTop < 40) return;
+    function settle() {     // true when it starts to ease a piece into place
+      if (reduce.matches || body.scrollTop < 40) return false;
       var top = body.getBoundingClientRect().top + pad("Top"), best = null, near = Infinity;
       stages().forEach(function (st) { var d = st.getBoundingClientRect().top - top; if (Math.abs(d) < Math.abs(near)) { near = d; best = st; } });
-      if (!best || Math.abs(near) < 2 || Math.abs(near) > body.clientHeight * 0.35 || best.offsetHeight > body.clientHeight + 4) return;
+      if (!best || Math.abs(near) < 2 || Math.abs(near) > body.clientHeight * 0.35 || best.offsetHeight > body.clientHeight + 4) return false;
       settling = true;
       body.scrollTo({ top: body.scrollTop + near, behavior: "smooth" });
-      setTimeout(function () { settling = false; }, 600);
+      setTimeout(function () { if (settling) { settling = false; arrive(); } }, 2000);     // in case the ease ends without a last scroll
+      return true;
     }
-    body.addEventListener("scroll", function () { if (settling) return; clearTimeout(rest); rest = setTimeout(settle, 180); }, { passive: true });
+    // the scroll has stopped: after an ease, the piece is in place; otherwise ease the nearest piece in, or stay
+    function rested() {
+      if (settling) { settling = false; arrive(); return; }
+      if (!settle()) arrive();
+    }
+    body.addEventListener("scroll", function () { clearTimeout(rest); rest = setTimeout(rested, 180); }, { passive: true });
+    // A moving piece starts only once the scroll has come to rest with its whole stage in the window, and the
+    // others stop then. Each also stops when it leaves the window (see `watched`).
+    var media = [];     // { stage, start, stop }
+    function arrive() {
+      if (reduce.matches) return;
+      var b = body.getBoundingClientRect();
+      media.forEach(function (m) {
+        var r = m.stage.getBoundingClientRect();
+        if (r.top >= b.top - 4 && r.bottom <= b.bottom + 4) m.start(); else m.stop();
+      });
+    }
     if ("ResizeObserver" in window) new ResizeObserver(size).observe(body);
     window.addEventListener("resize", size);
-    hooks.open.collection = function () { deal(); size(); requestAnimationFrame(size); };
+    hooks.open.collection = function () { deal(); size(); requestAnimationFrame(size); mark(); };
     hooks.show.collection = function (on) {
       var zb = win.querySelector(".win-zoom");
       if (zb) { zb.setAttribute("aria-label", on ? "Put Collection back in its window" : "Show Collection on the whole screen"); zb.title = on ? "Leave full screen" : "Full screen"; }
       requestAnimationFrame(size);
     };
     all(".post-loop", win).forEach(function (v) {
-      watched.push({ el: v, enter: function () { if (!reduce.matches) quietPlay(v); }, leave: function () { v.pause(); } });
+      var m = { stage: v.closest(".stage"), start: function () { if (v.paused) quietPlay(v); }, stop: function () { v.pause(); } };
+      media.push(m);
+      watched.push({ el: v, enter: function () {}, leave: m.stop });
       v.addEventListener("click", function () { if (v.paused) quietPlay(v); else v.pause(); });     // with reduced motion, a press plays it
+    });
+    // a piece that runs from its original code is framed over its still only while it is in place
+    all(".stage-live", win).forEach(function (box) {
+      var frame = null;
+      function on() {
+        if (frame) return;
+        frame = document.createElement("iframe");
+        frame.title = box.getAttribute("data-label");
+        frame.setAttribute("scrolling", "no");     // a piece a few pixels larger than its frame shows no scroll bars
+        frame.src = box.getAttribute("data-live");
+        box.appendChild(frame);
+      }
+      function off() { if (frame) { frame.remove(); frame = null; } }
+      media.push({ stage: box.closest(".stage"), start: on, stop: off });
+      watched.push({ el: box, enter: function () {}, leave: off });
+      box.addEventListener("click", on);     // with reduced motion, a press starts it
     });
   })();
 
