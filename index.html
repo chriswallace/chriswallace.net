@@ -345,7 +345,8 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 .win--ent .win-body { padding: 0; overflow: hidden; }
 .ent { position: relative; margin: 0; aspect-ratio: 1; background: #000; }
 .ent > img, .ent > iframe { position: absolute; inset: 0; display: block; width: 100%; height: 100%; border: 0; }
-.ent > iframe { background: #000; }
+.ent > iframe { background: #000; opacity: 0; }   /* the still shows until the piece has drawn (`.is-live`) */
+.ent.is-live > iframe { opacity: 1; }
 html:not(.js) .win--ent .win-body { overflow: visible; }
 
 /* the one kind of button (`.write` is the letter's own, kept from the page before) */
@@ -1232,7 +1233,7 @@ html:not(.js) .win-bar { cursor: default; }
             <p class="feed-intro">My first pieces were Retro Rarities, on Foundation in March 2021. Then I put my photographs on hic et nunc, a market on Tezos.</p>
             <article class="post" id="art-retro-rarities" aria-labelledby="art-retro-rarities-t">
               <p class="post-head"><span class="post-n">01 / 20</span></p>
-              <figure class="post-art"><video class="post-loop" src="assets/video/art/wallace-retro-rarities.mp4" poster="assets/images/art/wallace-retro-rarities.webp" muted loop playsinline preload="none" style="--r: 1" width="960" height="960" aria-label="A Sigma T-120 video tape box with stripes of yellow, orange and red, on black"></video></figure>
+              <figure class="post-art"><video class="post-loop" src="assets/video/art/wallace-retro-rarities.mp4" data-poster="assets/images/art/wallace-retro-rarities.webp" muted loop playsinline preload="none" style="--r: 1" width="960" height="960" aria-label="A Sigma T-120 video tape box with stripes of yellow, orange and red, on black"></video></figure>
               <h4 class="post-title" id="art-retro-rarities-t">Retro Rarities</h4>
               <p class="post-cap">Sigma // No. 1, the first piece of my Retro Rarities collection. “The Message is the Medium.”</p>
               <p class="post-foot"><a class="post-go" href="https://www.raster.art/artwork/retro-rarities-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></p>
@@ -1288,7 +1289,7 @@ html:not(.js) .win-bar { cursor: default; }
             </article>
             <article class="post" id="art-fluid-mass" aria-labelledby="art-fluid-mass-t">
               <p class="post-head"><span class="post-ed">Edition of 200</span><span class="post-n">09 / 20</span></p>
-              <figure class="post-art"><video class="post-loop" src="assets/video/art/wallace-fluid-mass.mp4" poster="assets/images/art/wallace-fluid-mass.webp" muted loop playsinline preload="none" style="--r: 1" width="960" height="960" aria-label="A black sphere turns and ripples in a pale space"></video></figure>
+              <figure class="post-art"><video class="post-loop" src="assets/video/art/wallace-fluid-mass.mp4" data-poster="assets/images/art/wallace-fluid-mass.webp" muted loop playsinline preload="none" style="--r: 1" width="960" height="960" aria-label="A black sphere turns and ripples in a pale space"></video></figure>
               <h4 class="post-title" id="art-fluid-mass-t">Fluid Mass</h4>
               <p class="post-cap">An audiovisual piece made with @dominosmusic. It plays here without its sound.</p>
               <p class="post-foot"><a class="post-go" href="https://www.raster.art/artwork/fluid-mass-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></p>
@@ -1323,7 +1324,7 @@ html:not(.js) .win-bar { cursor: default; }
             </article>
             <article class="post" id="art-fluid-mass-se" aria-labelledby="art-fluid-mass-se-t">
               <p class="post-head"><span class="post-ed">1/1</span><span class="post-n">14 / 20</span></p>
-              <figure class="post-art"><video class="post-loop" src="assets/video/art/wallace-fluid-mass-se.mp4" poster="assets/images/art/wallace-fluid-mass-se.webp" muted loop playsinline preload="none" style="--r: 1" width="960" height="960" aria-label="A purple sphere turns and ripples on a pale blue ground"></video></figure>
+              <figure class="post-art"><video class="post-loop" src="assets/video/art/wallace-fluid-mass-se.mp4" data-poster="assets/images/art/wallace-fluid-mass-se.webp" muted loop playsinline preload="none" style="--r: 1" width="960" height="960" aria-label="A purple sphere turns and ripples on a pale blue ground"></video></figure>
               <h4 class="post-title" id="art-fluid-mass-se-t">Fluid Mass [SE]</h4>
               <p class="post-cap">A special edition of Fluid Mass, made with Domino for its top collector.</p>
               <p class="post-foot"><a class="post-go" href="https://www.raster.art/artwork/fluid-mass-se-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></p>
@@ -1394,7 +1395,7 @@ html:not(.js) .win-bar { cursor: default; }
               <p class="stage-label"><a class="stage-title" id="art-vanhoutte-ward-99-t" href="https://www.raster.art/artwork/ward-99-by-frederik-vanhoutte" target="_blank" rel="noopener">Ward 99</a> <span class="stage-ed">Edition of 10</span><span class="stage-who">Frederik Vanhoutte</span></p>
           </article>
           <article class="stage" id="art-deslauriers-ranges02" aria-labelledby="art-deslauriers-ranges02-t">
-              <figure class="stage-art"><video class="post-loop is-px" src="assets/video/art/deslauriers-ranges02.mp4" poster="assets/images/art/deslauriers-ranges02.webp" muted loop playsinline preload="none" style="--r: 1" width="1024" height="1024" aria-label="A loop of black lines on red-orange that rise into a range of peaks"></video></figure>
+              <figure class="stage-art"><video class="post-loop is-px" src="assets/video/art/deslauriers-ranges02.mp4" data-poster="assets/images/art/deslauriers-ranges02.webp" muted loop playsinline preload="none" style="--r: 1" width="1024" height="1024" aria-label="A loop of black lines on red-orange that rise into a range of peaks"></video></figure>
               <p class="stage-label"><a class="stage-title" id="art-deslauriers-ranges02-t" href="https://www.raster.art/artwork/ranges02-by-matt-deslauriers" target="_blank" rel="noopener">RANGES02</a> <span class="stage-ed">Edition of 50</span><span class="stage-who">Matt DesLauriers</span></p>
           </article>
           <article class="stage" id="art-strauss-colors-of-the-rockies" aria-labelledby="art-strauss-colors-of-the-rockies-t">
@@ -1430,7 +1431,7 @@ html:not(.js) .win-bar { cursor: default; }
               <p class="stage-label"><a class="stage-title" id="art-zancan-garden-monoliths-125-t" href="https://www.raster.art/token/tezos/KT1KEa8z6vWXDJrVqtMrAeDVzsvxat3kHaCE/146113" target="_blank" rel="noopener">Garden, Monoliths #125/255</a><span class="stage-who">zancan</span></p>
           </article>
           <article class="stage" id="art-akten-hello-world" aria-labelledby="art-akten-hello-world-t">
-              <figure class="stage-art"><video class="post-loop" src="assets/video/art/akten-hello-world.mp4" poster="assets/images/art/akten-hello-world.webp" muted loop playsinline preload="none" style="--r: 1" width="512" height="512" aria-label="Blurred bands of white, grey and dark blue drift and slowly change"></video></figure>
+              <figure class="stage-art"><video class="post-loop" src="assets/video/art/akten-hello-world.mp4" data-poster="assets/images/art/akten-hello-world.webp" muted loop playsinline preload="none" style="--r: 1" width="512" height="512" aria-label="Blurred bands of white, grey and dark blue drift and slowly change"></video></figure>
               <p class="stage-label"><a class="stage-title" id="art-akten-hello-world-t" href="https://www.raster.art/artwork/hello-world-by-memo-akten" target="_blank" rel="noopener">Hello, World!</a> <span class="stage-ed">Edition of 32</span><span class="stage-who">Memo Akten</span></p>
           </article>
           <article class="stage" id="art-cherniak-dead-ringers-edition" aria-labelledby="art-cherniak-dead-ringers-edition-t">
@@ -1450,15 +1451,15 @@ html:not(.js) .win-bar { cursor: default; }
               <p class="stage-label"><a class="stage-title" id="art-velitchkova-horizontes-102-t" href="https://www.raster.art/token/tezos/KT1U6EHmNxJTkvaWJ4ThczG4FSDaHC21ssvi/975937" target="_blank" rel="noopener">horizon(te)s #102/400</a><span class="stage-who">Iskra Velitchkova</span></p>
           </article>
           <article class="stage" id="art-yatreda-warriors-daughter" aria-labelledby="art-yatreda-warriors-daughter-t">
-              <figure class="stage-art"><video class="post-loop" src="assets/video/art/yatreda-warriors-daughter.mp4" poster="assets/images/art/yatreda-warriors-daughter.webp" muted loop playsinline preload="none" style="--r: 0.6657" width="932" height="1400" aria-label="A girl in a beaded crown and a coat of silver coins looks out, in black and white"></video></figure>
+              <figure class="stage-art"><video class="post-loop" src="assets/video/art/yatreda-warriors-daughter.mp4" data-poster="assets/images/art/yatreda-warriors-daughter.webp" muted loop playsinline preload="none" style="--r: 0.6657" width="932" height="1400" aria-label="A girl in a beaded crown and a coat of silver coins looks out, in black and white"></video></figure>
               <p class="stage-label"><a class="stage-title" id="art-yatreda-warriors-daughter-t" href="https://www.raster.art/artwork/warriors-daughter-by-yatreda" target="_blank" rel="noopener">Warrior’s Daughter</a> <span class="stage-ed">1/1</span><span class="stage-who">Yatreda</span></p>
           </article>
           <article class="stage" id="art-yatreda-strong-hair-064" aria-labelledby="art-yatreda-strong-hair-064-t">
-              <figure class="stage-art"><video class="post-loop" src="assets/video/art/yatreda-strong-hair-064.mp4" poster="assets/images/art/yatreda-strong-hair-064.webp" muted loop playsinline preload="none" style="--r: 1.3333" width="1400" height="1050" aria-label="Two Turkana women in deep collars of beads turn slowly, in black and white"></video></figure>
+              <figure class="stage-art"><video class="post-loop" src="assets/video/art/yatreda-strong-hair-064.mp4" data-poster="assets/images/art/yatreda-strong-hair-064.webp" muted loop playsinline preload="none" style="--r: 1.3333" width="1400" height="1050" aria-label="Two Turkana women in deep collars of beads turn slowly, in black and white"></video></figure>
               <p class="stage-label"><a class="stage-title" id="art-yatreda-strong-hair-064-t" href="https://www.raster.art/token/ethereum/0xfe30433e45f10cb9210dc5f3f12f7ba15a65fd18/64" target="_blank" rel="noopener">STRONG HAIR #64/100</a><span class="stage-who">Yatreda</span></p>
           </article>
           <article class="stage" id="art-yatreda-washint-folktale" aria-labelledby="art-yatreda-washint-folktale-t">
-              <figure class="stage-art"><video class="post-loop" src="assets/video/art/yatreda-washint-folktale.mp4" poster="assets/images/art/yatreda-washint-folktale.webp" muted loop playsinline preload="none" style="--r: 1.3333" width="1400" height="1050" aria-label="A man in white sits and plays a washint, a bamboo flute, in black and white"></video></figure>
+              <figure class="stage-art"><video class="post-loop" src="assets/video/art/yatreda-washint-folktale.mp4" data-poster="assets/images/art/yatreda-washint-folktale.webp" muted loop playsinline preload="none" style="--r: 1.3333" width="1400" height="1050" aria-label="A man in white sits and plays a washint, a bamboo flute, in black and white"></video></figure>
               <p class="stage-label"><a class="stage-title" id="art-yatreda-washint-folktale-t" href="https://www.raster.art/token/ethereum/0x3b3ee1931dc30c1957379fac9aba94d1c48a5405/70679" target="_blank" rel="noopener">Washint Folktale</a> <span class="stage-ed">1/1</span><span class="stage-who">Yatreda</span></p>
           </article>
           <article class="stage" id="art-ix-shells-magnetic-flux" aria-labelledby="art-ix-shells-magnetic-flux-t">
@@ -1466,11 +1467,11 @@ html:not(.js) .win-bar { cursor: default; }
               <p class="stage-label"><a class="stage-title" id="art-ix-shells-magnetic-flux-t" href="https://www.raster.art/artwork/magnetic-flux-by-ix-shells" target="_blank" rel="noopener">Magnetic Flux</a> <span class="stage-ed">1/1</span><span class="stage-who">IX Shells</span></p>
           </article>
           <article class="stage" id="art-soria-entretiempos-865" aria-labelledby="art-soria-entretiempos-865-t">
-              <figure class="stage-art"><video class="post-loop" src="assets/video/art/soria-entretiempos-865.mp4" poster="assets/images/art/soria-entretiempos-865.webp" muted playsinline preload="none" style="--r: 0.77" width="1078" height="1400" aria-label="Rings of blue, brown and red circle a cluster of smaller target-like discs, and the piece paints itself in layers"></video></figure>
+              <figure class="stage-art"><video class="post-loop" src="assets/video/art/soria-entretiempos-865.mp4" data-poster="assets/images/art/soria-entretiempos-865.webp" muted playsinline preload="none" style="--r: 0.77" width="1078" height="1400" aria-label="Rings of blue, brown and red circle a cluster of smaller target-like discs, and the piece paints itself in layers"></video></figure>
               <p class="stage-label"><a class="stage-title" id="art-soria-entretiempos-865-t" href="https://www.raster.art/token/ethereum/0xa7d8d9ef8d8ce8992df33d8b8cf4aebabd5bd270/267000865" target="_blank" rel="noopener">entretiempos #865/1,000</a><span class="stage-who">Marcelo Soria-Rodríguez</span></p>
           </article>
           <article class="stage" id="art-soria-entretiempos-690" aria-labelledby="art-soria-entretiempos-690-t">
-              <figure class="stage-art"><video class="post-loop" src="assets/video/art/soria-entretiempos-690.mp4" poster="assets/images/art/soria-entretiempos-690.webp" muted playsinline preload="none" style="--r: 0.77" width="1078" height="1400" aria-label="Arcs and bands of yellow, red, blue and white cross and spin, and the piece paints itself in layers"></video></figure>
+              <figure class="stage-art"><video class="post-loop" src="assets/video/art/soria-entretiempos-690.mp4" data-poster="assets/images/art/soria-entretiempos-690.webp" muted playsinline preload="none" style="--r: 0.77" width="1078" height="1400" aria-label="Arcs and bands of yellow, red, blue and white cross and spin, and the piece paints itself in layers"></video></figure>
               <p class="stage-label"><a class="stage-title" id="art-soria-entretiempos-690-t" href="https://www.raster.art/token/ethereum/0xa7d8d9ef8d8ce8992df33d8b8cf4aebabd5bd270/267000690" target="_blank" rel="noopener">entretiempos #690/1,000</a><span class="stage-who">Marcelo Soria-Rodríguez</span></p>
           </article>
           <article class="stage" id="art-velitchkova-escape-145" aria-labelledby="art-velitchkova-escape-145-t">
@@ -1482,7 +1483,7 @@ html:not(.js) .win-bar { cursor: default; }
               <p class="stage-label"><a class="stage-title" id="art-velitchkova-escape-255-t" href="https://www.raster.art/token/ethereum/0xf5683d319dd306b5e438c5f6b183325925eb8480/255" target="_blank" rel="noopener">Escape #255/325</a><span class="stage-who">Iskra Velitchkova</span></p>
           </article>
           <article class="stage" id="art-poole-acequia-219" aria-labelledby="art-poole-acequia-219-t">
-              <figure class="stage-art"><video class="post-loop" src="assets/video/art/poole-acequia-219.mp4" poster="assets/images/art/poole-acequia-219.webp" muted loop playsinline preload="none" style="--r: 0.6671" width="934" height="1400" aria-label="Blue isometric blocks stack into stairs and channels, and water slowly fills the channels"></video></figure>
+              <figure class="stage-art"><video class="post-loop" src="assets/video/art/poole-acequia-219.mp4" data-poster="assets/images/art/poole-acequia-219.webp" muted loop playsinline preload="none" style="--r: 0.6671" width="934" height="1400" aria-label="Blue isometric blocks stack into stairs and channels, and water slowly fills the channels"></video></figure>
               <p class="stage-label"><a class="stage-title" id="art-poole-acequia-219-t" href="https://www.raster.art/token/tezos/KT1U6EHmNxJTkvaWJ4ThczG4FSDaHC21ssvi/1274423" target="_blank" rel="noopener">Acequia #219/343</a><span class="stage-who">Rich Poole</span></p>
           </article>
           <article class="stage" id="art-staal-immaterial-153" aria-labelledby="art-staal-immaterial-153-t">
@@ -1653,7 +1654,7 @@ html:not(.js) .win-bar { cursor: default; }
             <div class="tale-show">
               <!-- The whole film, with its sound. It is 22 MB, so nothing of it is fetched until play is pressed. -->
               <figure class="plate film" data-manual data-sound data-name="Woodies: Origin">
-                <video src="assets/video/woodies-origin.mp4" poster="assets/video/woodies-origin-still.webp" playsinline preload="none" controls width="1280" height="720" aria-label="Woodies: Origin, the short film"></video>
+                <video src="assets/video/woodies-origin.mp4" data-poster="assets/video/woodies-origin-still.webp" playsinline preload="none" controls width="1280" height="720" aria-label="Woodies: Origin, the short film"></video>
               </figure>
               <!-- six short loops cut from the film: they play, silent, only while they are on screen -->
               <div class="plate plate--row loops" aria-hidden="true">
@@ -2315,6 +2316,8 @@ html:not(.js) .win-bar { cursor: default; }
     app.open = true;
     var el = app.el;
     el.classList.add("is-open");
+    // a film's still is fetched only when its window opens: a browser fetches `poster` even for a film it does not show
+    Array.prototype.forEach.call(el.querySelectorAll("video[data-poster]"), function (v) { v.poster = v.getAttribute("data-poster"); v.removeAttribute("data-poster"); });
     el.style.visibility = "hidden";
     fit(app, true);
     // on a small screen an app is a step in the browser's history, so its Back button goes back to the home screen
@@ -2385,7 +2388,7 @@ html:not(.js) .win-bar { cursor: default; }
     else if (small.matches) {                         // a phone opens on the terminal, standing in from the edges, over the desktop
       apps.terminal.el.classList.add("is-first");
       open("terminal", { quiet: true, plain: true, then: done });
-    } else open("readme", { quiet: true, then: done });   // a wide screen opens on the About, in its corner
+    } else open("readme", { quiet: true, plain: true, then: done });   // a wide screen opens on the About, in its corner, at once
   }
 
   // a press anywhere on a window brings it forward; a press on its title bar takes hold of it
@@ -3134,12 +3137,12 @@ html:not(.js) .win-bar { cursor: default; }
       return out;
     })();
     function banK() { return cols >= 38 ? 3 : cols >= 23 ? 2 : 1; }
-    function banRows() { return Math.ceil((29 * banK() + 16) / CH); }      // down to a little under the water the mascot is on
+    function banRows() { return Math.ceil((25 * banK() + 16) / CH); }      // down to a little under the water the mascot is on
     function scene(e, top) {           // `top`: the row of dots its first line is on
       var k = banK(), S = k + 1, W = cols * CW, H = banRows() * CH, still = reduce.matches, now = performance.now();
       var age = still ? 1e7 : now - e.born, f = Math.floor(age / 100), i, j, c, n, x, y, yy;
-      var gy = top + 24 * k + 10, wy = gy + 5 * k + 2, mx = 3 * k, my = wy - 13 * S - Math.ceil(S / 2);     // the far edge of the river; the water under the mascot, which is in front of the river; and the mascot, all of it a little above the water
-      var nx = mx + 16 * S + 3 * k, ny = top + 8 * k, ne = nx + 47 * k;     // the word, on one line where the name's two stood
+      var gy = top + 20 * k + 10, wy = gy + 5 * k + 2, mx = 3 * k, my = wy - 13 * S - Math.ceil(S / 2);     // the far edge of the river; the water under the mascot, which is in front of the river; and the mascot, all of it a little above the water
+      var nx = mx + 16 * S + 3 * k, ny = top + 4 * k, ne = nx + 47 * k;     // the word, on one line where the name's two stood
       var mr = 2 * k + 3, cx = W - 5 * k - mr, cy = top + 3 * k + mr + 1, sky = cx - mr > ne + 6; // the moon, where there is room
       pen.save();
       pen.beginPath(); pen.rect(0, top * dot, W * dot, Math.min(e.shown, H) * dot); pen.clip();
@@ -4152,26 +4155,62 @@ html:not(.js) .win-bar { cursor: default; }
 
   // ---- Entangled ----
   // The two pieces open together, either side of the middle. Each runs in a frame from its code on the chain
-  // (onchfs.html). Before the first of them starts, what earlier runs left in the browser's storage is cleared, so no
-  // window from before is taken for a third piece. A frame is told it is going away before it is removed, as the
-  // piece takes itself off the shared list then. With reduced motion a piece shows its still until it is pressed.
+  // (onchfs.html). The two talk through the browser's storage, in a room of their own (`data-room`): a new room each
+  // time the first of them starts, so nothing from an earlier run, another tab or an earlier page reaches them, and
+  // onchfs.html lets each piece change only its own entry in the shared list. A frame is told it is going away before it
+  // is removed, as the piece takes itself off the list then, and the room is emptied when the last one closes. With
+  // reduced motion a piece shows its still until it is pressed.
   (function () {
-    var IDS = ["entangled-eth", "entangled-tez"];
+    var IDS = ["entangled-eth", "entangled-tez"], room = null, DAY = 864e5;
+    function sweep(test) {           // remove the keys of rooms that `test` names
+      try {
+        for (var i = localStorage.length - 1; i >= 0; i--) {
+          var k = localStorage.key(i), m = k && /^onchfs:ent-([0-9a-z]+):/.exec(k);
+          if (m && test(m[1])) localStorage.removeItem(k);
+        }
+      } catch (e) {}
+    }
+    sweep(function (r) {               // rooms left by pages closed while the pieces ran: empty ones, and any a day old
+      var list = null;
+      try { list = JSON.parse(localStorage.getItem("onchfs:ent-" + r + ":windows")); } catch (e) {}
+      return !list || !list.length || Date.now() - parseInt(r, 36) > DAY;
+    });
+    try { ["windows", "count", "raPolylines"].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}   // what the pair kept before it had rooms
     function run(id) {
       var fig = apps[id].el.querySelector(".ent");
       if (!fig || fig.querySelector("iframe")) return;
-      if (!document.querySelector(".ent iframe")) { try { ["windows", "count", "raPolylines"].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {} }
+      if (!document.querySelector(".ent iframe")) room = Date.now().toString(36);
       var f = document.createElement("iframe");
       f.title = fig.getAttribute("data-label");
       f.setAttribute("scrolling", "no");
+      f.setAttribute("data-room", "ent-" + room);
       f.src = fig.getAttribute("data-run");
+      fig.classList.remove("is-live");
       fig.appendChild(f);
+      clearTimeout(fig.liveLate);
+      fig.liveLate = setTimeout(function () { fig.classList.add("is-live"); }, 60000);   // a piece that never says it is ready is shown in the end
     }
+    // A piece says it is ready when its entry in the room's list has `isPreLoading` at 0. Until then its frame is
+    // black, so the still is shown in its place. onchfs.html marks each frame with the id its piece took.
+    function ready() {
+      if (!room) return;
+      var list = [];
+      try { list = JSON.parse(localStorage.getItem("onchfs:ent-" + room + ":windows")) || []; } catch (e) {}
+      Array.prototype.forEach.call(document.querySelectorAll(".ent iframe[data-onchfs-id]"), function (f) {
+        var id = f.getAttribute("data-onchfs-id");
+        list.forEach(function (w) { if (w && String(w.id) === id && w.metaData && w.metaData.isPreLoading === 0) f.parentNode.classList.add("is-live"); });
+      });
+    }
+    window.addEventListener("storage", function (e) { if (e.key && e.key.indexOf("onchfs:ent-") === 0) ready(); });
     function stop(id) {
       var f = apps[id].el.querySelector(".ent iframe");
       if (!f) return;
       try { f.contentWindow.dispatchEvent(new Event("beforeunload")); } catch (e) {}
+      var fig = f.parentNode;
+      clearTimeout(fig.liveLate);
+      fig.classList.remove("is-live");
       f.remove();
+      if (!document.querySelector(".ent iframe") && room) { var done = room; sweep(function (r) { return r === done; }); }
     }
     IDS.forEach(function (id, i) {
       var other = IDS[1 - i], fig = apps[id].el.querySelector(".ent");
@@ -4187,6 +4226,7 @@ html:not(.js) .win-bar { cursor: default; }
   start();
   } catch (err) {
     root.classList.remove("js");       // something this browser cannot do: the page falls back to every window open, one under the other
+    Array.prototype.forEach.call(document.querySelectorAll("video[data-poster]"), function (v) { v.poster = v.getAttribute("data-poster"); });
     if (window.console && console.error) console.error(err);
   }
 })();
