@@ -17,7 +17,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0019ff">
+<meta name="theme-color" content="#f8f7fd">
 <script type="importmap">{ "imports": { "three": "./assets/js/three/three.module.min.js" } }</script>
 <style>
 /* One typeface for the whole page: Geist Pixel (Vercel, SIL Open Font License 1.1), a grotesque drawn on a pixel grid. */
@@ -49,9 +49,13 @@
   --glow: rgb(197 204 255 / 0.4);   /* the light round its letters */
   --white: #ffffff;       /* fixed: the things on the shelf keep their white and blue wherever they stand */
   --blue: #0019ff;
-  --chrome: #0e1024;      /* the dark chrome: the menu bar, the menus, the title bars, the windows and the shelf's tags */
-  --chrome-ink: #e6e9ff;  /* the words and rules on it */
-  --chrome-wash: #1f2350; /* a pressed or hovered row on it */
+  --desk: #d9ddfb;        /* the desktop: a pale periwinkle, the sky's own base tone */
+  --chrome: #f8f7fd;      /* the light chrome, a pearl: the menu bar, the menus, the title bars, the windows and the shelf's tags */
+  --chrome-ink: #15173d;  /* the words and rules on it */
+  --chrome-wash: #e9e7fa; /* a pressed or hovered row on it */
+  /* the chromatic hint: a band through the spectrum, pale enough to sit on the pearl. It runs along the foot of the
+     menu bar and through the rules of the window in front. */
+  --iris: linear-gradient(90deg, #f27ab9, #a98bff 24%, #5aa8ff 48%, #3cc9b5 72%, #f2b35a);
 
   /* type: one face for everything, a monospaced one drawn on a pixel grid. Four sizes step up by about a fifth each:
      labels, the running text, headings and a window's first heading. The lines are set wide apart (--lead). */
@@ -94,11 +98,11 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; background: var(--signal); }
+html { -webkit-text-size-adjust: 100%; background: var(--desk); }
 body {
   margin: 0;
-  background: var(--signal);
-  color: var(--signal);
+  background: var(--desk);
+  color: var(--deep);
   font-family: var(--font);
   font-size: var(--body-size);
   font-weight: 400;
@@ -127,8 +131,9 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 .skip:focus-visible { transform: none; }
 
 /* ---------- the sky ---------- */
-/* The desktop's picture: the page's blue with slow clouds in it, in tones of the same blue. It is drawn small, one
-   pixel for each square cell, and scaled up without smoothing. Without WebGL the desktop stays flat blue. */
+/* The desktop's picture: a pale sky with slow clouds in it, in six pale tones that turn through the spectrum as they
+   brighten, like mother-of-pearl. It is drawn small, one pixel for each square cell, and scaled up without smoothing.
+   Without WebGL the desktop stays flat (`--desk`). */
 #sky {
   position: fixed;
   top: 0;
@@ -146,10 +151,11 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 #sky canvas { position: absolute; top: 0; left: 0; image-rendering: pixelated; }
 
 /* ---------- the chrome ---------- */
-/* The menu bar, its menus, the title bars, the windows that have no page of their own and the shelf's tags are dark.
-   Inside them --surface (the ground) and --signal (the ink) change places; the desktop keeps the page's blue. */
+/* The menu bar, its menus, the title bars, the windows that have no page of their own and the shelf's tags are a
+   light pearl with dark ink (--chrome, --chrome-ink). Inside them --surface (the ground) and --signal (the ink) take
+   those colours. */
 .bar, .menu-list, .win-bar, .win:not([data-tone]), .dock-name {
-  color-scheme: dark;
+  color-scheme: light;
   --surface: var(--chrome);
   --signal: var(--chrome-ink);
   --wash: var(--chrome-wash);
@@ -168,7 +174,7 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
   display: flex;
   align-items: stretch;
   padding: 0 max(var(--s2), env(safe-area-inset-right)) 0 max(var(--s2), env(safe-area-inset-left));
-  background: var(--surface);
+  background: var(--iris) bottom / 100% var(--line) no-repeat, var(--surface);   /* a line through the spectrum along its foot */
   border-bottom: var(--line) solid var(--deep);
   font: 400 var(--label-size)/1 var(--ui);
   color: var(--signal);
@@ -245,7 +251,7 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
   cursor: grab;
 }
 .win.is-dragging .win-bar { cursor: grabbing; }
-.win.is-front .win-bar { background: linear-gradient(var(--surface), var(--surface)) top / 100% 5px no-repeat, linear-gradient(var(--surface), var(--surface)) bottom / 100% 5px no-repeat, repeating-linear-gradient(180deg, var(--signal) 0 2px, var(--surface) 2px 4px) 0 5px; }
+.win.is-front .win-bar { background: linear-gradient(var(--surface), var(--surface)) top / 100% 5px no-repeat, linear-gradient(var(--surface), var(--surface)) bottom / 100% 5px no-repeat, repeating-linear-gradient(180deg, transparent 0 2px, var(--surface) 2px 4px) 0 5px, var(--iris); }   /* the rules run through the spectrum */
 .win-title { justify-self: center; max-width: 100%; padding: var(--s1) var(--s3); background: var(--surface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .win:not(.is-front) .win-title { opacity: 0.75; }
 .win-box { position: relative; width: 16px; height: 16px; background: var(--surface); border: var(--line) solid var(--signal); box-shadow: 0 0 0 3px var(--surface); }
@@ -1832,7 +1838,6 @@ html:not(.js) .win-bar { cursor: default; }
   var css = getComputedStyle(root);
   var SIGNAL = css.getPropertyValue("--signal").trim();
   var SURFACE = css.getPropertyValue("--surface").trim();
-  var SOFT = css.getPropertyValue("--ink-soft").trim();
   var DEEP = css.getPropertyValue("--deep").trim();
   var LIVE = css.getPropertyValue("--live").trim();
 
@@ -1939,12 +1944,11 @@ html:not(.js) .win-bar { cursor: default; }
       "}"
     ].join("\n");
 
-    // the ladder: a deeper blue, the page's blue, then four steps toward the soft ink
+    // the ladder: six pale tones that turn through the spectrum as they brighten, so the clouds' crowns and rims
+    // shimmer like mother-of-pearl: lilac in the open sky, the desktop's periwinkle, then aqua, pink, peach and pearl
     function rgb(hex) { var n = parseInt(hex.replace("#", ""), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
-    var base = rgb(SIGNAL), top = rgb(SOFT), tones = [];
-    [-0.2, 0, 0.18, 0.38, 0.62, 0.9].forEach(function (k) {
-      for (var i = 0; i < 3; i++) tones.push(k < 0 ? base[i] * (1 + k) : base[i] + (top[i] - base[i]) * k);
-    });
+    var tones = [];
+    ["#c9cbf2", "#d9ddfb", "#d3eef3", "#f1def3", "#fde7da", "#fbfbff"].forEach(function (h) { tones = tones.concat(rgb(h)); });
 
     var loc = null, cols = 0, rows = 0, cell = 3, unit = 600, above = 0;
     var dim = new Float32Array(SLOTS * 4), dimK = new Float32Array(SLOTS), goal = [];
@@ -2123,7 +2127,7 @@ html:not(.js) .win-bar { cursor: default; }
     }
 
     function draw() {
-      var BODY = flipped ? SIGNAL : "#ffffff", FACE = flipped ? "#ffffff" : SIGNAL;   // white with blue features on the dark bar; blue with white ones on its pale key, while its menu is open
+      var BODY = flipped ? "#ffffff" : SIGNAL, FACE = flipped ? SIGNAL : "#ffffff";   // blue with white features on the light bar; white with blue ones on its dark key, while its menu is open
       var surprised = Date.now() < joltUntil;
       var eyes = surprised ? "wide" : blinking ? "shut" : mood.eyes;
       var mouth = surprised ? "o" : mood.mouth;
