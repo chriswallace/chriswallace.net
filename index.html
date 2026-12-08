@@ -617,6 +617,16 @@ html:not(.js) .gallery-keys, .gallery-rail { display: none; }
 .stage-art { --tall: min(var(--hall-h) - 8rem, 40rem); }
 .win[data-show].is-zoomed .stage-art { --tall: min(var(--hall-h) - 8rem, 64rem); }
 .stage-art > img, .stage-art > video { display: block; width: min(100%, calc(var(--tall) * var(--r, 1))); height: auto; }
+/* a piece with sound: the script wraps its film in `.av`, which takes the film's place and size, and lays a sound key
+   over its lower right corner. The film plays silent until the key is pressed. */
+.post-art > .av, .stage-art > .av { position: relative; display: block; width: min(100%, calc(var(--tall) * var(--r, 1))); }
+.av > video { display: block; width: 100%; height: auto; }
+.av-key { position: absolute; right: var(--s2); bottom: var(--s2); display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: var(--line) solid var(--chrome-ink); background: var(--chrome); color: var(--chrome-ink); box-shadow: var(--float-sm); }
+.av-key::before { content: ""; position: absolute; inset: -4px; }       /* a 44 px place to press */
+.av-key svg { width: 16px; height: 16px; fill: currentColor; }
+.av-key .i-on, .av-key[aria-pressed="true"] .i-off { display: none; }
+.av-key[aria-pressed="true"] .i-on { display: block; }
+.av-key[aria-pressed="true"] { background: var(--chrome-ink); color: var(--chrome); }
 .stage-live { position: relative; width: min(100%, calc(var(--tall) * var(--r, 1))); aspect-ratio: var(--r, 1); }
 .stage-live > img { display: block; width: 100%; height: 100%; }
 .stage-live > iframe { position: absolute; inset: 0; display: block; width: 100%; height: 100%; border: 0; background: #fff; }     /* a piece whose page has no ground of its own sits on the window's white */
@@ -1314,9 +1324,9 @@ html:not(.js) .win-bar { cursor: default; }
             </article>
             <article class="post" id="art-fluid-mass" aria-labelledby="art-fluid-mass-t">
               <p class="post-head"><span class="post-ed">Edition of 200</span><span class="post-n">09 / 20</span></p>
-              <figure class="post-art"><video class="post-loop" src="assets/video/art/wallace-fluid-mass.mp4" data-poster="assets/images/art/wallace-fluid-mass.webp" muted loop playsinline preload="none" style="--r: 1" width="960" height="960" aria-label="A black sphere turns and ripples in a pale space"></video></figure>
+              <figure class="post-art"><video class="post-loop" data-sound src="assets/video/art/wallace-fluid-mass-sound.mp4" data-poster="assets/images/art/wallace-fluid-mass.webp" muted loop playsinline preload="none" style="--r: 1" width="960" height="960" aria-label="A black sphere turns and ripples in a pale space"></video></figure>
               <h4 class="post-title" id="art-fluid-mass-t">Fluid Mass</h4>
-              <p class="post-cap">An audiovisual piece made with @dominosmusic. It plays here without its sound.</p>
+              <p class="post-cap">An audiovisual piece made with @dominosmusic.</p>
               <p class="post-foot"><a class="post-go" href="https://www.raster.art/artwork/fluid-mass-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></p>
             </article>
             <article class="post" id="art-01x16289000" aria-labelledby="art-01x16289000-t">
@@ -1349,7 +1359,7 @@ html:not(.js) .win-bar { cursor: default; }
             </article>
             <article class="post" id="art-fluid-mass-se" aria-labelledby="art-fluid-mass-se-t">
               <p class="post-head"><span class="post-ed">1/1</span><span class="post-n">14 / 20</span></p>
-              <figure class="post-art"><video class="post-loop" src="assets/video/art/wallace-fluid-mass-se.mp4" data-poster="assets/images/art/wallace-fluid-mass-se.webp" muted loop playsinline preload="none" style="--r: 1" width="960" height="960" aria-label="A purple sphere turns and ripples on a pale blue ground"></video></figure>
+              <figure class="post-art"><video class="post-loop" data-sound src="assets/video/art/wallace-fluid-mass-se-sound.mp4" data-poster="assets/images/art/wallace-fluid-mass-se.webp" muted loop playsinline preload="none" style="--r: 1" width="960" height="960" aria-label="A purple sphere turns and ripples on a pale blue ground"></video></figure>
               <h4 class="post-title" id="art-fluid-mass-se-t">Fluid Mass [SE]</h4>
               <p class="post-cap">A special edition of Fluid Mass, made with Domino for its top collector.</p>
               <p class="post-foot"><a class="post-go" href="https://www.raster.art/artwork/fluid-mass-se-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></p>
@@ -1484,7 +1494,7 @@ html:not(.js) .win-bar { cursor: default; }
               <p class="stage-label"><a class="stage-title" id="art-yatreda-strong-hair-064-t" href="https://www.raster.art/token/ethereum/0xfe30433e45f10cb9210dc5f3f12f7ba15a65fd18/64" target="_blank" rel="noopener">STRONG HAIR #64/100</a><span class="stage-who">Yatreda</span></p>
           </article>
           <article class="stage" id="art-yatreda-washint-folktale" aria-labelledby="art-yatreda-washint-folktale-t">
-              <figure class="stage-art"><video class="post-loop" src="assets/video/art/yatreda-washint-folktale.mp4" data-poster="assets/images/art/yatreda-washint-folktale.webp" muted loop playsinline preload="none" style="--r: 1.3333" width="1400" height="1050" aria-label="A man in white sits and plays a washint, a bamboo flute, in black and white"></video></figure>
+              <figure class="stage-art"><video class="post-loop" data-sound src="assets/video/art/yatreda-washint-folktale-sound.mp4" data-poster="assets/images/art/yatreda-washint-folktale.webp" muted loop playsinline preload="none" style="--r: 1.3333" width="1400" height="1050" aria-label="A man in white sits and plays a washint, a bamboo flute, in black and white"></video></figure>
               <p class="stage-label"><a class="stage-title" id="art-yatreda-washint-folktale-t" href="https://www.raster.art/token/ethereum/0x3b3ee1931dc30c1957379fac9aba94d1c48a5405/70679" target="_blank" rel="noopener">Washint Folktale</a> <span class="stage-ed">1/1</span><span class="stage-who">Yatreda</span></p>
           </article>
           <article class="stage" id="art-ix-shells-magnetic-flux" aria-labelledby="art-ix-shells-magnetic-flux-t">
@@ -4068,6 +4078,41 @@ html:not(.js) .win-bar { cursor: default; }
       media.push({ stage: box.closest(".stage"), start: on, stop: off });
       watched.push({ el: box, enter: function () {}, leave: off });
       box.addEventListener("click", on);     // with reduced motion, a press starts it
+    });
+  })();
+
+  // A piece with sound (`video.post-loop[data-sound]`) gets a sound key over its lower right corner. It plays silent
+  // until the key is pressed. One piece sounds at a time: turning one on turns the others off, and a piece goes quiet
+  // again when it leaves the screen, so no sound plays from a piece that cannot be seen.
+  (function () {
+    var keys = [];
+    function set(k, on) {
+      k.video.muted = !on;
+      k.key.setAttribute("aria-pressed", on ? "true" : "false");
+      k.key.title = on ? "Sound off" : "Sound on";
+    }
+    all("video.post-loop[data-sound]").forEach(function (v) {
+      var wrap = document.createElement("span");
+      wrap.className = "av";
+      wrap.style.cssText = v.style.cssText;              // it carries the film's `--r`, so it takes the film's size
+      v.parentNode.insertBefore(wrap, v);
+      wrap.appendChild(v);
+      var key = document.createElement("button");
+      key.type = "button";
+      key.className = "av-key";
+      key.setAttribute("aria-label", "Sound");
+      key.innerHTML = ICON.on + ICON.off;
+      wrap.appendChild(key);
+      var k = { video: v, key: key };
+      keys.push(k);
+      set(k, false);
+      key.addEventListener("click", function () {
+        var on = v.muted;
+        keys.forEach(function (o) { if (o !== k) set(o, false); });
+        set(k, on);
+        if (on && v.paused) quietPlay(v);
+      });
+      watched.push({ el: wrap, enter: function () {}, leave: function () { set(k, false); } });
     });
   })();
 
