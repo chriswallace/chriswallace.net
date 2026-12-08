@@ -2720,12 +2720,16 @@ html:not(.js) .win-bar { cursor: default; }
       ["tower", "build vs. kaiju"], ["life", "cells live, die"], ["fire", "a fire of dots"], ["plasma", "waves of light"],
       ["stars", "fly through space"], ["maze", "dig, then solve"], ["woodies", "a Woodie, in dots"]
     ];
+    var WELCOME = 15;                  // the welcome's rows besides the banner: the command typed, the hello, the heading, the seven things, the empty lines between them and the prompt
     function welcome() {
-      // the banner, then one plain line to say hello, then the things to run
-      var e = { ban: true, born: 0, shown: 0 }, out = [function () { e.born = performance.now(); buf.push(e); scroll = 0; busy(0, 500); return 40; }];
+      // the banner, then one plain line to say hello, then the things to run. Each thing is a number, a name and a few
+      // words on it; where the widest of those lines is wider than the screen, the things are the number and the name.
+      var e = { ban: true, born: 0, shown: 0 }, out = [function () { e.k = banFit(); e.born = performance.now(); buf.push(e); scroll = 0; busy(0, 500); return 40; }];
       for (var i = 0; i < 14; i++) out.push(function () { e.shown += CH; return 32; });       // the banner comes down the screen a line at a time
       out.push(function () { e.shown = 1e5; return 0; }, say(""), say("Hi, I'm Chris Wallace.", 120, 99), say(""), say("Things to run", 60), say(""));
-      MENU.forEach(function (m, i) { out.push(say(" " + (i + 1) + "  " + (m[0] + "         ").slice(0, 9) + m[1], 60, 0, { inv: 3, cmd: m[0], dim: 13 })); });
+      var wide = 0;
+      MENU.forEach(function (m) { wide = Math.max(wide, 13 + m[1].length); });
+      MENU.forEach(function (m, i) { out.push(say(" " + (i + 1) + "  " + (m[0] + "         ").slice(0, 9) + m[1], 60, 0, { inv: 3, cmd: m[0], dim: 13, short: " " + (i + 1) + "  " + m[0], wide: wide })); });
       return out;
     }
 
@@ -3159,8 +3163,9 @@ html:not(.js) .win-bar { cursor: default; }
       return out;
     }
 
+    function text(e) { return e.short && e.wide > cols ? e.short : e.s; }     // a line of the welcome's list loses its words where the list is wider than the screen
     function rowsOf(e, out) {          // the rows of the screen one entry takes
-      var n = e.pic ? Math.ceil(e.h / CH) : e.ban ? banRows() : Math.max(1, Math.ceil((e.s.length + (e.live ? 1 : 0)) / cols));
+      var n = e.pic ? Math.ceil(e.h / CH) : e.ban ? banRows(e) : Math.max(1, Math.ceil((text(e).length + (e.live ? 1 : 0)) / cols));
       for (var i = 0; i < n; i++) out.push({ e: e, i: i });
     }
     function lit(x, y, w) { pen.fillRect(x * dot, y * dot, w * dot, dot - gap); }
@@ -3184,16 +3189,18 @@ html:not(.js) .win-bar { cursor: default; }
     // slides by in dashes, rings spread from the mascot, and the moon lies broken on
     // the water. DESIGNER is set in large letters made of the same dots, with a shade behind them, and nothing under
     // it. Stars come and go. It is drawn again ten times a second while it is on the screen.
-    // Reduced motion draws it once, standing still. Its size follows the width of the screen (`banK`).
+    // Reduced motion draws it once, standing still. Its size follows the width of the screen (`banK`). On a narrow
+    // screen that is too short for the whole welcome, it is a size smaller, fixed as it is printed (`banFit`).
     var STARS = (function () {
       var out = [], v = 11, a;
       for (var i = 0; i < 34; i++) { v = v * 16807 % 2147483647; a = v / 2147483647; v = v * 16807 % 2147483647; out.push([a, v / 2147483647]); }
       return out;
     })();
-    function banK() { return cols >= 38 ? 3 : cols >= 23 ? 2 : 1; }
-    function banRows() { return Math.ceil((25 * banK() + 16) / CH); }      // down to a little under the water the mascot is on
+    function banK(e) { var k = cols >= 38 ? 3 : cols >= 23 ? 2 : 1; return e && e.k ? Math.min(k, e.k) : k; }
+    function banRows(e, k) { return Math.ceil((25 * (k || banK(e)) + 16) / CH); }      // down to a little under the water the mascot is on
+    function banFit() { var k = banK(); if (k < 3) while (k > 1 && rows < WELCOME + banRows(null, k)) k--; return k; }
     function scene(e, top) {           // `top`: the row of dots its first line is on
-      var k = banK(), S = k + 1, W = cols * CW, H = banRows() * CH, still = reduce.matches, now = performance.now();
+      var k = banK(e), S = k + 1, W = cols * CW, H = banRows(e) * CH, still = reduce.matches, now = performance.now();
       var age = still ? 1e7 : now - e.born, f = Math.floor(age / 100), i, j, c, n, x, y, yy;
       var gy = top + 20 * k + 10, wy = gy + 5 * k + 2, mx = 3 * k, my = wy - 13 * S - Math.ceil(S / 2);     // the far edge of the river; the water under the mascot, which is in front of the river; and the mascot, all of it a little above the water
       var nx = mx + 16 * S + 3 * k, ny = top + 6 * k + 5, ne = nx + 47 * k;     // the word, on one line, in the middle of the sky (the sky runs from the top down to the river's far edge, gy)
@@ -3331,7 +3338,7 @@ html:not(.js) .win-bar { cursor: default; }
           }
           continue;
         }
-        var s = e.s, base = row.i * cols, dark = e.bar ? cols : row.i ? 0 : Math.min(e.inv || 0, cols);
+        var s = text(e), base = row.i * cols, dark = e.bar ? cols : row.i ? 0 : Math.min(e.inv || 0, cols);
         if (e.cmd) hits[y] = e.cmd;
         if (dark) { pen.fillStyle = tube.hot; for (i = TOP - 1; i < TOP + 8; i++) lit(0, y * CH + i, dark * CW); }      // a lit block, with its letters dark and a dot of it above and below them
         for (c = 0; c < cols && base + c < s.length; c++) {
