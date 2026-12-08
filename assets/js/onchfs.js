@@ -221,5 +221,47 @@
     return walk(hexToBytes(root), "", 0).then(function () { return files; });
   }
 
-  global.Onchfs = { read: read, keccak: function (b) { return hex(keccak(b)); } };
+  // ---- keeping what was read ----
+  // A work's files are named by their content, so what was read and checked once cannot change. A copy is kept in the
+  // browser's Cache Storage, under the root's address, and a second visit reads it from there in place of the chain.
+  // Where there is no Cache Storage, or the copy is not whole, the work is read from the chain again.
+  var STORE = "onchfs-v1";
+  function base(chain, root) { return "/onchfs-cache/" + chain + "/" + root + "/"; }
+  function kept(chain, root) {
+    if (typeof caches === "undefined") return Promise.resolve(null);
+    return caches.open(STORE).then(function (c) {
+      return c.match(base(chain, root)).then(function (r) {
+        if (!r) return null;
+        return r.json().then(function (index) {
+          var files = {};
+          return Promise.all(index.map(function (f) {
+            return c.match(base(chain, root) + encodeURIComponent(f.name)).then(function (fr) {
+              if (!fr) throw new Error("onchfs: a kept file is missing");
+              return fr.arrayBuffer().then(function (a) { files[f.name] = { bytes: new Uint8Array(a), type: f.type }; });
+            });
+          })).then(function () { return files; });
+        });
+      });
+    }).catch(function () { return null; });
+  }
+  function keep(chain, root, files) {
+    if (typeof caches === "undefined") return;
+    caches.open(STORE).then(function (c) {
+      var names = Object.keys(files);
+      return Promise.all(names.map(function (n) {
+        return c.put(base(chain, root) + encodeURIComponent(n), new Response(files[n].bytes, { headers: { "Content-Type": files[n].type } }));
+      })).then(function () {           // the index last, so a copy without it is never taken as whole
+        return c.put(base(chain, root), new Response(JSON.stringify(names.map(function (n) { return { name: n, type: files[n].type }; })), { headers: { "Content-Type": "application/json" } }));
+      });
+    }).catch(function () {});
+  }
+  function readKept(chain, root) {
+    root = String(root).toLowerCase();
+    return kept(chain, root).then(function (files) {
+      if (files) return files;
+      return read(chain, root).then(function (fresh) { keep(chain, root, fresh); return fresh; });
+    });
+  }
+
+  global.Onchfs = { read: readKept, readChain: read, keccak: function (b) { return hex(keccak(b)); } };
 })(typeof window !== "undefined" ? window : globalThis);
