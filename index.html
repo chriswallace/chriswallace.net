@@ -429,6 +429,7 @@ html:not(.js) .win--ent .win-body { overflow: visible; }
 .tile-arrow-face { fill: var(--live); }
 .tile-arrow-shade { fill: var(--deep); }
 .job-plates .plate--fit > video { object-fit: contain; }
+.snap { display: none; }
 
 /* a film's own controls, made by the script in place of the browser's: play, a groove to scrub along, the time, the sound */
 .film video { cursor: pointer; }
@@ -830,13 +831,14 @@ html:not(.js) .desk-icon { display: none; }
   .js .win:not(.is-front) { visibility: hidden; }   /* the windows behind are covered, so they are out of reach too */
   .js .win { inset: 0 !important; width: auto !important; height: auto !important; max-height: none !important; border-width: 0; box-shadow: none; }
   /* the window that opens by itself on arrival stands a little in from every edge, so the desktop shows round it */
-  .js .win.is-first { inset: var(--s4) var(--s4) 18vh !important; border-width: var(--line); box-shadow: var(--float); }
+  .js .win.is-first { inset: var(--s4) var(--s4) calc(var(--s4) + env(safe-area-inset-bottom)) !important; border-width: var(--line); box-shadow: var(--float); }
   .bar { font-size: 1rem; }
   .menu-key { min-width: 48px; }
   #pal { width: 44px; }
   .win-bar { height: 56px; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); padding: 0 var(--s2) 0 0; font-size: var(--body-size); cursor: default; touch-action: auto; }
   .win.is-front .win-bar { background: var(--surface); }
   .js .win-close { display: grid; place-items: center; justify-self: start; width: 56px; height: 56px; border: 0; box-shadow: none; background: none; font: 400 var(--display-size)/1 var(--ui); color: var(--signal); }
+  .job-plates .snap { display: block; }
   .js .win-close::before { content: "\00d7"; position: static; }      /* a cross, with no words beside it */
   .js .win-close:active { background: var(--wash); }
   .win-zoom { visibility: hidden; }
@@ -846,6 +848,17 @@ html:not(.js) .desk-icon { display: none; }
   .doc > h2:not(:first-child), .doc h3 { margin-top: var(--s16); }
   .model { max-width: 20rem; }
   .plate--tall { max-width: 20rem; }
+  /* Work's pictures on a phone: each is shown large, edge to edge, taller than the screen is wide, and is dragged
+     sideways a section at a time. Every picture has three stops (its left edge, its middle, its right edge, the
+     `.snap` marks the script puts in), so a swipe settles on one part of it. A project's pictures sit in one strip. */
+  .job-plates { display: flex; gap: var(--s3); margin-inline: calc(var(--pad) * -1); overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .job-plates::-webkit-scrollbar { display: none; }
+  .job-plates .plate, .job-plates .plate + .plate { flex: none; position: relative; margin: 0 !important; }
+  .job-plates .plate > img, .job-plates .plate > video, .job-plates .tile img { width: auto; height: min(100vw, 62svh); aspect-ratio: 16 / 9; }   /* the screen shows a square of it */
+  .job-plates .snap { position: absolute; top: 0; width: 1px; height: 1px; pointer-events: none; }
+  .job-plates .snap--a { left: 0; scroll-snap-align: start; }
+  .job-plates .snap--b { left: 50%; scroll-snap-align: center; }
+  .job-plates .snap--c { right: 0; scroll-snap-align: end; }
   .doc, .art { margin-inline: auto; }
   .art { max-width: 38rem; }
   .menu--wide, .bar-link { display: none; }
@@ -4235,6 +4248,11 @@ html:not(.js) .win-bar { cursor: default; }
     };
     if (again) again.addEventListener("click", fresh);
   })();
+
+  // three stops on each picture in Work, for the phone's sideways strip (the CSS shows them only on a small screen)
+  all(".job-plates > .plate").forEach(function (f) {
+    ["a", "b", "c"].forEach(function (k) { var i = document.createElement("i"); i.className = "snap snap--" + k; i.setAttribute("aria-hidden", "true"); f.appendChild(i); });
+  });
 
   // ---- the note to Chris (Mail) ----
   // It is sent to Formspree, which emails it to Chris. Before it goes, three checks keep robots out: the hidden
