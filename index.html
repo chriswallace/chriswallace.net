@@ -53,9 +53,6 @@
   --chrome: #f8f7fd;      /* the light chrome, a pearl: the menu bar, the menus, the title bars, the windows and the shelf's tags */
   --chrome-ink: #15173d;  /* the words and rules on it */
   --chrome-wash: #e9e7fa; /* a pressed or hovered row on it */
-  /* the chromatic hint: a band through the spectrum, pale enough to sit on the pearl. It runs along the foot of the
-     menu bar and through the rules of the window in front. */
-  --iris: linear-gradient(90deg, #f27ab9, #a98bff 24%, #5aa8ff 48%, #3cc9b5 72%, #f2b35a);
 
   /* type: one face for everything, a monospaced one drawn on a pixel grid. Four sizes step up by about a fifth each:
      labels, the running text, headings and a window's first heading. The lines are set wide apart (--lead). */
@@ -177,7 +174,8 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
   display: flex;
   align-items: stretch;
   padding: 0 max(var(--s2), env(safe-area-inset-right)) 0 max(var(--s2), env(safe-area-inset-left));
-  background: var(--iris) bottom / 100% 1px no-repeat, var(--surface);   /* a fine line through the spectrum along its foot, and no other border */
+  background: var(--surface);
+  box-shadow: inset 0 -1px 0 rgb(21 23 61 / 0.14);   /* a fine, faint line along its foot: the spectrum is kept for the sky */
   font: 400 var(--label-size)/1 var(--ui);
   color: var(--signal);
   user-select: none;
@@ -253,7 +251,7 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
   cursor: grab;
 }
 .win.is-dragging .win-bar { cursor: grabbing; }
-.win.is-front .win-bar { background: linear-gradient(var(--surface), var(--surface)) top / 100% 5px no-repeat, linear-gradient(var(--surface), var(--surface)) bottom / 100% 5px no-repeat, repeating-linear-gradient(180deg, transparent 0 2px, var(--surface) 2px 4px) 0 5px, var(--iris); }   /* the rules run through the spectrum */
+.win.is-front .win-bar { background: linear-gradient(var(--surface), var(--surface)) top / 100% 5px no-repeat, linear-gradient(var(--surface), var(--surface)) bottom / 100% 5px no-repeat, repeating-linear-gradient(180deg, transparent 0 2px, var(--surface) 2px 4px) 0 5px, var(--signal); }   /* the rules are the chrome's own ink */
 .win-title { justify-self: center; max-width: 100%; padding: var(--s1) var(--s3); background: var(--surface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .win:not(.is-front) .win-title { opacity: 0.75; }
 .win-box { position: relative; width: 16px; height: 16px; background: var(--surface); border: var(--line) solid var(--signal); box-shadow: 0 0 0 3px var(--surface); }
