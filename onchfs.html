@@ -78,10 +78,15 @@
     Object.defineProperty(store, "length", { get: function () { var n = 0; for (var i = 0; i < real.length; i++) if ((real.key(i) || "").indexOf(pre) === 0) n++; return n; } });
     Object.defineProperty(window, "localStorage", { configurable: true, get: function () { return store; } });
     var gone = false;                                                // a frame on its way out hears no more: its piece has left the list
-    window.addEventListener("beforeunload", function () { gone = true; });
-    window.addEventListener("pagehide", function () { gone = true; });
+    function leave() { gone = true; }
+    window.addEventListener("beforeunload", leave);
+    window.addEventListener("pagehide", leave);
+    try { window.parent.addEventListener("pagehide", leave); } catch (e) {}   // the page itself is going
     window.addEventListener("storage", function (e) {               // another frame in the room wrote: tell the piece, by the key it knows
       if (gone || !e.key || e.key.indexOf(pre) !== 0) return;
+      // a piece that is not in the list it is given cannot go on, so such a list is not passed on (it is the list as
+      // the room is being emptied, or a piece is leaving)
+      if (own !== null && e.key === pre + LIST && !parse(e.newValue).some(function (w) { return w && w.id == own; })) return;
       window.dispatchEvent(new StorageEvent("storage", { key: e.key.slice(pre.length), oldValue: e.oldValue, newValue: e.newValue, url: e.url }));
     });
   }
