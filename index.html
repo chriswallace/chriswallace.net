@@ -44,7 +44,7 @@
   --wash: #e9ebff;        /* a pressed or hovered row on a window */
   --live: #ffe600;        /* the one live mark: what is open, what is focused */
   --night: #05060d;       /* the Woodies window */
-  --paper: #2b2b2e;       /* the Art and Interplay windows: a neutral gallery gray, so the art brings its own colour */
+  --paper: #cdd5e8;       /* the Art and Interplay windows: a light blue-gray gallery wall */
   --tube: #1b1645;        /* the terminal's screen: a violet-blue night (the dusk tube) */
   --glow: rgb(190 170 255 / 0.4);   /* the light round its letters */
   --white: #ffffff;       /* fixed: the things on the shelf keep their white and blue wherever they stand */
@@ -275,7 +275,12 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 
 /* a window with a dark page of its own */
 .win[data-tone="night"] .win-body { background: var(--night); color: var(--surface); scrollbar-color: var(--ink-soft) var(--night); }
-.win[data-tone="paper"] .win-body { --ink-soft: #b6b6bc; background: var(--paper); color: var(--surface); scrollbar-color: var(--ink-soft) var(--paper); }
+.win[data-tone="paper"] .win-body { --surface: var(--chrome-ink); --ink-soft: #464b5c; background: var(--paper); color: var(--surface); scrollbar-color: #8d97b3 var(--paper); }   /* a light page: dark ink */
+[data-tone="paper"] .gallery-rail a[aria-current], [data-tone="paper"] .doc a:active { color: var(--paper); }
+[data-tone="paper"] .btn { box-shadow: 4px 4px 0 rgb(21 23 61 / 0.3); }
+[data-tone="paper"] .btn:active { box-shadow: 1px 1px 0 rgb(21 23 61 / 0.3); }
+[data-tone="paper"] .btn--quiet { background: #fff; color: var(--chrome-ink); }
+[data-tone="paper"] .gallery-sheet a { background: rgb(21 23 61 / 0.07); outline: 0; }   /* a place on the contact sheet, a little darker than the wall, like a piece in the feed */
 .win[data-tone="white"] .win-body { --surface: var(--deep); --ink-soft: #5b6078; background: #fff; color: var(--deep); scrollbar-color: #b8bccb #fff; }   /* the Collection: a white wall */
 [data-tone="white"] .doc a:active { color: #fff; }
 .win[data-tone="white"] .win-bar { color-scheme: light; --surface: #fff; --signal: var(--deep); --wash: #e6e9ff; }   /* its title bar is the wall's white with dark rules */
@@ -561,7 +566,7 @@ html:not(.js) .gallery-keys, .gallery-rail { display: none; }
 .post-n { margin-left: auto; color: var(--ink-soft); }
 .post-ed { color: var(--ink-soft); }
 /* a piece is shown whole, in its own shape, on a flat ground: never cut to fit */
-.post-art { display: grid; place-items: center; margin-top: var(--s3); padding: var(--s4); background: rgb(255 255 255 / 0.05); outline: var(--line) solid rgb(255 255 255 / 0.16); }
+.post-art { display: grid; place-items: center; margin-top: var(--s3); padding: var(--s4); background: rgb(21 23 61 / 0.07); }   /* a ground a little darker than the wall, with no outline */
 /* `--r` is the piece's own width over its height, so its place is kept before it loads */
 .post-art { --tall: min(34rem, 62vh); }
 .post-art > img, .post-art > video { display: block; width: min(100%, calc(var(--tall) * var(--r, 1))); height: auto; background: #000; }
@@ -774,6 +779,7 @@ html:not(.js) .desk-icon { display: none; }
   .tile:hover .tile-arrow { transform: translate(6px, -6px); }
   [data-tone] .doc a:hover { background: var(--surface); color: var(--deep); }
   [data-tone="white"] .doc a:hover { color: #fff; }
+  [data-tone="paper"] .doc a:hover { color: var(--paper); }
   .hall-key:hover { background: var(--deep); color: #fff; }
   .btn:hover, .doc .write:hover { background: var(--deep); color: var(--surface); }
   .win:not([data-tone]) .btn:hover, .win:not([data-tone]) .doc .write:hover { background: var(--surface); color: var(--signal); border-color: var(--signal); }   /* in a dark window the deep fill would hide the words */
