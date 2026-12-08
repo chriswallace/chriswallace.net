@@ -11,9 +11,11 @@
   exactly as the work's token gives it, because a work reads its seed from it. The work's own index.html is written
   into this page as it is, with its files given as blob addresses in place of their names, so the work runs as stored.
 
-  One thing is added before the work's code: a desktop window is not a browser window, so a work that reads where its
+  Two things are added before the work's code. A desktop window is not a browser window, so a work that reads where its
   window is on the screen (window.screenX and its kin) is told where its frame is: the browser window's place on the
-  screen plus the frame's place in the page. Entangled pairs its two pieces this way.
+  screen plus the frame's place in the page. Entangled pairs its two pieces this way. And a frame given a `data-room`
+  gets its own room in the browser's storage (see `room` below), so works that talk through storage hear only each
+  other and cannot drop each other's entries.
 -->
 <style>
   html, body { margin: 0; height: 100%; background: #000; color: #e6e9ff; }
@@ -40,6 +42,55 @@
     ["screenY", "screenTop"].forEach(function (k) { Object.defineProperty(window, k, { configurable: true, get: function () { return at(1); } }); });
   }
 
+  // A frame with `data-room` gets a storage of its own room, shared only by the frames in that room. Pieces that keep a
+  // copy of a shared list and write all of it back (Entangled does) would drop each other's entries when two write
+  // close together, so in a room a write of the list changes only the writer's own entry, the one it added when it
+  // joined. Other tabs, and frames left from an earlier page, use other rooms.
+  function room() {
+    var f = window.frameElement, name = f && f.getAttribute("data-room"), real;
+    if (!name) return;
+    try { real = window.localStorage; } catch (e) { return; }
+    var pre = "onchfs:" + name + ":", own = null, LIST = "windows";
+    function parse(s) { try { var v = JSON.parse(s); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+    function merge(v) {
+      if (own === null) return v;
+      var mine = parse(v), all = parse(real.getItem(pre + LIST)), me = null, i;
+      for (i = 0; i < mine.length; i++) if (mine[i] && mine[i].id == own) me = mine[i];
+      for (i = 0; i < all.length; i++) if (all[i] && all[i].id == own) break;
+      if (me && i < all.length) all[i] = me; else if (me) all.push(me); else if (i < all.length) all.splice(i, 1);
+      return JSON.stringify(all);
+    }
+    var store = {
+      getItem: function (k) { return real.getItem(pre + k); },
+      setItem: function (k, v) {
+        v = String(v);
+        if (k === "count" && own === null) {                         // a piece takes the next count as its id as it joins
+          own = v;
+          try { f.setAttribute("data-onchfs-id", v); } catch (e) {}   // so the page can tell which entry is this frame's
+        }
+        if (k === LIST) v = merge(v);
+        real.setItem(pre + k, v);
+      },
+      removeItem: function (k) { real.removeItem(pre + k); },
+      clear: function () { for (var i = real.length - 1; i >= 0; i--) { var k = real.key(i); if (k && k.indexOf(pre) === 0) real.removeItem(k); } },
+      key: function (n) { var out = []; for (var i = 0; i < real.length; i++) { var k = real.key(i); if (k && k.indexOf(pre) === 0) out.push(k.slice(pre.length)); } return out[n] === undefined ? null : out[n]; }
+    };
+    Object.defineProperty(store, "length", { get: function () { var n = 0; for (var i = 0; i < real.length; i++) if ((real.key(i) || "").indexOf(pre) === 0) n++; return n; } });
+    Object.defineProperty(window, "localStorage", { configurable: true, get: function () { return store; } });
+    var gone = false;                                                // a frame on its way out hears no more: its piece has left the list
+    function leave() { gone = true; }
+    window.addEventListener("beforeunload", leave);
+    window.addEventListener("pagehide", leave);
+    try { window.parent.addEventListener("pagehide", leave); } catch (e) {}   // the page itself is going
+    window.addEventListener("storage", function (e) {               // another frame in the room wrote: tell the piece, by the key it knows
+      if (gone || !e.key || e.key.indexOf(pre) !== 0) return;
+      // a piece that is not in the list it is given cannot go on, so such a list is not passed on (it is the list as
+      // the room is being emptied, or a piece is leaving)
+      if (own !== null && e.key === pre + LIST && !parse(e.newValue).some(function (w) { return w && w.id == own; })) return;
+      window.dispatchEvent(new StorageEvent("storage", { key: e.key.slice(pre.length), oldValue: e.oldValue, newValue: e.newValue, url: e.url }));
+    });
+  }
+
   Onchfs.read(m[1], m[2]).then(function (files) {
     if (!files["index.html"]) throw new Error("the work has no index.html");
     var urls = {};
@@ -51,7 +102,7 @@
       var k = v.replace(/^\.\//, "");
       return urls[k] ? a + "=" + q + urls[k] + q : all;
     });
-    var shim = "<script>(" + place.toString() + ")();<\/script>";
+    var shim = "<script>(" + place.toString() + ")();(" + room.toString() + ")();<\/script>";
     html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, function (h) { return h + shim; }) : shim + html;
     document.open();
     document.write(html);
