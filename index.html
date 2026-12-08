@@ -410,7 +410,8 @@ html:not(.js) .win--ent .win-body { overflow: visible; }
 [data-tone] .plate { background: #000; }
 @container (max-width: 30rem) { .plate--row { grid-template-columns: repeat(3, 1fr); } }
 /* Work's pictures and films share one frame: 16 to 9, with pixel corners, and no caption: the words are above
-   them. `.plate--fit` shows the whole of a film of another shape, on black.
+   them. `.plate--fit` shows the whole of a film of another shape, on black; `.plate--own` shows a whole capture at
+   its own shape, with square corners (Homebase).
    New pictures for Work are made at 1920 by 1080, of the work alone: no words from a deck. */
 .job-plates .plate { margin: 0 !important; background: none; clip-path: none; }
 .job-plates .plate + .plate { margin-top: var(--s4) !important; }
@@ -427,6 +428,7 @@ html:not(.js) .win--ent .win-body { overflow: visible; }
 .tile-arrow-face { fill: var(--live); }
 .tile-arrow-shade { fill: var(--deep); }
 .job-plates .plate--fit > video { object-fit: contain; }
+.job-plates .plate--own > img, .job-plates .plate--own > video { aspect-ratio: auto 1920 / 1288; clip-path: none; }   /* a whole capture at its own shape, about 3 to 2: no crop, no black sides, square corners */
 .snap { display: none; }
 
 /* a film's own controls, made by the script in place of the browser's: play, a groove to scrub along, the time, the sound */
@@ -853,6 +855,7 @@ html:not(.js) .desk-icon { display: none; }
   .job-plates::-webkit-scrollbar { display: none; }
   .job-plates .plate, .job-plates .plate + .plate { flex: none; position: relative; margin: 0 !important; }
   .job-plates .plate > img, .job-plates .plate > video, .job-plates .tile img { width: auto; height: min(100vw, 62svh); aspect-ratio: 16 / 9; }   /* the screen shows a square of it */
+  .job-plates .plate--own > img, .job-plates .plate--own > video { aspect-ratio: auto 1920 / 1288; }
   .job-plates .snap { position: absolute; top: 0; width: 1px; height: 1px; pointer-events: none; }
   .job-plates .snap--a { left: 0; scroll-snap-align: start; }
   .job-plates .snap--b { left: 50%; scroll-snap-align: center; }
@@ -1104,12 +1107,22 @@ var skyDay = (function () {
               <p>Currently, I'm a staff product designer working on <a href="#homebase">Homebase Assistant</a>.</p>
               <p id="work-web">I’m here to raise the quality of what Homebase makes. I bring years of brand, visual design and UX work to our design language, to the features we ship, and to a vision of where Homebase goes next. The clearest result so far is Homebase Assistant, our first general-purpose AI assistant, now on iOS and the web. Beyond it, I build research prototypes of the AI features that could come after. And so everyone can design this way, I released agentic design tools and skills to product, engineering and design. Even our CEO uses them to prototype new feature ideas.</p>
             </div>
+            <div class="job-plates">
+              <figure class="plate plate--own film" data-auto>
+                <video src="assets/video/homebase/time-clock.mp4" muted loop playsinline preload="none" controls width="1920" height="1286" aria-label="The time clock in the Homebase web app’s top bar: a manager picks a personal clock and clocks in, takes a rest break and ends it, takes a meal break and ends it, then clocks out, with a short note at each step"></video>
+              </figure>
+            </div>
             <section class="proj" id="work-assistant">
               <div class="doc">
                 <h4>Homebase Assistant</h4>
                 <p>Homebase Assistant is an AI assistant for small business operators. The goal is to put a COO in every business owner's pocket. We shipped an early alpha web client in April 2026, a beta iPhone version in November, and have been learning and iterating ever since.</p>
               </div>
               <div class="job-plates">
+                <figure class="plate plate--own"><img src="assets/images/work/homebase/assistant-home.webp" alt="Homebase Assistant open on the web: a greeting, a box to ask anything, and three suggested questions, beside the app’s purple sidebar" width="1920" height="1290" loading="lazy" decoding="async"></figure>
+                <figure class="plate plate--own film" data-auto>
+                  <video src="assets/video/homebase/ask.mp4" muted loop playsinline preload="none" controls width="1920" height="1286" aria-label="A manager asks Homebase Assistant who their top attendance performer is; it works through the team’s attendance and answers with the leader, two attendance cards and a note on the data"></video>
+                </figure>
+                <figure class="plate plate--own"><img src="assets/images/work/homebase/assistant-answer.webp" alt="Homebase Assistant answers who the most and least reliable employees are, with a table of recorded clock-ins, arrivals on time and late arrivals for five people" width="1920" height="1290" loading="lazy" decoding="async"></figure>
                 <figure class="plate plate--fit film" data-auto>
                   <video src="assets/video/homebase/assistant.mp4" muted loop playsinline preload="none" controls width="560" height="604" aria-label="Homebase Assistant finds three people who can cover a closing shift, messages them, and schedules the one who accepts"></video>
                 </figure>
