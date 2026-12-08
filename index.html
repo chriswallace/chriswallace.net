@@ -1762,7 +1762,7 @@ html:not(.js) .win-bar { cursor: default; }
         <h2>Got something to say? Have your agent email my agent.</h2>
         <!-- A note to Chris, sent through Formspree, which emails it to him. `_gotcha` is Formspree's trap for robots:
              it is hidden, and a note that fills it in is dropped. Without the script the form still posts to Formspree. -->
-        <form class="note" action="https://formspree.io/f/FORMSPREE_ID" method="POST" novalidate>
+        <form class="note" action="https://formspree.io/f/mgayvygq" method="POST" novalidate>
           <input type="hidden" name="_subject" value="A note from chriswallace.net">
           <label class="note-label" for="note-text">Your message</label>
           <textarea class="note-field" id="note-text" name="message" rows="5" maxlength="5000" required></textarea>
@@ -4157,7 +4157,6 @@ html:not(.js) .win-bar { cursor: default; }
       if (words.length < 10) { tell("Write a little more first."); text.focus(); return; }
       if (from.value.trim() && !from.checkValidity()) { tell("That email doesn’t look right."); from.focus(); return; }
       if (trap.value || Date.now() - opened < 3000 || (words.match(/https?:\/\/|www\./gi) || []).length > 2) { sent(); return; }
-      if (/FORMSPREE_ID/.test(form.action)) { tell("This form isn’t connected yet. Email " + MAIL + "."); return; }
       form.setAttribute("aria-busy", "true");
       tell("Sending…");
       fetch(form.action, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } })
