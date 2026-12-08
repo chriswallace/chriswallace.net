@@ -131,7 +131,7 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 .skip:focus-visible { transform: none; }
 
 /* ---------- the sky ---------- */
-/* The desktop's picture: a sky with slow clouds in it, in six tones that change with the time of day in Chicago
+/* The desktop's picture: a sky with slow clouds in it, in six tones that change with the time of day in Kirkwood, Missouri
    (`skyDay`). It is drawn small, one pixel for each square cell, and scaled up without smoothing.
    Without WebGL the desktop stays flat (`--desk`). */
 #sky {
@@ -182,13 +182,12 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
   -webkit-user-select: none;
 }
 .bar-menus { display: flex; align-items: stretch; min-width: 0; }
-.bar-name { display: flex; align-items: center; padding: 0 var(--s3) 0 var(--s1); white-space: nowrap; }
 .menu { position: relative; display: flex; }
 .menu-key { display: flex; align-items: center; padding: 0 var(--s3); min-width: 40px; }
 .menu-key--pal { padding: 0 var(--s2); }
 .dock-phone { display: none; }      /* Collection's place on the phone's home screen: on a wide screen it is an icon on the desktop */
 .menu-key[aria-expanded="true"] { background: var(--signal); color: var(--surface); }
-.menu-key:focus-visible, .menu-list :focus-visible, .bar-link:focus-visible { outline-offset: -2px; box-shadow: none; outline-color: var(--deep); }
+.menu-key:focus-visible, .menu-list :focus-visible { outline-offset: -2px; box-shadow: none; outline-color: var(--deep); }
 #pal { width: 33px; height: auto; image-rendering: pixelated; }
 
 .menu-list {
@@ -207,8 +206,7 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 .menu-rule { margin-top: var(--s1); padding-top: var(--s1); border-top: var(--line) dotted var(--signal); }
 .menu-list a:active, .menu-list button:active { background: var(--signal); color: var(--surface); }
 
-.bar-right { display: flex; align-items: center; gap: var(--s4); margin-left: auto; padding-left: var(--s3); white-space: nowrap; }
-.bar-link { display: flex; align-items: center; align-self: stretch; padding: 0 var(--s2); text-decoration: none; }
+.bar-right { display: flex; align-items: center; gap: var(--s4); margin-left: auto; padding: 0 var(--s3); white-space: nowrap; }
 #clock { font-variant-numeric: tabular-nums; }
 
 /* ---------- the desktop and its windows ---------- */
@@ -286,6 +284,7 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 
 /* ---------- Work: the jobs, the latest first ---------- */
 .work-rail { display: none; }
+.work-jobs > .job:first-child > .doc > h3:first-child { margin-top: 0; }   /* the window opens on the first job's name */
 .job > .doc + .doc { margin-top: var(--s4); }
 .job-plates { margin-top: var(--s8); }
 .job-plates + .doc { margin-top: var(--s12); }
@@ -297,7 +296,6 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 .win[data-show].is-zoomed { border-width: 0; }
 .win[data-show].is-zoomed .win-body { padding: 0; scroll-padding-top: var(--s6); }
 .win[data-show].is-zoomed .work { max-width: 92rem; margin: 0 auto; padding: var(--s12) var(--s8) calc(var(--s12) * 2); }
-.win[data-show].is-zoomed .work-head h2 { max-width: 30rem; }
 .work-rail li + li { margin-top: 2px; }
 .work-rail a { display: block; padding: var(--s1) var(--s2); text-decoration: none; }
 .work-rail a[aria-current] { background: var(--signal); color: var(--surface); }
@@ -306,7 +304,6 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
    and each frame is as wide as the column. */
 @container (min-width: 48rem) {
   .work { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 0 var(--s8); }
-  .work .work-head { grid-column: 1 / -1; max-width: none; margin-bottom: var(--s16); }
   .work .work-rail { display: block; position: sticky; top: var(--s4); align-self: start; font: 400 var(--label-size)/1.4 var(--ui); }
   .work .job h3 { margin-top: 0; padding-top: 0; border-top: 0; }
   .work .job + .job { margin-top: calc(var(--s24) + var(--s12)); }
@@ -335,6 +332,19 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 .proj-notes > div { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: var(--s3); align-items: baseline; }
 .proj-notes dt { font: 400 var(--label-size)/1.4 var(--ui); text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.7; }
 .proj-notes dd { margin: 0; }
+/* Info: a compact window about Chris and the site, from the mascot's menu. A pixel sunset of the 1980s across the
+   top (drawn by the script), the name, a short list of a label and a value, and a line at the foot. */
+.doc .info-art { display: block; width: calc(100% + 2 * var(--s6)); max-width: none; height: auto; margin: calc(-1 * var(--s4)) calc(-1 * var(--s6)) var(--s4); image-rendering: pixelated; background: #1b1645; }
+html:not(.js) .info-art { display: none; }
+#info .win-body { padding: var(--s4) var(--s6) var(--s6); }
+#info .info-head h2 { font-size: var(--title-size); line-height: 1.3; }
+.info-head h2 { margin: 0; }
+.info-head p { margin: 0; }
+.doc .info-list { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); align-items: baseline; gap: var(--s1) var(--s4); margin: var(--s4) 0 0; }
+.info-list dt { font: 400 var(--label-size)/1.4 var(--ui); text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.7; }
+.info-list dd { margin: 0; line-height: 1.5; }
+.doc .info-head + .info-list { margin-top: var(--s4); }
+.doc .info-foot { margin-top: var(--s4); font-size: var(--label-size); line-height: 1.5; opacity: 0.7; }
 .work-rail ul ul { margin: 2px 0 var(--s2) var(--s3); }
 .work-rail li:has(> ul a[aria-current]) > a[aria-current] { background: none; color: inherit; }
 
@@ -455,70 +465,51 @@ html:not(.js) .win--ent .win-body { overflow: visible; }
 /* ---------- Woodies ---------- */
 /* ---------- the Woodies window: a story in chapters, on a forest page of its own ---------- */
 #woodies { --forest: #071712; --pine: #173329; --mist: #f3eadb; --hush: #a9b8a0; --moss: #4d7a4a; --ember: #c86436; --sun: #e8bd78; }
-#woodies .win-body { padding: 0; background: var(--forest); color: var(--mist); scrollbar-color: var(--moss) var(--forest); scroll-padding-top: var(--s6); }
+#woodies .win-body { padding: 0; overflow-x: hidden; background: var(--forest); color: var(--mist); scrollbar-color: var(--moss) var(--forest); scroll-padding-top: var(--s6); }
 .tale-hero { position: relative; overflow: hidden; background: #000; }
 .tale-hero img { width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; }
-.tale-hero figcaption { position: absolute; left: var(--pad); bottom: var(--s3); padding: 2px 6px; background: var(--forest); color: var(--mist); font: 400 var(--label-size)/1.5 var(--ui); }
 .flies { position: absolute; inset: 0; pointer-events: none; }      /* fireflies: squares that drift in steps and wink */
 .flies i { position: absolute; width: 4px; height: 4px; background: #eaff8f; animation: fly var(--t, 9s) steps(8) infinite alternate, wink 2.4s step-end infinite; animation-delay: var(--d, 0s); }
 @keyframes fly { to { transform: translate(var(--dx, 24px), var(--dy, -32px)); } }
 @keyframes wink { 0%, 100% { opacity: 1; } 55% { opacity: 0.15; } }
 .tale-body { padding: var(--pad) var(--pad) calc(var(--s12) + env(safe-area-inset-bottom)); }
 .tale-part { margin-top: var(--s16); }
-.tale-no { font: 400 var(--label-size)/1.5 var(--ui); color: var(--sun); }
-.tale .doc h3 { margin-top: var(--s1); padding-top: 0; border-top: 0; }
+.tale .doc h3 { margin-top: 0; padding-top: 0; border-top: 0; }
 .tale-show { margin-top: var(--s6); }
 .tale-show > * + * { margin-top: var(--s4); }
-.tale .btn { background: var(--sun); color: var(--forest); border-color: var(--mist); box-shadow: 4px 4px 0 var(--moss); }
-.tale .btn:active { background: var(--mist); color: var(--forest); box-shadow: 1px 1px 0 var(--moss); }
-/* the wall of Woodies: ten across and ten down in one picture, shown two rows at a time, a row further every few seconds */
-.wall { aspect-ratio: 5 / 2; background: #000 url(assets/images/woodies/sheet.webp) 0 0 / 200% auto; animation: wall 24s steps(8) infinite alternate; }
-@keyframes wall { to { background-position: 0 100%; } }
-.cast { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s6) var(--s4); }
-.cast > * + * { margin-top: 0; }
-.cast img { width: 100%; height: auto; box-shadow: 4px 4px 0 var(--moss); }
-.cast .is-foe img { box-shadow: 4px 4px 0 var(--ember); }
-.cast b { display: block; margin-top: var(--s3); font-weight: 400; }
-/* the eight regions: a strip that is pulled sideways, or stepped through with its keys */
-.lands-strip { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 86%; gap: var(--s3); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
-.lands-strip::-webkit-scrollbar { display: none; }
-.lands-strip li { scroll-snap-align: start; }
-.lands-strip img { width: 100%; height: auto; }
-.lands-strip figcaption { margin-top: var(--s2); font: 400 var(--label-size)/1.5 var(--ui); color: var(--hush); }
-.lands-strip figcaption b { display: block; font: 400 var(--body-size)/var(--lead) var(--ui); color: var(--mist); }
-.lands-keys { display: flex; flex-wrap: wrap; gap: var(--s2); }
-.lands-keys[hidden] { display: none; }
-.lands-keys button { width: 32px; height: 32px; border: var(--line) solid var(--moss); font: 400 var(--label-size)/1 var(--ui); }
-.lands-keys button[aria-current] { border-color: var(--sun); background: var(--sun); color: var(--forest); }
-.loops { grid-template-columns: repeat(3, 1fr); }
-.loops video { width: 100%; height: auto; }
-.tale .brood { margin-bottom: 0; }
 .tale .model { max-width: 20rem; }
-/* what is being built now: a card for each */
-.build { border: var(--line) solid var(--mist); background: var(--pine); box-shadow: 4px 4px 0 var(--moss); }
-.build-pic { display: block; border-bottom: var(--line) solid var(--mist); background: #000; }
+/* a slot: one picture at a time, fading to the next while it is seen, with the name of the one showing and its place in
+   the run under it. Without the script the pictures sit in a grid. */
+.slot { margin: 0; outline-offset: 4px; }
+.slot--square { max-width: 24rem; }
+.slot-frames { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); margin: 0; padding: 0; list-style: none; }
+.slot-frames img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.js .slot-frames { display: block; aspect-ratio: 16 / 9; overflow: hidden; background: var(--pine); cursor: default; }
+.js .slot--square .slot-frames { aspect-ratio: 1; }
+.js .slot-frames li { position: absolute; inset: 0; opacity: 0; background: var(--pine); transition: opacity 0s 0.9s; }   /* the one leaving stays until the next is in */
+.js .slot-frames li.is-on { z-index: 1; opacity: 1; transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1); }   /* the next fades in over it */
+.js .slot-frames .is-cut img { object-fit: contain; padding: 8%; }          /* a picture with no ground of its own stands in the middle */
+.slot figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s4); margin-top: var(--s3); }
+.slot-count { font: 400 var(--label-size)/1.5 var(--ui); color: var(--hush); font-variant-numeric: tabular-nums; }
+html:not(.js) .slot figcaption { display: none; }
+/* the stickers: all five stuck together in one place under the cards, overlapping at loose angles, in a new
+   arrangement on each visit and slapped on one after another as they come into view. Without the script they sit in a row. */
+.stickers { display: flex; gap: var(--s4); }
+.sticker { width: 4.5rem; height: auto; }
+.js .stickers { position: relative; display: block; max-width: 34rem; aspect-ratio: 3 / 1; margin-top: var(--s8) !important; }
+.js .stickers .sticker { position: absolute; left: var(--x, 50%); top: var(--y, 50%); width: min(8.5rem, 28%); opacity: 0; pointer-events: none; transform: translate(-50%, -50%) rotate(var(--r, -8deg)); filter: drop-shadow(1px 2px 0 rgb(0 0 0 / 0.4)); }
+.js .stickers .sticker.is-slapped { opacity: 1; animation: slap 0.34s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s) both; }
+@keyframes slap { from { opacity: 0; transform: translate(-50%, -50%) rotate(calc(var(--r, -8deg) - 10deg)) scale(1.4); } }
+.win[data-show].is-zoomed .stickers { max-width: 44rem; }
+.win[data-show].is-zoomed .stickers .sticker { width: min(11rem, 28%); }
+/* what is being built now: a picture, a name and a few words for each */
+.build-pic { display: block; background: #000; }
 .build-pic img { width: 100%; height: auto; }
-.build-words { padding: var(--s3) var(--s4) var(--s6); }
-.build-words > * + * { margin-top: var(--s2); }
-.build h4 { margin: var(--s1) 0 0; font: 400 var(--body-size)/var(--lead) var(--ui); }
-.build .btn { margin-top: var(--s2); }
-.build-tag { font: 400 var(--label-size)/1.5 var(--ui); color: var(--sun); }
-.build-tag--wip { display: inline-block; padding: 0 6px; background: var(--ember); color: var(--forest); }
-.eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 10px; margin-right: var(--s2); }      /* the station's level bars */
-.eq i { width: 2px; height: 100%; background: var(--sun); transform-origin: 50% 100%; animation: eq 0.9s steps(4) infinite alternate; }
-.eq i:nth-child(2) { animation-duration: 0.6s; animation-delay: -0.3s; }
-.eq i:nth-child(3) { animation-duration: 1.1s; animation-delay: -0.7s; }
-.eq i:nth-child(4) { animation-duration: 0.7s; animation-delay: -0.1s; }
-.eq i:nth-child(5) { animation-duration: 1s; animation-delay: -0.5s; }
-@keyframes eq { from { transform: scaleY(0.2); } to { transform: scaleY(1); } }
-@container (max-width: 30rem) {
-  .cast { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .lands-keys { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--s1); }      /* the eight keys keep to one row */
-  .lands-keys button { width: auto; height: 40px; }
-}
+.build h4 { margin: var(--s3) 0 0; font: 400 var(--body-size)/var(--lead) var(--ui); }
+.build p { margin: var(--s1) 0 0; color: var(--hush); }
+.builds > * + * { margin-top: var(--s12); }
 /* on the whole screen: the words down the left, what they show beside them */
 .win[data-show].is-zoomed .tale-hero img { aspect-ratio: 3 / 1; max-height: 52vh; }
-.win[data-show].is-zoomed .tale-hero figcaption { left: var(--s8); bottom: var(--s4); }
 .win[data-show].is-zoomed .tale-body { max-width: 78rem; margin: 0 auto; padding: var(--s12) var(--s8) calc(var(--s12) * 2); }
 /* the opening line and the paragraph under it sit on the chapters' own two columns: the line over the words, the paragraph
    over what they show, with their first lines level */
@@ -527,16 +518,11 @@ html:not(.js) .win--ent .win-body { overflow: visible; }
 .win[data-show].is-zoomed .tale-part { display: grid; grid-template-columns: 21rem minmax(0, 1fr); gap: 0 var(--s12); margin-top: var(--s24); }
 .win[data-show].is-zoomed .tale-words { position: sticky; top: var(--s6); align-self: start; }      /* the words stay beside what they show */
 .win[data-show].is-zoomed .tale-show { margin-top: 0; }
-.win[data-show].is-zoomed .wall { aspect-ratio: 10 / 3; background-size: 100% auto; animation-timing-function: steps(7); }
-.win[data-show].is-zoomed .lands-strip { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s6) var(--s4); overflow: visible; }
-.win[data-show].is-zoomed .lands-keys { display: none; }
-.win[data-show].is-zoomed .loops { grid-template-columns: repeat(6, 1fr); }
-.win[data-show].is-zoomed .builds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s6); align-items: start; }
+.win[data-show].is-zoomed .slot--square { max-width: 32rem; }
+.win[data-show].is-zoomed .builds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s8); align-items: start; }
 .win[data-show].is-zoomed .builds > * { margin-top: 0; }
 .win[data-show].is-zoomed .tale .model { max-width: 26rem; }
 
-.brood { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--s2); align-items: end; margin-top: var(--s4) !important; margin-bottom: var(--s6); }
-.brood img { width: 100%; height: auto; }
 .model { max-width: 15rem; margin-top: var(--s4) !important; }
 .model canvas {   /* a studio backdrop in the forest's green, so the model stands in its own space */
   width: 100%;
@@ -785,7 +771,6 @@ html:not(.js) .desk-icon { display: none; }
 /* a mouse: rows and keys answer the pointer */
 @media (hover: hover) and (pointer: fine) {
   .menu-list a:hover, .menu-list button:hover, .menu-list a:focus-visible, .menu-list button:focus-visible { background: var(--signal); color: var(--surface); }
-  .bar-link:hover { text-decoration: underline; text-underline-offset: 0.2em; }
   .doc a:hover { background: var(--signal); color: var(--surface); }
   .tile:hover .tile-arrow { transform: translate(6px, -6px); }
   [data-tone] .doc a:hover { background: var(--surface); color: var(--deep); }
@@ -797,9 +782,6 @@ html:not(.js) .desk-icon { display: none; }
   .btn--quiet:hover { background: var(--wash); color: var(--signal); }
   .work-rail a:hover { background: var(--signal); color: var(--surface); }
   [data-tone] .work-rail a:hover { background: var(--surface); color: var(--deep); }
-  .tale .btn:hover { background: var(--mist); color: var(--forest); }
-  .cast li:hover img { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--sun); }
-  .lands-keys button:hover { border-color: var(--sun); }
   .folder-items { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2); }
   .folder-what { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .folder-foot { display: block; }
@@ -832,15 +814,26 @@ html:not(.js) .desk-icon { display: none; }
   .js .win { inset: 0 !important; width: auto !important; height: auto !important; max-height: none !important; border-width: 0; box-shadow: none; }
   /* the window that opens by itself on arrival stands a little in from every edge, so the desktop shows round it */
   .js .win.is-first { inset: var(--s4) var(--s4) calc(var(--s4) + env(safe-area-inset-bottom)) !important; border-width: var(--line); box-shadow: var(--float); }
+  /* a card (Info) is small and stands in the middle, over the app before it or the home screen */
+  .js .win.is-under { visibility: visible; }
+  .has-card .dock { z-index: 5; }                                /* the home screen's things go under the desk, so the card is over them */
+  .has-card .desk { pointer-events: none; }                       /* and they still take a tap round it */
+  .has-card .desk .win { pointer-events: auto; }
+  .js .win[data-card] { inset: 50% auto auto 50% !important; width: min(20rem, 100% - 2 * var(--s4)) !important; transform: translate(-50%, -50%); border-width: var(--line); box-shadow: var(--float); }
   .bar { font-size: 1rem; }
   .menu-key { min-width: 48px; }
   #pal { width: 44px; }
-  .win-bar { height: 56px; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); padding: 0 var(--s2) 0 0; font-size: var(--body-size); cursor: default; touch-action: auto; }
-  .win.is-front .win-bar { background: var(--surface); }
-  .js .win-close { display: grid; place-items: center; justify-self: start; width: 56px; height: 56px; border: 0; box-shadow: none; background: none; font: 400 var(--display-size)/1 var(--ui); color: var(--signal); }
+  /* the mascot's key starts at the screen's left edge, with the same room on its left as above and below it (the
+     mascot is 30px tall in a 52px bar), so its dark key reaches the edge while its menu is open */
+  .bar { padding-left: env(safe-area-inset-left); }
+  .menu-key--pal { padding: 0 calc((var(--bar-h) - 30px) / 2); }
+  /* the title bar is the desktop's, taller: the same rules along it while the window is in front, and the same close
+     box, larger, with a 56 px place to press. There is no zoom on a phone, so its box is left out. */
+  .win-bar { height: 56px; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); padding: 0 var(--s4); font-size: var(--body-size); cursor: default; touch-action: auto; }
+  .win.is-front .win-bar { background: linear-gradient(var(--surface), var(--surface)) top / 100% 19px no-repeat, linear-gradient(var(--surface), var(--surface)) bottom / 100% 19px no-repeat, repeating-linear-gradient(180deg, transparent 0 2px, var(--surface) 2px 4px) 0 19px, var(--signal); }
+  .js .win-close { justify-self: start; width: 22px; height: 22px; }
+  .js .win-close::before { inset: -17px; }
   .job-plates .snap { display: block; }
-  .js .win-close::before { content: "\00d7"; position: static; }      /* a cross, with no words beside it */
-  .js .win-close:active { background: var(--wash); }
   .win-zoom { visibility: hidden; }
   .win-body { padding: var(--s6) var(--pad) calc(var(--s12) + env(safe-area-inset-bottom)); }
   .btn, .write { min-height: 44px; padding-inline: var(--s6); font-size: var(--body-size); }
@@ -856,13 +849,18 @@ html:not(.js) .desk-icon { display: none; }
   .job-plates .plate, .job-plates .plate + .plate { flex: none; position: relative; margin: 0 !important; }
   .job-plates .plate > img, .job-plates .plate > video, .job-plates .tile img { width: auto; height: min(100vw, 62svh); aspect-ratio: 16 / 9; }   /* the screen shows a square of it */
   .job-plates .plate--own > img, .job-plates .plate--own > video { aspect-ratio: auto 1920 / 1288; }
+  .job-plates .plate--fit > video { aspect-ratio: auto 560 / 604; background: none; }   /* the Assistant on a phone, at its own shape, with no black sides */
+  /* the Woodies tile is a way into its window, so it is shown whole, as wide as the screen, with its name and arrow in
+     view (it measures its own width for the size of its words, so its picture cannot set it) */
+  .job-plates .tile { width: 100vw; }
+  .job-plates .tile img { width: 100%; height: auto; }
   .job-plates .snap { position: absolute; top: 0; width: 1px; height: 1px; pointer-events: none; }
   .job-plates .snap--a { left: 0; scroll-snap-align: start; }
   .job-plates .snap--b { left: 50%; scroll-snap-align: center; }
   .job-plates .snap--c { right: 0; scroll-snap-align: end; }
   .doc, .art { margin-inline: auto; }
   .art { max-width: 38rem; }
-  .menu--wide, .bar-link { display: none; }
+  .menu--wide { display: none; }
   .menu-list a, .menu-list button { padding-block: var(--s3); }
   .dock { top: var(--bar-h); bottom: var(--foot); align-items: center; padding: 0 var(--s4) 12vh; }
   .dock-phone { display: list-item; }
@@ -886,7 +884,7 @@ html:not(.js) .desk-icon { display: none; }
 /* ---------- without the script: every window open, one under the other ---------- */
 html:not(.js) .desk { position: static; padding: calc(var(--bar-h) + var(--s6)) var(--s4) calc(var(--dock-h) + var(--s8)); }
 html:not(.js) .win { position: static; display: flex; max-width: 46rem; margin: 0 auto var(--s8); }
-html:not(.js) .win-box, html:not(.js) .crt, html:not(.js) .term-foot, html:not(.js) .menu-key:not(.menu-key--pal), html:not(.js) .model, html:not(.js) .loops, html:not(.js) canvas.piece { display: none; }
+html:not(.js) .win-box, html:not(.js) .crt, html:not(.js) .term-foot, html:not(.js) .menu-key:not(.menu-key--pal), html:not(.js) .model, html:not(.js) canvas.piece { display: none; }
 html:not(.js) .win-bar { cursor: default; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -894,8 +892,9 @@ html:not(.js) .win-bar { cursor: default; }
     animation-duration: 1ms !important;
     transition-property: opacity, color, background-color, border-color !important;
   }
-  .flies i, .wall, .eq i { animation: none !important; }
-  .loops { display: none; }
+  .flies i { animation: none !important; }
+  .js .slot-frames li { transition: none; }
+  .js .stickers .sticker { opacity: 1; animation: none !important; }
 }
 </style>
 </head>
@@ -903,8 +902,8 @@ html:not(.js) .win-bar { cursor: default; }
 <script>document.documentElement.classList.add("js"); if (/\bTwitter\b/.test(navigator.userAgent) && /iPhone|iPad|iPod/.test(navigator.userAgent)) document.documentElement.classList.add("in-x");</script>
 <script>
 /* ---------- the time of day ---------- */
-// The sky changes with the day where Chris lives, Chicago, whatever the reader's own clock says. The sun's rise and
-// set over Chicago are worked out for the date (the sunrise equation, to a minute or so), and the day is cut into
+// The sky changes with the day where Chris lives, Kirkwood, Missouri, whatever the reader's own clock says. The sun's
+// rise and set over Kirkwood are worked out for the date (the sunrise equation, to a minute or so), and the day is cut into
 // nine parts around them, each with a ladder of its own: six tones from the open sky up to the crowns of the
 // clouds. A part fades into the next over its first half hour. The same moment always gives the same sky.
 var skyDay = (function () {
@@ -920,9 +919,9 @@ var skyDay = (function () {
     sunset:    ["#b5553a", "#c4684a", "#dc977a", "#f0c9ae", "#faeadc", "#fffaf3"],   // rust
     dusk:      ["#9a8fd6", "#b39ad8", "#d9aac4", "#f3c3ac", "#fde2cc", "#fff6ec"]    // lavender
   };
-  var LAT = 41.88, LNG = -87.63, R = Math.PI / 180, DAY = 864e5, MIN = 6e4, FADE = 30 * MIN;
+  var LAT = 38.58, LNG = -90.41, R = Math.PI / 180, DAY = 864e5, MIN = 6e4, FADE = 30 * MIN;
   function rgb(hex) { var n = parseInt(hex.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
-  // the sun over Chicago on Julian day n: when it rises, crosses the meridian and sets, in ms
+  // the sun over Kirkwood on Julian day n: when it rises, crosses the meridian and sets, in ms
   function sun(n) {
     var j = n - LNG / 360;
     var m = (357.5291 + 0.98560028 * j) % 360;
@@ -979,11 +978,10 @@ var skyDay = (function () {
     <div class="menu">
       <button type="button" class="menu-key menu-key--pal" aria-haspopup="true" aria-expanded="false" aria-controls="menu-pal"><canvas id="pal" width="22" height="15" aria-hidden="true"></canvas><span class="sr">Chris Wallace menu</span></button>
       <ul class="menu-list" id="menu-pal" hidden>
-        <li><a href="#readme">About Chris Wallace</a></li>
+        <li><a href="#info">About Chris Wallace</a></li>
         <li class="menu-rule"><button type="button" data-do="restart">Restart</button></li>
       </ul>
     </div>
-    <span class="bar-name">Chris Wallace</span>
     <div class="menu">
       <button type="button" class="menu-key" aria-haspopup="true" aria-expanded="false" aria-controls="menu-open">Open</button>
       <ul class="menu-list" id="menu-open" hidden>
@@ -1009,7 +1007,6 @@ var skyDay = (function () {
     </div>
   </nav>
   <div class="bar-right">
-    <a class="bar-link" href="#mail">Contact</a>
     <time id="clock"></time>
   </div>
 </header>
@@ -1066,9 +1063,6 @@ var skyDay = (function () {
     <header class="win-bar"><button type="button" class="win-box win-close" aria-label="Close Work"></button><span class="win-title" id="t-work">Work</span><button type="button" class="win-box win-zoom" aria-label="Show Work on the whole screen" title="Full screen"></button></header>
     <div class="win-body">
       <div class="work">
-        <div class="work-head doc">
-          <h2 class="doc-lead">The products I designed, the latest first.</h2>
-        </div>
         <nav class="work-rail" aria-label="Work, by company">
           <ul>
             <li><a href="#work-homebase">Homebase</a>
@@ -1717,7 +1711,6 @@ var skyDay = (function () {
         <figure class="tale-hero">
           <img src="assets/images/woodies/origin-tree.webp" alt="A forest at night, lit green by one great tree" width="1280" height="640" loading="lazy" decoding="async">
           <span class="flies" aria-hidden="true"><i style="left:12%;top:62%;--dx:28px;--dy:-36px;--t:9s;--d:-1s"></i><i style="left:24%;top:30%;--dx:-20px;--dy:28px;--t:11s;--d:-4s"></i><i style="left:38%;top:74%;--dx:36px;--dy:-24px;--t:8s;--d:-2.5s"></i><i style="left:47%;top:44%;--dx:-24px;--dy:-32px;--t:12s;--d:-6s"></i><i style="left:58%;top:22%;--dx:20px;--dy:36px;--t:10s;--d:-3s"></i><i style="left:69%;top:66%;--dx:-32px;--dy:-20px;--t:9s;--d:-7s"></i><i style="left:81%;top:38%;--dx:24px;--dy:32px;--t:13s;--d:-5s"></i><i style="left:90%;top:70%;--dx:-28px;--dy:-36px;--t:10s;--d:-0.5s"></i></span>
-          <figcaption>A still from Woodies: Origin</figcaption>
         </figure>
         <div class="tale-body">
           <div class="tale-head doc">
@@ -1725,56 +1718,70 @@ var skyDay = (function () {
             <p>I organized a team of artists and engineers to create Woodies, a storytelling IP powered by the blockchain. It sold out in 30 minutes, earned $2.6M for artists and planted one million trees in sub-Saharan Africa.</p>
           </div>
 
+          <!-- Each chapter shows one thing at a time: a slot (`.slot`) that fades from one picture to the next while it is
+               seen, with the name of the one showing under it. A press, or the arrow keys, moves it on. -->
           <section class="tale-part" id="woodies-collection">
             <div class="tale-words doc">
-              <p class="tale-no">01 The collection</p>
-              <h3>First there were 9,739 of them.</h3>
-              <p>No two Woodies are alike.</p>
+              <h3>First there were 9,739 of them, no two alike.</h3>
             </div>
             <div class="tale-show">
-              <div class="wall" role="img" aria-label="A wall of Woodies, no two alike"></div>
+              <figure class="slot slot--square" tabindex="0" aria-label="Six of the Woodies, one at a time">
+                <ul class="slot-frames">
+              <li data-name="Woodie #1188" class="is-cut"><img src="assets/images/woodies/woodie-1188.webp" alt="Woodie #1188, with flames in its pale hair and a caterpillar on its cheek" width="800" height="800" loading="lazy" decoding="async"></li>
+              <li data-name="Woodie #2087" class="is-cut"><img src="assets/images/woodies/woodie-2087.webp" alt="Woodie #2087, with a flower earring and a black jacket" width="800" height="800" loading="lazy" decoding="async"></li>
+              <li data-name="Woodie #5421" class="is-cut"><img src="assets/images/woodies/woodie-5421.webp" alt="Woodie #5421, behind a painted skull mask, with mushrooms in its hair" width="800" height="800" loading="lazy" decoding="async"></li>
+              <li data-name="Woodie #6342" class="is-cut"><img src="assets/images/woodies/woodie-6342.webp" alt="Woodie #6342, with a long twig nose and a blue scarf" width="800" height="800" loading="lazy" decoding="async"></li>
+              <li data-name="Woodie #6537" class="is-cut"><img src="assets/images/woodies/woodie-6537.webp" alt="Woodie #6537, behind a dragon mask with horns, with flowers in its hair" width="800" height="800" loading="lazy" decoding="async"></li>
+              <li data-name="Woodie #7885" class="is-cut"><img src="assets/images/woodies/woodie-7885.webp" alt="Woodie #7885, in a white cap with a sprout on it" width="800" height="800" loading="lazy" decoding="async"></li>
+                </ul>
+                <figcaption><span class="slot-name"></span><span class="slot-count"></span></figcaption>
+              </figure>
             </div>
           </section>
 
           <section class="tale-part" id="woodies-story">
             <div class="tale-words doc">
-              <p class="tale-no">02 The story</p>
               <h3>Then they got a story.</h3>
               <p><a href="https://woodiesofficial.com/lore" target="_blank" rel="noopener">Read the whole story</a></p>
             </div>
-            <ul class="tale-show cast" aria-label="The cast">
-              <li><img src="assets/images/woodies/cast-arden.webp" alt="Arden, a young tree with a twig for a nose and a collar of flowers" width="400" height="400" loading="lazy" decoding="async"><b>Arden</b></li>
-              <li><img src="assets/images/woodies/cast-willow.webp" alt="Willow, with long green leaves for hair" width="400" height="400" loading="lazy" decoding="async"><b>Willow</b></li>
-              <li><img src="assets/images/woodies/cast-merkle.webp" alt="Merkle, a tree crowned with white blossom" width="400" height="400" loading="lazy" decoding="async"><b>Merkle</b></li>
-              <li><img src="assets/images/woodies/cast-oak-arrow.webp" alt="Oak Arrow, a stump with an axe left in it" width="400" height="400" loading="lazy" decoding="async"><b>Oak Arrow</b></li>
-              <li><img src="assets/images/woodies/cast-yanu.webp" alt="Yanu, behind a red mask with horns" width="400" height="400" loading="lazy" decoding="async"><b>Yanu</b></li>
-              <li class="is-foe"><img src="assets/images/woodies/cast-logger.webp" alt="The Logger, a grey-haired man in a fur collar" width="400" height="400" loading="lazy" decoding="async"><b>The Logger</b></li>
-            </ul>
+            <div class="tale-show">
+              <figure class="slot slot--square" tabindex="0" aria-label="The cast, one at a time">
+                <ul class="slot-frames">
+              <li data-name="Arden"><img src="assets/images/woodies/cast-arden.webp" alt="Arden, a young tree with a twig for a nose and a collar of flowers" width="400" height="400" loading="lazy" decoding="async"></li>
+              <li data-name="Willow"><img src="assets/images/woodies/cast-willow.webp" alt="Willow, with long green leaves for hair" width="400" height="400" loading="lazy" decoding="async"></li>
+              <li data-name="Merkle"><img src="assets/images/woodies/cast-merkle.webp" alt="Merkle, a tree crowned with white blossom" width="400" height="400" loading="lazy" decoding="async"></li>
+              <li data-name="Oak Arrow"><img src="assets/images/woodies/cast-oak-arrow.webp" alt="Oak Arrow, a stump with an axe left in it" width="400" height="400" loading="lazy" decoding="async"></li>
+              <li data-name="Yanu"><img src="assets/images/woodies/cast-yanu.webp" alt="Yanu, behind a red mask with horns" width="400" height="400" loading="lazy" decoding="async"></li>
+              <li data-name="The Logger"><img src="assets/images/woodies/cast-logger.webp" alt="The Logger, a grey-haired man in a fur collar" width="400" height="400" loading="lazy" decoding="async"></li>
+                </ul>
+                <figcaption><span class="slot-name"></span><span class="slot-count"></span></figcaption>
+              </figure>
+            </div>
           </section>
 
           <section class="tale-part" id="woodies-world">
             <div class="tale-words doc">
-              <p class="tale-no">03 The world</p>
-              <h3>The story needed a world.</h3>
+              <h3>The story needed a world, so we drew eight regions.</h3>
             </div>
-            <div class="tale-show lands">
-              <ul class="lands-strip" tabindex="0" aria-label="The eight regions">
-              <li><figure><img src="assets/images/woodies/region-wondermist.webp" alt="Old trees with twisted trunks in blue light" width="1200" height="673" loading="lazy" decoding="async"><figcaption><b>Wondermist</b></figcaption></figure></li>
-              <li><figure><img src="assets/images/woodies/region-muckshire.webp" alt="A green bog with bare trees in the mist" width="1200" height="673" loading="lazy" decoding="async"><figcaption><b>Muckshire</b></figcaption></figure></li>
-              <li><figure><img src="assets/images/woodies/region-samacaha.webp" alt="A stream under tall glowing mushrooms" width="1200" height="673" loading="lazy" decoding="async"><figcaption><b>Samacaha</b></figcaption></figure></li>
-              <li><figure><img src="assets/images/woodies/region-aurumis.webp" alt="Sand, palms and still water under a low sun" width="1200" height="673" loading="lazy" decoding="async"><figcaption><b>Aurumis</b></figcaption></figure></li>
-              <li><figure><img src="assets/images/woodies/region-embersteppe.webp" alt="Golden grass plains with a few trees" width="1200" height="673" loading="lazy" decoding="async"><figcaption><b>Embersteppe</b></figcaption></figure></li>
-              <li><figure><img src="assets/images/woodies/region-verdantu.webp" alt="A jungle pool with a waterfall and red flowers" width="1200" height="673" loading="lazy" decoding="async"><figcaption><b>Verdantu</b></figcaption></figure></li>
-              <li><figure><img src="assets/images/woodies/region-himmelriver.webp" alt="A river running down from snowy mountains" width="1200" height="673" loading="lazy" decoding="async"><figcaption><b>Himmelriver</b></figcaption></figure></li>
-              <li><figure><img src="assets/images/woodies/region-nevenia.webp" alt="Snow and pines under a purple aurora" width="1200" height="673" loading="lazy" decoding="async"><figcaption><b>Nevenia</b></figcaption></figure></li>
-              </ul>
-              <p class="lands-keys" hidden></p>
+            <div class="tale-show">
+              <figure class="slot" tabindex="0" aria-label="The eight regions, one at a time">
+                <ul class="slot-frames">
+              <li data-name="Wondermist"><img src="assets/images/woodies/region-wondermist.webp" alt="Old trees with twisted trunks in blue light" width="1200" height="673" loading="lazy" decoding="async"></li>
+              <li data-name="Muckshire"><img src="assets/images/woodies/region-muckshire.webp" alt="A green bog with bare trees in the mist" width="1200" height="673" loading="lazy" decoding="async"></li>
+              <li data-name="Samacaha"><img src="assets/images/woodies/region-samacaha.webp" alt="A stream under tall glowing mushrooms" width="1200" height="673" loading="lazy" decoding="async"></li>
+              <li data-name="Aurumis"><img src="assets/images/woodies/region-aurumis.webp" alt="Sand, palms and still water under a low sun" width="1200" height="673" loading="lazy" decoding="async"></li>
+              <li data-name="Embersteppe"><img src="assets/images/woodies/region-embersteppe.webp" alt="Golden grass plains with a few trees" width="1200" height="673" loading="lazy" decoding="async"></li>
+              <li data-name="Verdantu"><img src="assets/images/woodies/region-verdantu.webp" alt="A jungle pool with a waterfall and red flowers" width="1200" height="673" loading="lazy" decoding="async"></li>
+              <li data-name="Himmelriver"><img src="assets/images/woodies/region-himmelriver.webp" alt="A river running down from snowy mountains" width="1200" height="673" loading="lazy" decoding="async"></li>
+              <li data-name="Nevenia"><img src="assets/images/woodies/region-nevenia.webp" alt="Snow and pines under a purple aurora" width="1200" height="673" loading="lazy" decoding="async"></li>
+                </ul>
+                <figcaption><span class="slot-name"></span><span class="slot-count"></span></figcaption>
+              </figure>
             </div>
           </section>
 
           <section class="tale-part" id="woodies-film">
             <div class="tale-words doc">
-              <p class="tale-no">04 The film</p>
               <h3>Then a film.</h3>
               <p><a href="https://www.youtube.com/watch?v=encMCWoBc3o" target="_blank" rel="noopener">Woodies: Origin</a> tells how it began. We made it with Woodblock, an animation studio in Germany.</p>
             </div>
@@ -1783,21 +1790,11 @@ var skyDay = (function () {
               <figure class="plate film" data-manual data-sound data-name="Woodies: Origin">
                 <video src="assets/video/woodies-origin.mp4" data-poster="assets/video/woodies-origin-still.webp" playsinline preload="none" controls width="1280" height="720" aria-label="Woodies: Origin, the short film"></video>
               </figure>
-              <!-- six short loops cut from the film: they play, silent, only while they are on screen -->
-              <div class="plate plate--row loops" aria-hidden="true">
-              <video src="assets/video/woodies/clip-1.mp4" muted loop playsinline preload="none" width="480" height="270"></video>
-              <video src="assets/video/woodies/clip-2.mp4" muted loop playsinline preload="none" width="480" height="270"></video>
-              <video src="assets/video/woodies/clip-3.mp4" muted loop playsinline preload="none" width="480" height="270"></video>
-              <video src="assets/video/woodies/clip-4.mp4" muted loop playsinline preload="none" width="480" height="270"></video>
-              <video src="assets/video/woodies/clip-5.mp4" muted loop playsinline preload="none" width="480" height="270"></video>
-              <video src="assets/video/woodies/clip-6.mp4" muted loop playsinline preload="none" width="480" height="270"></video>
-              </div>
             </div>
           </section>
 
           <section class="tale-part" id="woodies-3d">
             <div class="tale-words doc">
-              <p class="tale-no">05 In 3D</p>
               <h3>Then they stood up.</h3>
               <p>Every Woodie has a 3D body.</p>
             </div>
@@ -1811,55 +1808,37 @@ var skyDay = (function () {
 
           <section class="tale-part" id="woodies-cards">
             <div class="tale-words doc">
-              <p class="tale-no">06 The cards</p>
-              <h3>Then a deck of cards.</h3>
-              <p><a href="https://woodiesofficial.com/collections/legends-of-wondermist" target="_blank" rel="noopener">Legends of Wondermist</a> is the card set of the Woodies world: 46 cards by nearly two dozen invited artists, among them Mike Shinoda of Linkin Park, DesLucrece and Waxbones. One frame holds them all.</p>
+              <h3>Then cards and stickers.</h3>
+              <p><a href="https://woodiesofficial.com/collections/legends-of-wondermist" target="_blank" rel="noopener">Legends of Wondermist</a> is the card set of the Woodies world: 46 cards by nearly two dozen invited artists, among them Mike Shinoda of Linkin Park, DesLucrece and Waxbones.</p>
             </div>
             <div class="tale-show">
-              <figure class="plate"><img src="assets/images/woodies/wondermist-card.webp" alt="One Legends of Wondermist card in front, a spirit crowned with leaves and flowers, with four more fanned out behind it" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-              <figure class="plate"><img src="assets/images/woodies/wondermist-wall.webp" alt="A wall of Legends of Wondermist cards under the set’s logo, each with its region, title and artist on a wood-grain band" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-            </div>
-          </section>
-
-          <section class="tale-part" id="woodies-way">
-            <div class="tale-words doc">
-              <p class="tale-no">07 Stickers</p>
-              <h3>And stickers.</h3>
-            </div>
-            <div class="tale-show">
-              <ul class="brood" aria-label="Five Woodies stickers">
-                <li><img src="assets/images/woodies/sticker-1.webp" alt="A Woodie sticker" width="501" height="501" loading="lazy" decoding="async"></li>
-                <li><img src="assets/images/woodies/sticker-2.webp" alt="A Woodie sticker" width="483" height="520" loading="lazy" decoding="async"></li>
-                <li><img src="assets/images/woodies/sticker-3.webp" alt="A Woodie sticker" width="520" height="471" loading="lazy" decoding="async"></li>
-                <li><img src="assets/images/woodies/sticker-4.webp" alt="A Woodie sticker" width="503" height="520" loading="lazy" decoding="async"></li>
-                <li><img src="assets/images/woodies/sticker-5.webp" alt="A Woodie sticker" width="484" height="520" loading="lazy" decoding="async"></li>
-              </ul>
+              <figure class="slot" tabindex="0" aria-label="The cards, one at a time">
+                <ul class="slot-frames">
+                  <li data-name="Legends of Wondermist"><img src="assets/images/woodies/wondermist-card.webp" alt="One Legends of Wondermist card in front, a spirit crowned with leaves and flowers, with four more fanned out behind it" width="1920" height="1080" loading="lazy" decoding="async"></li>
+                  <li data-name="Legends of Wondermist"><img src="assets/images/woodies/wondermist-wall.webp" alt="A wall of Legends of Wondermist cards under the set’s logo, each with its region, title and artist on a wood-grain band" width="1920" height="1080" loading="lazy" decoding="async"></li>
+                </ul>
+                <figcaption><span class="slot-name"></span><span class="slot-count"></span></figcaption>
+              </figure>
+              <!-- the five stickers, stuck together at loose angles in a new arrangement on each visit -->
+              <p class="stickers" aria-hidden="true"><img class="sticker" src="assets/images/woodies/sticker-1.webp" alt="" width="501" height="501" loading="lazy" decoding="async"><img class="sticker" src="assets/images/woodies/sticker-2.webp" alt="" width="483" height="520" loading="lazy" decoding="async"><img class="sticker" src="assets/images/woodies/sticker-3.webp" alt="" width="520" height="471" loading="lazy" decoding="async"><img class="sticker" src="assets/images/woodies/sticker-4.webp" alt="" width="503" height="520" loading="lazy" decoding="async"><img class="sticker" src="assets/images/woodies/sticker-5.webp" alt="" width="484" height="520" loading="lazy" decoding="async"></p>
             </div>
           </section>
 
           <section class="tale-part" id="woodies-now">
             <div class="tale-words doc">
-              <p class="tale-no">08 Now</p>
               <h3>Now I’m building them places to go.</h3>
               <p>I built the <a href="https://woodiesofficial.com" target="_blank" rel="noopener">Woodies site</a>, and I keep adding to it.</p>
             </div>
             <div class="tale-show builds">
               <article class="build">
                 <a class="build-pic" href="https://woodiesofficial.com/lofi" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="assets/images/woodies/lofi.webp" alt="" width="1200" height="630" loading="lazy" decoding="async"></a>
-                <div class="build-words">
-                  <p class="build-tag"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>On air</p>
-                  <h4>Woodies Lo-fi</h4>
-                  <p>A music player that writes a whole new song from a seed and a region. Pixel Woodies sit round a rootfire and nod to the beat.</p>
-                  <p><a class="btn" href="https://woodiesofficial.com/lofi" target="_blank" rel="noopener">Tune in</a></p>
-                </div>
+                <h4><a href="https://woodiesofficial.com/lofi" target="_blank" rel="noopener">Woodies Lo-fi</a></h4>
+                <p>A music player that writes a whole new song from a seed and a region. Pixel Woodies sit round a rootfire and nod to the beat.</p>
               </article>
               <article class="build">
                 <span class="build-pic"><img src="assets/images/woodies/grotto.webp" alt="A figure stands in a cleared field of tree stumps, in an early build of the game" width="1280" height="744" loading="lazy" decoding="async"></span>
-                <div class="build-words">
-                  <p class="build-tag build-tag--wip">In progress</p>
-                  <h4>Woodies Grotto</h4>
-                  <p>A cozy game about bringing a cut forest back. Its one rule: restore, never take. This is an early build with stand-in art.</p>
-                </div>
+                <h4>Woodies Grotto</h4>
+                <p>A cozy game about bringing a cut forest back. Its one rule: restore, never take. It is in progress: this is an early build with stand-in art.</p>
               </article>
             </div>
           </section>
@@ -1898,6 +1877,27 @@ var skyDay = (function () {
           <li><a class="folder-item" href="https://pendium.co/lofty-ambitions/" target="_blank" rel="noopener"><span class="obj obj--app" aria-hidden="true"><img src="assets/images/pendium/lofty-ambitions.webp" alt="" width="168" height="168" loading="lazy" decoding="async"></span><span class="folder-name">Lofty Ambitions</span><span class="folder-what">A tower management game in Tokyo-inspired pixel art, for Mac and Windows.</span></a></li>
         </ul>
         <div class="folder-foot" aria-hidden="true">Point at one to see what it is.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Info: a small window about Chris and this site, opened from About Chris Wallace in the mascot's menu. It has no thing
+       on the shelf, so it opens in the middle of the desktop without zoom lines. -->
+  <section class="win win--fit" id="info" tabindex="-1" aria-labelledby="t-info" data-w="300" data-card>
+    <header class="win-bar"><button type="button" class="win-box win-close" aria-label="Close Info"></button><span class="win-title" id="t-info">Info</span><button type="button" class="win-box win-zoom" aria-label="Zoom Info"></button></header>
+    <div class="win-body">
+      <div class="doc">
+        <canvas class="info-art" width="150" height="60" role="img" aria-label="A pixel sunset of the 1980s: a striped sun going down behind dark hills, a few stars, and a glowing pink grid running toward you"></canvas>
+        <div class="info-head">
+          <h2>Chris Wallace</h2>
+          <p>Designer and founder</p>
+        </div>
+        <dl class="info-list">
+          <dt>Now</dt><dd><a href="#homebase">Homebase</a></dd>
+          <dt>Company</dt><dd><a href="#pendium">Pendium</a></dd>
+          <dt>Font</dt><dd>Geist Pixel</dd>
+        </dl>
+        <p class="info-foot">Made in Kirkwood, MO.<br>Copyright © 2026.</p>
       </div>
     </div>
   </section>
@@ -2202,6 +2202,7 @@ var skyDay = (function () {
     var list = skyDay.tones();
     skyDay.paint();
     if (sky) sky.tone(list);
+    if (pal.tint) pal.tint();
   }, 60000);
 
   /* ---------- the mascot ---------- */
@@ -2230,6 +2231,19 @@ var skyDay = (function () {
       heart: ["#.#", "###", "###", ".#."]
     };
     var mood = MOODS.quiet, name = "quiet", flipped = false;
+    // Its colour follows the sky: the deepest tone of the sky's ladder for the hour in Kirkwood, with its hue kept, a
+    // touch more saturated and no lighter than 40%, so its white eyes and mouth read on it at every hour.
+    var INK = SIGNAL;
+    function tint() {
+      var t = skyDay.tones(), r = t[0], gr = t[1], b = t[2], hi = Math.max(r, gr, b), lo = Math.min(r, gr, b);
+      var h = 0, l = (hi + lo) / 2, d = hi - lo, sat = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
+      if (d) h = hi === r ? ((gr - b) / d + 6) % 6 : hi === gr ? (b - r) / d + 2 : (r - gr) / d + 4;
+      l = Math.min(l, 0.4); sat = Math.min(1, sat * 1.1);
+      var c = (1 - Math.abs(2 * l - 1)) * sat, x = c * (1 - Math.abs(h % 2 - 1)), m = l - c / 2;
+      var rgb = [[c, x, 0], [x, c, 0], [0, c, x], [0, x, c], [x, 0, c], [c, 0, x]][Math.floor(h) % 6];
+      INK = "#" + rgb.map(function (v) { return ("0" + Math.round((v + m) * 255).toString(16)).slice(-2); }).join("");
+    }
+    tint();
     var glance = null, blinking = false, joltUntil = 0, pointerAt = 0, pointerDir = [0, 0];
 
     function px(x, y, w, h, color) { g.fillStyle = color; g.fillRect(x, y, w || 1, h || 1); }
@@ -2242,7 +2256,7 @@ var skyDay = (function () {
     }
 
     function draw() {
-      var BODY = flipped ? "#ffffff" : SIGNAL, FACE = flipped ? SIGNAL : "#ffffff";   // blue with white features on the light bar; white with blue ones on its dark key, while its menu is open
+      var BODY = flipped ? "#ffffff" : INK, FACE = flipped ? INK : "#ffffff";   // the sky's colour with white features on the light bar; white with the sky's colour on its dark key, while its menu is open
       var surprised = Date.now() < joltUntil;
       var eyes = surprised ? "wide" : blinking ? "shut" : mood.eyes;
       var mouth = surprised ? "o" : mood.mouth;
@@ -2319,7 +2333,8 @@ var skyDay = (function () {
         joltUntil = Date.now() + 650; draw();
         setTimeout(draw, 680);
       },
-      flip: function (on) { if (on !== flipped) { flipped = on; draw(); } }
+      flip: function (on) { if (on !== flipped) { flipped = on; draw(); } },
+      tint: function () { tint(); draw(); }
     };
   })();
 
@@ -2410,7 +2425,11 @@ var skyDay = (function () {
       a.item.classList.toggle("is-open", a.open);
       if (k === id) a.item.setAttribute("aria-current", "true"); else a.item.removeAttribute("aria-current");
     });
-    root.classList.toggle("has-app", !!id);
+    // on a small screen Info is a card, not an app: the app under it (or the home screen) stays in sight round it
+    var under = id && apps[id].el.hasAttribute("data-card") ? order[order.length - 2] || null : null;
+    Object.keys(apps).forEach(function (k) { apps[k].el.classList.toggle("is-under", k === under); });
+    root.classList.toggle("has-app", !!id && !(apps[id].el.hasAttribute("data-card") && !under));
+    root.classList.toggle("has-card", !!id && apps[id].el.hasAttribute("data-card"));
     pal.set(id || "quiet");
     syncHash();
   }
@@ -2797,7 +2816,7 @@ var skyDay = (function () {
     }
     var PW = 87, PH = 90;              // a picture from a disk, in dots
     var STICKERS = ["assets/images/woodies/sticker-1.webp", "assets/images/woodies/sticker-4.webp", "assets/images/woodies/sticker-2.webp"];   // the three that read as dots
-    var NAMES = { about: "readme", readme: "readme", terminal: "terminal", work: "work", art: "art", collection: "collection", collected: "collection", interplay: "interplay", entangled: "entangled-eth", woodies: "woodies", homebase: "homebase", currently: "homebase", pendium: "pendium", now: "pendium", projects: "pendium", mail: "mail", contact: "mail" };
+    var NAMES = { about: "readme", readme: "readme", info: "info", terminal: "terminal", work: "work", art: "art", collection: "collection", collected: "collection", interplay: "interplay", entangled: "entangled-eth", woodies: "woodies", homebase: "homebase", currently: "homebase", pendium: "pendium", now: "pendium", projects: "pendium", mail: "mail", contact: "mail" };
     var CMDS = ["cat", "clear", "exit", "fire", "hello", "help", "history", "life", "ls", "maze", "menu", "open", "plasma", "stars", "theme", "tower", "woodies"];
     // A small face of the site's mascot, in letters, comes before a hint or a complaint.
     var EYES = { open: "[]", happy: "^^", star: "**", wide: "OO", shut: "--", cross: "><" };
@@ -3269,7 +3288,20 @@ var skyDay = (function () {
         for (c = x0 + ((x0 + yy) & 1); c < x0 + g[r][i + 1] * k; c += 2) lit(c, yy, 1);
       }
     }
-    function letter(code, col, row) { glyph(code, col * CW + 1, row * CH + TOP, 1); }
+    // A line of text is set in the page's own face, Geist Pixel, one letter to a cell and in its middle, so the columns
+    // still line up for the cursor and the wrapping. Its capitals are a little under seven dots tall and stand on the
+    // same line as the dot letters did. The banner's word and the programs keep the dot letters (`glyph`, `words`).
+    var fontPx = 0, adv = {};
+    function setFace() {
+      if (fontPx !== 9 * dot) { fontPx = 9 * dot; adv = {}; }
+      pen.font = fontPx + 'px "Geist Pixel", ui-monospace, monospace';
+      pen.textBaseline = "alphabetic";
+    }
+    function letter(code, col, row) {
+      var ch = String.fromCharCode(code), w = adv[ch] || (adv[ch] = pen.measureText(ch).width);
+      pen.fillText(ch, Math.round(col * CW * dot + (CW * dot - w) / 2), (row * CH + TOP + 7) * dot);
+    }
+    if (document.fonts && document.fonts.load) document.fonts.load('16px "Geist Pixel"').then(function () { fontPx = 0; paint(); });
 
     // The welcome's banner: a framed picture across the screen that keeps moving. The site's mascot floats on a river
     // at night, in front of it, the whole of its body above the water (it has no feet here). It rides up and down,
@@ -3392,6 +3424,7 @@ var skyDay = (function () {
       painting = 0;
       moving = false; hits = []; stamp++;
       pen.clearRect(0, 0, cv.width, cv.height);
+      setFace();
       if (prog) { pen.save(); prog.draw(); pen.restore(); return; }     // a program has the whole screen
       var live = null, list = [], i, c, y, x;
       if (asking) {
@@ -3960,8 +3993,9 @@ var skyDay = (function () {
   if (woodie3d) hooks.open.woodies = woodie3d.open;
 
   /* ---------- the Woodies window ---------- */
-  // The zoom box in its title bar is the one control for the showcase. The eight regions are a strip that is pulled sideways:
-  // a key for each steps to it, and the key of the one in view is lit. The six loops from the film play only while seen.
+  // The zoom box in its title bar is the one control for the showcase. Each chapter shows one picture at a time in a slot
+  // (`.slot`): while the slot is seen it fades to the next every few seconds, and a press, Enter, Space or the arrow keys
+  // move it on. Reduced motion holds it still until it is pressed.
   (function () {
     var win = document.getElementById("woodies"), app = apps.woodies;
     if (!win || !app) return;
@@ -3969,30 +4003,53 @@ var skyDay = (function () {
       var box = win.querySelector(".win-zoom");
       if (box) { box.setAttribute("aria-label", on ? "Put Woodies back in its window" : "Show Woodies on the whole screen"); box.title = on ? "Leave full screen" : "Full screen"; }
     };
-    var strip = win.querySelector(".lands-strip"), keys = win.querySelector(".lands-keys");
-    if (strip && keys) {
-      var cards = all("li", strip), marking = 0;
-      var mark = function () {
-        marking = 0;
-        var at = 0, near = Infinity;
-        cards.forEach(function (li, i) { var d = Math.abs(li.offsetLeft - strip.scrollLeft); if (d < near) { near = d; at = i; } });
-        all("button", keys).forEach(function (b, i) { if (i === at) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
-      };
-      cards.forEach(function (li, i) {
-        var b = document.createElement("button"), name = li.querySelector("b");
-        b.type = "button";
-        b.textContent = i + 1;
-        b.setAttribute("aria-label", name ? name.textContent : "Region " + (i + 1));
-        b.addEventListener("click", function () { strip.scrollTo({ left: li.offsetLeft, behavior: reduce.matches ? "auto" : "smooth" }); });
-        keys.appendChild(b);
+    all(".slot", win).forEach(function (slot) {
+      var frames = all(".slot-frames li", slot), name = slot.querySelector(".slot-name"), count = slot.querySelector(".slot-count");
+      var at = 0, timer = 0, seen = false;
+      if (!frames.length) return;
+      function go(n) {
+        frames[at].classList.remove("is-on");
+        at = (n + frames.length) % frames.length;
+        frames[at].classList.add("is-on");
+        if (name) name.textContent = frames[at].getAttribute("data-name") || "";
+        if (count) count.textContent = (at + 1) + " / " + frames.length;
+      }
+      function run() {
+        clearInterval(timer); timer = 0;
+        if (seen && !reduce.matches && !document.hidden) timer = setInterval(function () { go(at + 1); }, 3600);
+      }
+      slot.addEventListener("click", function () { go(at + 1); run(); });
+      slot.addEventListener("keydown", function (e) {
+        var step = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" || e.key === "Enter" || e.key === " " ? 1 : 0;
+        if (!step) return;
+        e.preventDefault();
+        go(at + step); run();
       });
-      strip.addEventListener("scroll", function () { if (!marking) marking = requestAnimationFrame(mark); }, { passive: true });
-      keys.hidden = false;
-      mark();
-    }
-    all(".loops video", win).forEach(function (v) {
-      watched.push({ el: v, enter: function () { if (!reduce.matches) quietPlay(v); }, leave: function () { v.pause(); } });
+      document.addEventListener("visibilitychange", run);
+      watched.push({ el: slot, enter: function () { seen = true; run(); }, leave: function () { seen = false; run(); } });
+      go(0);
     });
+    // The five stickers are stuck together under the cards, in a new arrangement each time the window opens: five places
+    // across the cluster, each nudged a little, high and low in turn, at an angle of up to 20 degrees and stacked in a
+    // random order. They are slapped on one after another when the cluster comes into view.
+    var pile = win.querySelector(".stickers"), stickers = all(".sticker", win);
+    function stick() {
+      if (!pile) return;
+      var order = stickers.slice();
+      for (var i = order.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = order[i]; order[i] = order[j]; order[j] = t; }
+      order.forEach(function (st, n) {
+        var x = 16 + n * 17 + (Math.random() * 6 - 3), y = 50 + (n % 2 ? 12 : -12) + (Math.random() * 10 - 5);
+        st.classList.remove("is-slapped");
+        st.style.setProperty("--x", x.toFixed(1) + "%");
+        st.style.setProperty("--y", y.toFixed(1) + "%");
+        st.style.setProperty("--r", (Math.random() * 40 - 20).toFixed(1) + "deg");
+        st.style.setProperty("--d", (n * 0.12).toFixed(2) + "s");
+        st.style.zIndex = 1 + Math.floor(Math.random() * 5);
+      });
+    }
+    if (pile) watched.push({ el: pile, enter: function () { stickers.forEach(function (st) { st.classList.add("is-slapped"); }); }, leave: function () {} });
+    var opened = hooks.open.woodies;
+    hooks.open.woodies = function () { stick(); if (opened) return opened.apply(this, arguments); };
   })();
 
 
@@ -4341,6 +4398,82 @@ var skyDay = (function () {
   all(".job-plates > .plate").forEach(function (f) {
     ["a", "b", "c"].forEach(function (k) { var i = document.createElement("i"); i.className = "snap snap--" + k; i.setAttribute("aria-hidden", "true"); f.appendChild(i); });
   });
+
+  // ---- the sunset in Info ----
+  // A sunset of the 1980s across the top of the Info window: a striped sun going down behind two ranges of hills, a few
+  // stars, and a glowing grid that runs toward the reader. It is drawn in coarse cells on a small canvas and scaled up
+  // without smoothing, with the same 4×4 ordered dither as the sky. It runs 15 times a second while the window is open
+  // and the tab is seen; with reduced motion it draws one still picture.
+  (function () {
+    var cv = document.querySelector("#info .info-art"), g = cv && cv.getContext && cv.getContext("2d");
+    if (!g) return;
+    var W = cv.width, H = cv.height, HZ = 40, CX = W / 2, CY = 34, R = 20;
+    function hex(h) { var n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+    var SKY = ["#1b1645", "#33196a", "#5e2183", "#a02c8c", "#e04a7e", "#ff8a5c"].map(hex);
+    var SUN = ["#ffe27a", "#ffc061", "#ff9a5e", "#ff6f8a"].map(hex);
+    var HILL = hex("#2a1452"), GROUND = hex("#140f33"), GRID = hex("#ff5fd2"), FAR = hex("#9a3fa8"), GLOW = hex("#ffcf6b"), STAR = hex("#f5f1ff");
+    var BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+    function bayer(x, y) { return (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16; }
+    function ramp(list, t, x, y) {                  // a tone along a ladder, dithered between neighbours
+      var f = Math.max(0, Math.min(1, t)) * (list.length - 1), lo = Math.floor(f);
+      return list[Math.min(list.length - 1, lo + (f - lo > bayer(x, y) ? 1 : 0))];
+    }
+    // the hills: their height in rows at each column, left and right of the sun
+    var PEAKS = [[0, 6], [10, 11], [22, 4], [32, 9], [46, 2], [57, 0], [93, 0], [104, 5], [116, 12], [128, 6], [140, 10], [W, 4]];
+    var hills = [];
+    for (var x = 0; x < W; x++) {
+      for (var i = 1; i < PEAKS.length && PEAKS[i][0] < x; i++) {}
+      var a = PEAKS[i - 1], b = PEAKS[Math.min(i, PEAKS.length - 1)];
+      hills.push(Math.round(b[0] === a[0] ? a[1] : a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0])));
+    }
+    // the stars: fixed places in the upper sky, each with its own twinkle
+    var stars = {}, seed = 7;
+    function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    for (var k = 0; k < 24; k++) stars[Math.floor(2 + rnd() * 22) * W + Math.floor(rnd() * W)] = rnd() * 6.28;
+
+    var img = g.createImageData(W, H), d = img.data;
+    function draw(t) {
+      var off = Math.floor(t * 2) % 6, cam = t * 1.4;
+      for (var y = 0; y < H; y++) {
+        for (var x = 0; x < W; x++) {
+          var c;
+          if (y < HZ) {
+            c = ramp(SKY, y / (HZ - 1), x, y);
+            var dx = x + 0.5 - CX, dy = y + 0.5 - CY, top = CY - R;
+            if (dx * dx + dy * dy <= R * R) {
+              // the sun, with bands cut out of its lower half that widen toward the horizon and drift down
+              var cut = y > CY - 8 && ((y - off) % 6 + 6) % 6 < 1 + Math.floor((y - (CY - 8)) / 5);
+              if (!cut) c = ramp(SUN, (y - top) / (HZ - top), x, y);
+            } else if (stars[y * W + x] !== undefined && Math.sin(t * 2.2 + stars[y * W + x]) > -0.4) c = STAR;
+            if (y >= HZ - hills[x]) c = HILL;
+          } else if (y === HZ) {
+            c = GLOW;
+          } else {
+            // the grid: lines at fixed places on the ground, seen in perspective, coming toward the reader
+            var dz = y - HZ, z = 16 / dz + cam, z2 = 16 / (dz + 1) + cam;
+            var wx = (x + 0.5 - CX) * 1.6 / dz, wx2 = (x + 1.5 - CX) * 1.6 / dz;
+            var line = Math.floor(z / 2) !== Math.floor(z2 / 2) || Math.floor(wx) !== Math.floor(wx2);
+            c = dz <= 2 ? FAR : line ? (dz < 7 ? FAR : GRID) : GROUND;
+          }
+          var o = (y * W + x) * 4;
+          d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
+        }
+      }
+      g.putImageData(img, 0, 0);
+    }
+    var on = false, raf = 0, last = 0, t0 = performance.now();
+    function frame(now) {
+      raf = 0;
+      if (!on || document.hidden) return;
+      if (now - last >= 1000 / 15 - 3) { last = now; draw((now - t0) / 1000); }
+      raf = requestAnimationFrame(frame);
+    }
+    function wake() { if (on && !reduce.matches && !document.hidden && !raf) raf = requestAnimationFrame(frame); }
+    hooks.open.info = function () { on = true; draw(reduce.matches ? 0 : (performance.now() - t0) / 1000); wake(); };
+    hooks.close.info = function () { on = false; };
+    document.addEventListener("visibilitychange", wake);
+    draw(0);
+  })();
 
   // ---- the note to Chris (Mail) ----
   // It is sent to Formspree, which emails it to Chris. Before it goes, three checks keep robots out: the hidden
