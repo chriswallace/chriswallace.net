@@ -49,7 +49,7 @@
   --glow: rgb(190 170 255 / 0.4);   /* the light round its letters */
   --white: #ffffff;       /* fixed: the things on the shelf keep their white and blue wherever they stand */
   --blue: #0019ff;
-  --desk: #d9ddfb;        /* the desktop: a pale periwinkle, the sky's own base tone */
+  --desk: #f2ad78;        /* the desktop: the sky's second tone, set by the time of day (`skyDay`); apricot without the script */
   --chrome: #f8f7fd;      /* the light chrome, a pearl: the menu bar, the menus, the title bars, the windows and the shelf's tags */
   --chrome-ink: #15173d;  /* the words and rules on it */
   --chrome-wash: #e9e7fa; /* a pressed or hovered row on it */
@@ -131,8 +131,8 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 .skip:focus-visible { transform: none; }
 
 /* ---------- the sky ---------- */
-/* The desktop's picture: a pale sky with slow clouds in it, in six pale tones that turn through the spectrum as they
-   brighten, like mother-of-pearl. It is drawn small, one pixel for each square cell, and scaled up without smoothing.
+/* The desktop's picture: a sky with slow clouds in it, in six tones that change with the time of day in Chicago
+   (`skyDay`). It is drawn small, one pixel for each square cell, and scaled up without smoothing.
    Without WebGL the desktop stays flat (`--desk`). */
 #sky {
   position: fixed;
@@ -898,6 +898,74 @@ html:not(.js) .win-bar { cursor: default; }
 </head>
 <body>
 <script>document.documentElement.classList.add("js"); if (/\bTwitter\b/.test(navigator.userAgent) && /iPhone|iPad|iPod/.test(navigator.userAgent)) document.documentElement.classList.add("in-x");</script>
+<script>
+/* ---------- the time of day ---------- */
+// The sky changes with the day where Chris lives, Chicago, whatever the reader's own clock says. The sun's rise and
+// set over Chicago are worked out for the date (the sunrise equation, to a minute or so), and the day is cut into
+// nine parts around them, each with a ladder of its own: six tones from the open sky up to the crowns of the
+// clouds. A part fades into the next over its first half hour. The same moment always gives the same sky.
+var skyDay = (function () {
+"use strict";
+  var SKIES = {
+    night:     ["#4f9a9a", "#6aaeaa", "#a9cdbf", "#e5dcc0", "#f6eedd", "#fffaf0"],   // teal and sand
+    dawn:      ["#86cdb4", "#a3dac6", "#cfe9dc", "#f6d4dc", "#fbe7ec", "#fffafb"],   // mint and pink
+    sunrise:   ["#d97a7a", "#e59088", "#f0b5a3", "#f8d7c8", "#fdeee4", "#fffaf5"],   // coral rose
+    morning:   ["#7fa1d4", "#93b2df", "#bccbe6", "#f3d4bf", "#fbe6d5", "#fff6ee"],   // blue sky, apricot clouds
+    midday:    ["#8fa889", "#a3b99b", "#c4d3b6", "#e2e8d3", "#f4f5ea", "#fffef8"],   // sage
+    afternoon: ["#ee9a5e", "#f2ad78", "#f7cfae", "#fbe8d9", "#fff6ee", "#ffffff"],   // apricot
+    golden:    ["#e8a93c", "#efbb56", "#f5d38a", "#fae8bf", "#fdf4e0", "#fffcf4"],   // golden hour
+    sunset:    ["#b5553a", "#c4684a", "#dc977a", "#f0c9ae", "#faeadc", "#fffaf3"],   // rust
+    dusk:      ["#9a8fd6", "#b39ad8", "#d9aac4", "#f3c3ac", "#fde2cc", "#fff6ec"]    // lavender
+  };
+  var LAT = 41.88, LNG = -87.63, R = Math.PI / 180, DAY = 864e5, MIN = 6e4, FADE = 30 * MIN;
+  function rgb(hex) { var n = parseInt(hex.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
+  // the sun over Chicago on Julian day n: when it rises, crosses the meridian and sets, in ms
+  function sun(n) {
+    var j = n - LNG / 360;
+    var m = (357.5291 + 0.98560028 * j) % 360;
+    var c = 1.9148 * Math.sin(m * R) + 0.02 * Math.sin(2 * m * R) + 0.0003 * Math.sin(3 * m * R);
+    var l = (m + c + 282.9372) % 360;
+    var noon = 2451545 + j + 0.0053 * Math.sin(m * R) - 0.0069 * Math.sin(2 * l * R);
+    var dec = Math.asin(Math.sin(l * R) * Math.sin(23.4397 * R));
+    var w = Math.acos((Math.sin(-0.833 * R) - Math.sin(LAT * R) * Math.sin(dec)) / (Math.cos(LAT * R) * Math.cos(dec))) / R;
+    function ms(jd) { return (jd - 2440587.5) * DAY; }
+    return { rise: ms(noon - w / 360), noon: ms(noon), set: ms(noon + w / 360) };
+  }
+  // where each part of the day begins, from yesterday to tomorrow
+  function marks(t) {
+    var n0 = Math.ceil(t / DAY + 2440587.5 - 2451545 + 0.0008), out = [];
+    for (var n = n0 - 1; n <= n0 + 1; n++) {
+      var s = sun(n);
+      out.push([s.rise - 90 * MIN, "dawn"], [s.rise - 20 * MIN, "sunrise"], [s.rise + 60 * MIN, "morning"],
+        [s.noon - 90 * MIN, "midday"], [s.noon + 90 * MIN, "afternoon"], [s.set - 90 * MIN, "golden"],
+        [s.set - 15 * MIN, "sunset"], [s.set + 45 * MIN, "dusk"], [s.set + 150 * MIN, "night"]);
+    }
+    return out;
+  }
+  // the six tones at time t, as 18 numbers from 0 to 1
+  function at(t) {
+    var list = marks(t), i = 1;
+    while (i < list.length - 1 && list[i + 1][0] <= t) i++;
+    var span = Math.min(FADE, (list[i + 1][0] - list[i][0]) / 3);
+    var a = Math.max(0, Math.min(1, (t - list[i][0]) / span));
+    var from = SKIES[list[i - 1][1]], to = SKIES[list[i][1]], out = [];
+    for (var k = 0; k < 6; k++) {
+      var p = rgb(from[k]), q = rgb(to[k]);
+      for (var c = 0; c < 3; c++) out.push(p[c] + (q[c] - p[c]) * a);
+    }
+    return out;
+  }
+  function tones() { return at(Date.now()); }
+  // the flat desktop under the sky, and where there is no sky, is the ladder's second tone
+  function paint() {
+    var t = tones(), hex = "#";
+    for (var c = 3; c < 6; c++) hex += ("0" + Math.round(t[c] * 255).toString(16)).slice(-2);
+    document.documentElement.style.setProperty("--desk", hex);
+  }
+  paint();
+  return { tones: tones, paint: paint };
+})();
+</script>
 <!-- The desktop's picture: the page's blue with slow clouds in it. -->
 <div id="sky" aria-hidden="true"><canvas></canvas></div>
 <a class="skip" href="#terminal">Skip to the terminal</a>
@@ -1593,8 +1661,8 @@ html:not(.js) .win-bar { cursor: default; }
   <!-- Entangled: two pieces by Bjørn Staal (nonfigurativ) that Chris holds, #108 on Ethereum and #220 on Tezos, which are
        a pair. Each runs from its original code, read from the chain by onchfs.html (fxhash's gateway closed with fxhash).
        The two see each other through the browser's storage and answer where the other's window is, so moving one window
-       changes both. They open together, side by side, from their icon on the desk; closing one leaves the other alone. -->
-  <section class="win win--ent" id="entangled-eth" tabindex="-1" data-spot="cl" aria-labelledby="t-entangled-eth" data-w="360">
+       changes both. They open together, overlapping in the lower right of the desktop, from their icon on the desk; closing one leaves the other alone. -->
+  <section class="win win--ent" id="entangled-eth" tabindex="-1" data-spot="pa" aria-labelledby="t-entangled-eth" data-w="360">
     <header class="win-bar"><button type="button" class="win-box win-close" aria-label="Close Entangled #108"></button><span class="win-title" id="t-entangled-eth">Entangled #108</span><button type="button" class="win-box win-zoom" aria-label="Zoom Entangled #108"></button></header>
     <div class="win-body">
       <figure class="ent" data-run="onchfs.html?fxhash=0xde925cb535a1ce0d161bc72d5913eb7fd8372ae3759909019967ba19030d4a39&amp;fxiteration=108&amp;fxchain=ETHEREUM#eth/b12f18fcd51a21cc3ace5090fa808c8d4e4552d9e2239a3886b89f8ea12ff685" data-label="Entangled #108 by Bjørn Staal, running from its code on Ethereum">
@@ -1602,7 +1670,7 @@ html:not(.js) .win-bar { cursor: default; }
       </figure>
     </div>
   </section>
-  <section class="win win--ent" id="entangled-tez" tabindex="-1" data-spot="cr" aria-labelledby="t-entangled-tez" data-w="360">
+  <section class="win win--ent" id="entangled-tez" tabindex="-1" data-spot="pb" aria-labelledby="t-entangled-tez" data-w="360">
     <header class="win-bar"><button type="button" class="win-box win-close" aria-label="Close Entangled #220"></button><span class="win-title" id="t-entangled-tez">Entangled #220</span><button type="button" class="win-box win-zoom" aria-label="Zoom Entangled #220"></button></header>
     <div class="win-body">
       <figure class="ent" data-run="onchfs.html?fxhash=oosFkPwdnGTmRzvbrQyKTzfZ8b7xNAqsupPWHtv7k9GjAo2bjx4&amp;fxiteration=220&amp;fxchain=TEZOS#tezos/3ae3e86c6561875429ff3fdba726768fac7b9ea40981af9468d86c8066d9dd5b" data-label="Entangled #220 by Bjørn Staal, running from its code on Tezos">
@@ -1879,8 +1947,8 @@ html:not(.js) .win-bar { cursor: default; }
 
   /* ---------- the sky ---------- */
   // The desktop's picture. A fragment shader works out one tone for each square cell of a coarse grid: two decks
-  // of drifting cloud, lit from above, placed on a ladder of six blues that runs from a deeper blue through the page's
-  // own to the soft ink, with a 4×4 ordered dither between neighbouring tones. It can thin its bright clouds behind
+  // of drifting cloud, lit from above, placed on a ladder of six tones (`skyDay`) that runs from the open sky up to the
+  // crowns of the clouds, with a 4×4 ordered dither between neighbouring tones. It can thin its bright clouds behind
   // up to six rectangles (`set`); the desktop gives it none, since a window covers the sky behind it.
   // It stops drawing while the tab is hidden. Reduced motion holds the clouds still.
   var sky = (function () {
@@ -1973,11 +2041,8 @@ html:not(.js) .win-bar { cursor: default; }
       "}"
     ].join("\n");
 
-    // the ladder: six pale tones that turn through the spectrum as they brighten, so the clouds' crowns and rims
-    // shimmer like mother-of-pearl: lilac in the open sky, the desktop's periwinkle, then aqua, pink, peach and pearl
-    function rgb(hex) { var n = parseInt(hex.replace("#", ""), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
-    var tones = [];
-    ["#c9cbf2", "#d9ddfb", "#d3eef3", "#f1def3", "#fde7da", "#fbfbff"].forEach(function (h) { tones = tones.concat(rgb(h)); });
+    // the ladder: six tones from the open sky up to the crowns of the clouds, as the time of day gives them (`day`)
+    var tones = skyDay.tones();
 
     var loc = null, cols = 0, rows = 0, cell = 3, unit = 600, above = 0;
     var dim = new Float32Array(SLOTS * 4), dimK = new Float32Array(SLOTS), goal = [];
@@ -2112,11 +2177,19 @@ html:not(.js) .win-bar { cursor: default; }
     cv.addEventListener("webglcontextrestored", function () { lost = !build(); if (!lost) size(); });
     document.addEventListener("visibilitychange", wake);
 
-    var api = { cover: 0, set: set, size: size, wake: wake };
+    // a new ladder: the shader's picture changes on the next frame, even while the clouds are held still
+    function tone(list) { tones = list; if (loc && !lost) gl.uniform3fv(loc.uTone, new Float32Array(tones)); dirty = true; wake(); }
+
+    var api = { cover: 0, set: set, size: size, wake: wake, tone: tone };
     document.documentElement.classList.add("sky-on");
     return api;
   })();
   if (sky) { sky.set([], 0); sky.size(); }
+  setInterval(function () {                       // once a minute the sky follows the hour
+    var list = skyDay.tones();
+    skyDay.paint();
+    if (sky) sky.tone(list);
+  }, 60000);
 
   /* ---------- the mascot ---------- */
   // A pixel face in the menu bar, where a maker's mark would sit. It blinks, glances around, follows the pointer
@@ -2286,6 +2359,10 @@ html:not(.js) .win-bar { cursor: default; }
       var h = el.offsetHeight, m = 24, clear = 150;   // `clear`: room on the right for the things on the desk
       app.x = spot[0] === "c" ? dw / 2 + (spot[1] === "l" ? -w - 48 : 48) : spot[1] === "l" ? m : dw - w - (spot[0] === "t" ? clear : m);   // "cl" and "cr": either side of the middle
       app.y = spot[0] === "t" ? m : spot[0] === "c" ? (dh - h) / 2 : dh - h - m;
+      if (spot[0] === "p") {                          // "pa" and "pb": a pair that overlaps in the lower right. "pb" sits in the corner and
+        app.x = dw - w - m; app.y = dh - h - m;       // "pa" lies over its upper left, three quarters of a window across and half a window up
+        if (spot[1] === "a") { app.x -= Math.round(w * 0.72); app.y -= Math.round(h * 0.46); }
+      }
       app.x = Math.max(12, Math.round(app.x));
       app.y = Math.max(12, Math.round(app.y));
     } else if (fresh || app.x === null) {             // the rest open near the middle of the desktop, over the ones already there
