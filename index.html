@@ -45,8 +45,8 @@
   --live: #ffe600;        /* the one live mark: what is open, what is focused */
   --night: #05060d;       /* the Woodies window */
   --paper: #161631;       /* the Art window: the Interplay piece's own paper */
-  --tube: #00073f;        /* the terminal's screen: the page's blue at night */
-  --glow: rgb(197 204 255 / 0.4);   /* the light round its letters */
+  --tube: #1b1645;        /* the terminal's screen: a violet-blue night (the dusk tube) */
+  --glow: rgb(190 170 255 / 0.4);   /* the light round its letters */
   --white: #ffffff;       /* fixed: the things on the shelf keep their white and blue wherever they stand */
   --blue: #0019ff;
   --desk: #d9ddfb;        /* the desktop: a pale periwinkle, the sky's own base tone */
@@ -82,7 +82,10 @@
 
   /* shape */
   --line: 2px;
-  --drop: 6px;            /* how far a window's shadow falls */
+  --drop: 6px;            /* how far a button's hard shadow falls */
+  /* a window floats on a diffusion shadow: soft layers that spread wider as they fall, tinted toward the desktop's violet */
+  --float: 0 1px 2px rgb(40 32 120 / 0.1), 0 4px 8px rgb(40 32 120 / 0.08), 0 12px 24px rgb(40 32 120 / 0.1), 0 28px 56px -8px rgb(40 32 120 / 0.2);
+  --float-sm: 0 1px 2px rgb(40 32 120 / 0.08), 0 4px 10px rgb(40 32 120 / 0.08), 0 12px 24px -6px rgb(40 32 120 / 0.12);
   --bar-h: 30px;
   --dock-h: 104px;        /* the room the shelf takes at the foot of the desktop */
   --cell: 68px;           /* one place on the shelf */
@@ -124,7 +127,7 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 /* one focus ring everywhere: a dark band with the live colour round it, so it reads on white and on the blue */
 :focus { outline: none; }
 :focus-visible { outline: var(--line) solid var(--live); outline-offset: 2px; box-shadow: 0 0 0 2px var(--deep); }
-.win:focus-visible { outline: none; box-shadow: var(--drop) var(--drop) 0 var(--deep); }
+.win:focus-visible { outline: none; box-shadow: var(--float); }
 
 .sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip { position: fixed; top: 0; left: 0; z-index: 90; padding: var(--s2) var(--s4); background: var(--live); color: var(--deep); font: 400 var(--label-size)/1.4 var(--ui); transform: translateY(-120%); }
@@ -174,8 +177,7 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
   display: flex;
   align-items: stretch;
   padding: 0 max(var(--s2), env(safe-area-inset-right)) 0 max(var(--s2), env(safe-area-inset-left));
-  background: var(--iris) bottom / 100% var(--line) no-repeat, var(--surface);   /* a line through the spectrum along its foot */
-  border-bottom: var(--line) solid var(--deep);
+  background: var(--iris) bottom / 100% 1px no-repeat, var(--surface);   /* a fine line through the spectrum along its foot, and no other border */
   font: 400 var(--label-size)/1 var(--ui);
   color: var(--signal);
   user-select: none;
@@ -200,7 +202,7 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
   padding: var(--s1) 0;
   background: var(--surface);
   border: var(--line) solid var(--deep);
-  box-shadow: 4px 4px 0 var(--deep);
+  box-shadow: var(--float-sm);
 }
 .menu-list[hidden] { display: none; }
 .menu-list a, .menu-list button { display: block; width: 100%; padding: var(--s2) var(--s4); text-align: left; text-decoration: none; white-space: nowrap; line-height: 1.25; }
@@ -227,7 +229,7 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
   min-width: 0;
   background: var(--surface);
   border: var(--line) solid var(--deep);
-  box-shadow: var(--drop) var(--drop) 0 var(--deep);
+  box-shadow: var(--float);
 }
 .win.is-open { display: flex; }
 .win.is-zoomed { inset: 0 !important; width: auto !important; height: auto !important; max-height: none !important; box-shadow: none; }
@@ -795,7 +797,7 @@ html:not(.js) .desk-icon { display: none; }
 /* With a mouse on a wide screen a thing's name is a tooltip: it shows over the thing while the pointer or the focus is on it. */
 @media (hover: hover) and (pointer: fine) and (min-width: 900px) and (min-height: 520px) {
   :root { --dock-h: 84px; }
-  .dock-name { position: absolute; left: 50%; bottom: calc(100% + 10px); z-index: 1; padding: 4px 6px; font-size: var(--label-size); box-shadow: 3px 3px 0 var(--deep); transform: translateX(-50%); visibility: hidden; pointer-events: none; }
+  .dock-name { position: absolute; left: 50%; bottom: calc(100% + 10px); z-index: 1; padding: 4px 6px; font-size: var(--label-size); box-shadow: var(--float-sm); transform: translateX(-50%); visibility: hidden; pointer-events: none; }
   .dock-item:hover .dock-name, .dock-item:focus-visible .dock-name { visibility: visible; }
   .dock-item.is-front .dock-name { background: var(--surface); color: var(--signal); }
   .desk-icon .dock-name { position: static; visibility: visible; transform: none; box-shadow: none; }      /* a thing on the desk keeps its name under it */
@@ -812,7 +814,7 @@ html:not(.js) .desk-icon { display: none; }
   .js .win:not(.is-front) { visibility: hidden; }   /* the windows behind are covered, so they are out of reach too */
   .js .win { inset: 0 !important; width: auto !important; height: auto !important; max-height: none !important; border-width: 0; box-shadow: none; }
   /* the window that opens by itself on arrival stands a little in from every edge, so the desktop shows round it */
-  .js .win.is-first { inset: var(--s4) var(--s4) 18vh !important; border-width: var(--line); box-shadow: 4px 4px 0 var(--deep); }
+  .js .win.is-first { inset: var(--s4) var(--s4) 18vh !important; border-width: var(--line); box-shadow: var(--float); }
   .bar { font-size: 1rem; }
   .menu-key { min-width: 48px; }
   #pal { width: 44px; }
@@ -2663,7 +2665,7 @@ html:not(.js) .win-bar { cursor: default; }
     var CW = 7, CH = 11, TOP = 2, SIDE = 5;   // a letter's cell in dots (the letter is 5 by 7, TOP dots down in it: the rest is air), and the dots to a square of the mascot
     // The screen's colours. `ink` is the letters, `hot` the prompt, the cursor and the pictures.
     var TUBES = [
-      { name: "night", bg: "#00073f", ink: "#ffffff", dim: "#8e9bff", hot: LIVE, glow: "rgb(197 204 255 / 0.4)" },      // the page's own: white on its blue at night, with the live yellow
+      { name: "dusk", bg: "#1b1645", ink: "#f5f1ff", dim: "#9c90e8", hot: "#ffcf6b", glow: "rgb(190 170 255 / 0.4)" },     // the default: warm white on a violet-blue night, with a soft gold
       { name: "paper", bg: "#ffffff", ink: SIGNAL, dim: "#7f8cff", hot: SIGNAL, glow: "rgb(0 25 255 / 0)" },            // a window's colours: blue on white
       { name: "amber", bg: "#140a00", ink: "#ffb000", dim: "#9c6b00", hot: "#ffd98a", glow: "rgb(255 176 0 / 0.4)" },
       { name: "green", bg: "#060a07", ink: "#5dff8c", dim: "#2f9a52", hot: "#5dff8c", glow: "rgb(93 255 140 / 0.45)" }  // the tube of 1983
@@ -3165,7 +3167,7 @@ html:not(.js) .win-bar { cursor: default; }
       var k = banK(), S = k + 1, W = cols * CW, H = banRows() * CH, still = reduce.matches, now = performance.now();
       var age = still ? 1e7 : now - e.born, f = Math.floor(age / 100), i, j, c, n, x, y, yy;
       var gy = top + 20 * k + 10, wy = gy + 5 * k + 2, mx = 3 * k, my = wy - 13 * S - Math.ceil(S / 2);     // the far edge of the river; the water under the mascot, which is in front of the river; and the mascot, all of it a little above the water
-      var nx = mx + 16 * S + 3 * k, ny = top + 4 * k, ne = nx + 47 * k;     // the word, on one line where the name's two stood
+      var nx = mx + 16 * S + 3 * k, ny = top + 6 * k + 5, ne = nx + 47 * k;     // the word, on one line, in the middle of the sky (the sky runs from the top down to the river's far edge, gy)
       var mr = 2 * k + 3, cx = W - 5 * k - mr, cy = top + 3 * k + mr + 1, sky = cx - mr > ne + 6; // the moon, where there is room
       pen.save();
       pen.beginPath(); pen.rect(0, top * dot, W * dot, Math.min(e.shown, H) * dot); pen.clip();
