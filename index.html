@@ -692,7 +692,7 @@ html:not(.js) .slot figcaption { display: none; }
    counts: the pieces come in a new order each time the window opens, so the next one is a surprise. */
 .hall { --hall-h: 80vh; max-width: 48rem; margin: 0 auto; }
 /* The opening is a slide of its own: a line from a pioneer of computer art, in the middle of the room above the first
-   piece. The script sets its height (`--hall-top`) so the top tenth of the first piece shows at the window's lower
+   piece. The script sets its height (`--hall-top`) so the top fifth of the first piece shows at the window's lower
    edge, and its top padding (`--hall-off`) so the line sits in the middle of what is seen above that piece. */
 .hall-head { display: grid; place-content: center; justify-items: center; min-height: var(--hall-top, var(--hall-h)); padding: var(--hall-off, 0) var(--s2) 0; text-align: center; }
 .hall-quote { max-width: 30rem; margin: 0; }
@@ -4225,11 +4225,11 @@ var skyDay = (function () {
     function size() {
       if (!body.clientHeight) return;
       hall.style.setProperty("--hall-h", Math.max(320, body.clientHeight - pad("Top") - pad("Bottom")) + "px");
-      // the opening is as tall as it takes for the top tenth of the first piece (40px at least) to show at the
+      // the opening is as tall as it takes for the top fifth of the first piece (72px at least) to show at the
       // window's lower edge, and its line sits in the middle of what is seen above that piece
       var first = stages()[0], art = first && first.querySelector(".stage-art");
       if (!art) return;
-      var b = art.getBoundingClientRect(), off = b.top - first.getBoundingClientRect().top, peek = Math.max(40, b.height * 0.1);
+      var b = art.getBoundingClientRect(), off = b.top - first.getBoundingClientRect().top, peek = Math.max(72, b.height * 0.2);
       hall.style.setProperty("--hall-top", Math.max(0, body.clientHeight - peek - pad("Top") - off) + "px");
       hall.style.setProperty("--hall-off", Math.max(0, off - pad("Top")) + "px");
     }
