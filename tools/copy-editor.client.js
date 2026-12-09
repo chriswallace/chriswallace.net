@@ -58,10 +58,19 @@
     if (after === was) return;
     if (!el.textContent.trim()) { el.innerHTML = was; say("A block can’t be emptied here. Remove it in the file."); return; }
     say("Saving…");
-    fetch("/__copy/save", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ before: was, after: after }) })
+    var at = el.getAttribute("data-copy-at");     // where the block's words start in index.html, set by the server
+    fetch("/__copy/save", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ before: was, after: after, at: at === null ? null : +at }) })
       .then(function (r) { return r.json(); })
       .then(function (r) {
-        if (r.ok) { say("Saved to index.html."); return; }
+        if (r.ok) {
+          // the words after this edit have moved in the file: move their places by the same amount
+          if (r.delta) Array.prototype.forEach.call(document.querySelectorAll("[data-copy-at]"), function (b) {
+            var n = +b.getAttribute("data-copy-at");
+            if (n > r.at) b.setAttribute("data-copy-at", n + r.delta);
+          });
+          say("Saved to index.html.");
+          return;
+        }
         el.innerHTML = was; el.classList.add("copy-bad");
         say("Not saved: " + r.why);
       })
