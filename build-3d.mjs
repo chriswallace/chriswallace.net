@@ -13,6 +13,10 @@
 //                    duplicates and unused data dropped, textures kept as lossless WebP in place of PNG.
 //   woodie-idle.glb  only its animation is used, so its meshes, skins, materials and textures go, and the
 //                    animation's keys are thinned where they lie on a straight line.
+//
+// assets/models/woodie-walk.glb is not made here. It is Decentraland's avatar walk (walk.glb from Decentraland's
+// creator docs) with its meshes, skins and textures taken out, its foot-position tracks dropped, and its keys thinned
+// the same way.
 import { build } from 'esbuild';
 
 await build({

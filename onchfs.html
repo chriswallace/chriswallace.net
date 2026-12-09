@@ -32,6 +32,10 @@
   var m = /^#(eth|tezos)\/([0-9a-f]{64})$/.exec(location.hash);
   if (!m || !window.Onchfs) { say.textContent = "No work is named."; return; }
   say.textContent = "Reading from " + (m[1] === "eth" ? "Ethereum" : "Tezos") + "…";
+  // the page shows its own loader over the frame, so it is told each step: reading (with the chunks read and checked so
+  // far, and the number known of), starting the work, or failed
+  function tell(step, done, total) { if (window.parent !== window) try { window.parent.postMessage({ onchfs: step, chain: m[1], done: done || 0, total: total || 0 }, location.origin); } catch (e) {} }
+  tell("reading");
 
   // where the frame is on the screen, for a work that asks where its window is
   function place() {
@@ -91,7 +95,7 @@
     });
   }
 
-  Onchfs.read(m[1], m[2]).then(function (files) {
+  Onchfs.read(m[1], m[2], function (done, total) { tell("reading", done, total); }).then(function (files) {
     if (!files["index.html"]) throw new Error("the work has no index.html");
     var urls = {};
     Object.keys(files).forEach(function (n) {
@@ -104,12 +108,13 @@
     });
     var shim = "<script>(" + place.toString() + ")();(" + room.toString() + ")();<\/script>";
     html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, function (h) { return h + shim; }) : shim + html;
+    tell("starting");
     document.open();
     document.write(html);
     document.close();
   }).catch(function (e) {
     say.textContent = "The work could not be read from the chain. " + (e && e.message ? e.message : "");
-    if (window.parent !== window) window.parent.postMessage({ onchfs: "failed" }, location.origin);
+    tell("failed");
   });
 })();
 </script>
