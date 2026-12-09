@@ -209,7 +209,7 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 /* The mascot's canvas is 22 columns wide so a mark can show beside its head, but the head takes columns 1 to 14.
    The canvas gives back the six spare columns on its right (a column is 1.5 px here, 2 px on a phone), so the head
    stands in the middle of its key with the same room on every side, and a mark draws past it when there is one. */
-.dock-phone { display: none; }      /* Collection's place on the phone's home screen: on a wide screen it is an icon on the desktop */
+.dock-phone { display: none; }      /* the Art Collection's place on the phone's home screen: on a wide screen it is an icon on the desktop */
 .menu-key[aria-expanded="true"] { background: var(--signal); color: var(--surface); }
 .menu-key:focus-visible, .menu-list :focus-visible { outline-offset: -2px; box-shadow: none; outline-color: var(--deep); }
 #pal { flex: none; width: 33px; max-width: none; height: auto; margin-right: -9px; image-rendering: pixelated; }
@@ -694,10 +694,26 @@ html:not(.js) .slot figcaption { display: none; }
 /* The opening is a slide of its own: a line from a pioneer of computer art, in the middle of the room above the first
    piece. The script sets its height (`--hall-top`) so the top fifth of the first piece shows at the window's lower
    edge, and its top padding (`--hall-off`) so the line sits in the middle of what is seen above that piece. */
-.hall-head { display: grid; place-content: center; justify-items: center; min-height: var(--hall-top, var(--hall-h)); padding: var(--hall-off, 0) var(--s2) 0; text-align: center; }
-.hall-quote { max-width: 30rem; margin: 0; }
-.hall-quote p { font: 700 var(--display-size)/1.4 var(--ui); text-wrap: balance; }
-.hall-quote footer { margin-top: var(--s3); font: 400 var(--label-size)/1.4 var(--ui); color: var(--ink-soft); }
+.hall-head { container-type: inline-size; display: grid; place-content: center; justify-items: center; height: var(--hall-top, auto); min-height: var(--hall-top, var(--hall-h)); padding: var(--hall-off, 0) var(--s2) 0; }   /* a fixed height once the script has measured it, so a tall line spills evenly above and below its middle and never pushes the first piece down */
+/* The line is set as a headline of the 1980s, in type alone. Its first words are small italics. Its three nouns are
+   the headline: capitals in bold italics, each line a letter further in than the one before, coloured from the
+   page's blue down to a sunset pink and orange (each at least 3 to 1 against the white wall), with white rules cut through the lower half of each line of letters.
+   Paper Mono has no italic, so the browser slants it. `--x` is the headline's size: 14% of the opening's width,
+   but no more than fits the room seen above the first piece (`--hall-top` and `--hall-off` together, from the
+   script). The whole line is about 3.6 times `--x` tall. */
+.hall-quote { --x: clamp(2rem, min(14cqi, (var(--hall-top, 70vh) + var(--hall-off, 0px) - 4rem) * 0.25), 6.5rem); width: fit-content; max-width: 100%; margin: 0; }
+.hall-quote p { margin: 0; }
+.hall-lead { display: block; margin-bottom: calc(var(--x) * 0.2); font: italic 400 max(var(--body-size), calc(var(--x) * 0.28))/1.3 var(--ui); text-indent: -1ch; }   /* its opening mark hangs in the margin */
+.hall-big { display: block; font: italic 700 var(--x)/0.9 var(--ui); letter-spacing: -0.02em; text-transform: uppercase; white-space: nowrap; }
+.hall-big span { display: block; }
+.hall-big span:nth-child(2) { padding-left: 1ch; }
+.hall-big span:nth-child(3) { padding-left: 2ch; }
+/* The rules repeat once a line (0.9em): a capital stands from 0.095em to 0.805em of its line, and the rules cut its lower half, wider as they go down. */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .hall-big { padding-right: 0.12em; background: repeating-linear-gradient(180deg, transparent 0 0.45em, #fff 0.45em 0.475em, transparent 0.475em 0.535em, #fff 0.535em 0.57em, transparent 0.57em 0.625em, #fff 0.625em 0.67em, transparent 0.67em 0.72em, #fff 0.72em 0.775em, transparent 0.775em 0.9em), linear-gradient(180deg, #0019ff 4%, #7a35ff 40%, #f0249f 72%, #f2591f 98%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+}
+@media (forced-colors: active) { .hall-big { background: none; color: CanvasText; } }
+.hall-quote footer { margin-top: calc(var(--x) * 0.34); padding-left: calc(var(--x) * 1.19); font: 400 var(--label-size)/1.4 var(--ui); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); }   /* under the last line's first letter */
 .stage { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: var(--s3); min-height: var(--hall-h); padding: var(--s6) 0; }      /* the label sits close under its piece */
 .stage-art { display: grid; place-items: center; width: 100%; }
 /* the piece whole, in its own shape (`--r`), never cut to fit, as large as the stage allows with room for its label:
@@ -806,8 +822,8 @@ img.obj--pic { object-fit: contain; }
 .term-foot { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s3); padding: var(--s2) var(--s3); border-top: 1px solid color-mix(in srgb, var(--tube-hot, #ff3fbf) 45%, transparent); background: color-mix(in srgb, var(--tube) 72%, #000); color: var(--tube-ink, #fff1fd); }
 .js .term-guide { display: none; }      /* the note is for a page without the script */
 .term-guide { padding: var(--pad); color: var(--surface); }      /* seen only without the script, on the terminal's dark page */
-.term-keys { display: flex; flex-wrap: wrap; gap: 6px; }
-.term-keys button { min-height: 30px; padding: 0 8px; background: transparent; border: 1px solid var(--tube-cool, #3ef0ff); box-shadow: 0 3px 0 var(--tube-hot, #ff3fbf); font: 400 var(--label-size)/1 var(--ui); color: var(--tube-cool, #3ef0ff); text-shadow: 0 0 6px color-mix(in srgb, var(--tube-cool, #3ef0ff) 60%, transparent); transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
+.term-keys { display: flex; flex-wrap: wrap; gap: 6px; min-height: 30px; }      /* as tall as a key with no keys in it, so the window keeps its size when the keys come and go */
+.term-keys button { min-width: 30px; min-height: 30px; padding: 0 8px; background: transparent; border: 1px solid var(--tube-cool, #3ef0ff); box-shadow: 0 3px 0 var(--tube-hot, #ff3fbf); font: 400 var(--label-size)/1 var(--ui); color: var(--tube-cool, #3ef0ff); text-shadow: 0 0 6px color-mix(in srgb, var(--tube-cool, #3ef0ff) 60%, transparent); transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
 .term-keys button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--tube-hot, #ff3fbf); }
 .term-mark { display: flex; align-items: center; gap: var(--s2); font: 400 var(--label-size)/1 var(--ui); white-space: nowrap; }
 .term-mark b { font-weight: 700; color: var(--tube-hot, #ff3fbf); }
@@ -870,12 +886,11 @@ img.obj--pic { object-fit: contain; }
 /* a letter */
 
 /* a thing on the desk itself: Interplay, at the top right, under the windows */
-/* A thing on the desk is as wide as the longest name ("Collection"), so every name sits inside its place, the three
+/* A thing on the desk is as wide as the longest name ("Art Collection"), so every name sits inside its place, the three
    things stand on one line down the desk, and no name runs past the screen's edge. */
-.desk-icon { position: absolute; top: var(--s6); right: var(--s6); z-index: 0; width: 5.25rem; }
+.desk-icon { position: absolute; top: var(--s6); right: var(--s6); z-index: 0; width: 6.75rem; }
 .desk-icon + .desk-icon { top: calc(var(--s6) + 5.25rem); }
 .desk-icon + .desk-icon + .desk-icon { top: calc(var(--s6) + 10.5rem); }
-.desk-icon + .desk-icon + .desk-icon + .desk-icon { top: calc(var(--s6) + 15.75rem); }
 html:not(.js) .desk-icon { display: none; }
 /* the zoom lines a window opens from and closes into */
 #zoom { position: fixed; inset: 0; z-index: 60; width: 100%; height: 100%; pointer-events: none; }
@@ -977,7 +992,7 @@ html:not(.js) .desk-icon { display: none; }
   .dock-phone { display: list-item; }
   .dock-last { grid-column: 2; }      /* the tenth thing stands alone in the middle of the last row */
   .dock ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s8) 0; width: min(100%, 24rem); padding: 0; }
-  .dock-item { width: auto; padding-bottom: 12px; }
+  .dock-item { width: auto; padding-bottom: 12px; grid-template-columns: minmax(0, 1fr); }      /* one column as wide as the place, so a name wider than it (Art Collection) stays centred under its thing */
   .has-app .dock { visibility: hidden; }            /* an app is open: it has the whole screen */
   .desk { bottom: max(var(--foot), var(--kb, 0px)); }       /* `--kb`: the height of a phone's keyboard while it is up */
   /* While the keyboard is up a phone may pan its view down the page (`--vv-top`): the bar, the desk and the home screen
@@ -988,7 +1003,8 @@ html:not(.js) .desk-icon { display: none; }
   .win[data-tone="crt"] .win-body { overflow: hidden; padding: 0; }
   .term-foot { padding-bottom: calc(var(--s2) + env(safe-area-inset-bottom)); }
   .crt { padding: var(--s4); }
-  .term-keys button { min-height: 36px; padding: 0 var(--s2); }
+  .term-keys { min-height: 36px; }
+  .term-keys button { min-width: 36px; min-height: 36px; padding: 0 var(--s2); }
 }
 @media (max-width: 899px) and (min-width: 560px), (max-height: 519px) and (min-width: 560px) { :root { --obj: 64px; } .dock ul { width: min(100%, 30rem); } }
 @media (max-height: 519px) and (orientation: landscape) { .dock { padding-bottom: 0; } .dock ul { grid-template-columns: repeat(8, minmax(0, 1fr)); width: min(100%, 46rem); } }
@@ -1100,7 +1116,7 @@ var skyDay = (function () {
         <li><a href="#terminal">Terminal</a></li>
         <li><a href="#work">Work</a></li>
         <li><a href="#art">My Art</a></li>
-        <li><a href="#collection">Collection</a></li>
+        <li><a href="#collection">Art Collection</a></li>
         <li><a href="#interplay">Interplay</a></li>
         <li class="menu-wide"><a href="#entangled-eth">Entangled by Bjørn Staal</a></li>
         <li><a href="#woodies">Woodies</a></li>
@@ -1125,11 +1141,10 @@ var skyDay = (function () {
 <!-- The desktop. Each section is a window: closed until its disk, tape or card on the shelf is pressed.
      Without the script every window is open and the page reads from top to bottom. -->
 <main class="desk" id="desk">
-  <!-- Two things on the desk itself, not on the shelf: Interplay, the instant photo, and the Collection, a picture in a frame. Only on a wide screen. -->
+  <!-- Three things on the desk itself, not on the shelf: Interplay, the instant photo; the Art Collection, a picture in a frame; and the Entangled pair. Only on a wide screen. -->
   <a class="dock-item desk-icon" href="#interplay"><span class="obj obj--photo" aria-hidden="true"><i></i><i></i><i></i></span><span class="dock-name">Interplay</span></a>
-  <a class="dock-item desk-icon" href="#collection"><span class="obj obj--mark obj--collection" aria-hidden="true"></span><span class="dock-name">Collection</span></a>
+  <a class="dock-item desk-icon" href="#collection"><span class="obj obj--mark obj--collection" aria-hidden="true"></span><span class="dock-name">Art Collection</span></a>
   <a class="dock-item desk-icon" href="#entangled-eth"><span class="obj obj--mark obj--entangled" aria-hidden="true"></span><span class="dock-name">Entangled</span></a>
-  <a class="dock-item desk-icon" href="https://www.linkedin.com/in/chriswallace2" target="_blank" rel="noopener"><span class="obj obj--mark obj--linkedin" aria-hidden="true"></span><span class="dock-name">LinkedIn</span></a>
 
   <!-- The about: a few sentences, opened from the shelf or the mascot's menu, not at the start. -->
   <section class="win" id="readme" tabindex="-1" data-spot="tl" aria-labelledby="t-readme" data-w="480">
@@ -1160,11 +1175,7 @@ var skyDay = (function () {
       <p class="term-guide">A small computer with a tower game and a few things to watch on it. It needs JavaScript to run.</p>
       <div class="term-foot">
         <div class="term-keys" role="group" aria-label="Commands">
-          <button type="button" data-cmd="tower">tower</button>
-          <button type="button" data-cmd="menu">menu</button>
-          <button type="button" data-cmd="ls">ls</button>
-          <button type="button" data-cmd="help">help</button>
-          <button type="button" data-cmd="clear">clear</button>
+          <button type="button" data-cmd="?" aria-label="List the things to run">?</button>
         </div>
         <p class="term-mark" aria-hidden="true"><i class="stripes"></i>chris <b>//e</b><span class="term-drive">1<i class="term-led"></i></span><span class="term-drive">2<i class="term-led"></i></span></p>
       </div>
@@ -1429,7 +1440,7 @@ var skyDay = (function () {
       <div class="gallery">
         <div class="gallery-head doc">
           <h2 class="doc-lead">In 2021 I started to make art on the blockchain.</h2>
-          <p>These are the 20 pieces of mine that matter most to me, in the order I made them. The art I collect has a window of its own: the <a href="#collection">Collection</a>.</p>
+          <p>These are the 20 pieces of mine that matter most to me, in the order I made them. The art I collect has a window of its own: the <a href="#collection">Art Collection</a>.</p>
         </div>
         <div class="feed">
           <section class="feed-year" id="art-2021" aria-labelledby="art-2021-h">
@@ -1536,11 +1547,11 @@ var skyDay = (function () {
   </section>
 
   <section class="win" id="collection" tabindex="-1" aria-labelledby="t-collection" data-tone="white" data-show-tone="white" data-big data-show>
-    <header class="win-bar"><button type="button" class="win-box win-close" aria-label="Close Collection"></button><span class="win-title" id="t-collection">Collection</span><button type="button" class="win-box win-zoom" aria-label="Show Collection on the whole screen" title="Full screen"></button></header>
+    <header class="win-bar"><button type="button" class="win-box win-close" aria-label="Close Art Collection"></button><span class="win-title" id="t-collection">Art Collection</span><button type="button" class="win-box win-zoom" aria-label="Show Art Collection on the whole screen" title="Full screen"></button></header>
     <div class="win-body">
       <div class="hall">
         <header class="hall-head">
-          <blockquote class="hall-quote"><p>“I have no regrets. My life is squares, triangles, lines.”</p><footer>Vera Molnár, 2018</footer></blockquote>
+          <blockquote class="hall-quote"><p><span class="hall-lead">“I have no regrets. My life is</span> <span class="hall-big"><span>squares,</span> <span>triangles,</span> <span>lines.”</span></span></p><footer>Vera Molnár, 2018</footer></blockquote>
         </header>
         <div class="hall-stages">
           <article class="stage" id="art-vanhoutte-ward-99" aria-labelledby="art-vanhoutte-ward-99-t">
@@ -1925,12 +1936,12 @@ var skyDay = (function () {
     <li><a class="dock-item" href="#terminal"><span class="obj obj--term" aria-hidden="true"><i></i><i></i><i></i></span><span class="dock-name">Terminal</span></a></li>
     <li><a class="dock-item" href="#work"><span class="obj obj--case" aria-hidden="true"><i></i><i></i><i></i></span><span class="dock-name">Work</span></a></li>
     <li><a class="dock-item" href="#art"><span class="obj obj--easel" aria-hidden="true"><i></i><i></i><i></i></span><span class="dock-name">My Art</span></a></li>
-    <li class="dock-phone"><a class="dock-item" href="#collection"><span class="obj obj--mark obj--collection" aria-hidden="true"></span><span class="dock-name">Collection</span></a></li>
+    <li class="dock-phone"><a class="dock-item" href="#collection"><span class="obj obj--mark obj--collection" aria-hidden="true"></span><span class="dock-name">Art Collection</span></a></li>
     <li><a class="dock-item" href="#woodies"><span class="obj obj--mark obj--woodies" aria-hidden="true"></span><span class="dock-name">Woodies</span></a></li>
     <li><a class="dock-item" href="#homebase"><span class="obj obj--mark obj--homebase" aria-hidden="true"></span><span class="dock-name">Currently</span></a></li>
     <li><a class="dock-item" href="#pendium"><span class="obj obj--mark obj--pendium" aria-hidden="true"></span><span class="dock-name">Pendium</span></a></li>
     <li><a class="dock-item" href="#mail"><span class="obj obj--mark obj--mail" aria-hidden="true"></span><span class="dock-name">Mail</span></a></li>
-    <li class="dock-phone dock-last"><a class="dock-item" href="https://www.linkedin.com/in/chriswallace2" target="_blank" rel="noopener"><span class="obj obj--mark obj--linkedin" aria-hidden="true"></span><span class="dock-name">LinkedIn</span></a></li>
+    <li class="dock-last"><a class="dock-item" href="https://www.linkedin.com/in/chriswallace2" target="_blank" rel="noopener"><span class="obj obj--mark obj--linkedin" aria-hidden="true"></span><span class="dock-name">LinkedIn</span></a></li>
   </ul>
 </nav>
 <canvas id="zoom" aria-hidden="true"></canvas>
@@ -2526,7 +2537,8 @@ var skyDay = (function () {
     var app = apps[id], el = app.el, show = el.hasAttribute("data-show");
     if (!!app.zoomed === on) return;
     var keep = null, body = app.body;
-    if (show && app.open) all(".job, .tale-part, .post, .stage", el).some(function (j) { if (j.getBoundingClientRect().bottom > body.getBoundingClientRect().top + 40) { keep = j; return true; } });
+    // (the Art Collection keeps its own place: its stages change height with the window, so it puts the piece back itself)
+    if (show && app.open) all(".job, .tale-part, .post", el).some(function (j) { if (j.getBoundingClientRect().bottom > body.getBoundingClientRect().top + 40) { keep = j; return true; } });
     app.zoomed = on;
     el.classList.toggle("is-zoomed", on);
     if (!show) return;
@@ -2807,7 +2819,9 @@ var skyDay = (function () {
   // reader's own keyboard, a phone's keyboard, paste and the caret keys all work; the canvas draws what is in it.
   // What the machine does is a queue of steps, each of which does one thing and says how long to wait.
   // What `ls` lists are the page's own windows, and `cat` prints a window's own words.
-  // It comes on when its window opens, logs in and types `hello` itself. Closing the window switches it off.
+  // It shows one thing at a time. When its window opens it comes on with the loader (`scene`), which is the whole
+  // screen until a key is pressed. Then the screen clears and it is a shell: a line to say hello, a hint and a prompt.
+  // A program, once run, is the whole screen in its turn. Closing the window switches it off.
   var term = (function () {
     var win = document.getElementById("terminal");
     var el = win && win.querySelector(".crt"), cv = el && el.querySelector("canvas"), pen = cv && cv.getContext && cv.getContext("2d");
@@ -2861,26 +2875,30 @@ var skyDay = (function () {
     var PW = 87, PH = 90;              // a picture from a disk, in dots
     var STICKERS = ["assets/images/woodies/sticker-1.webp", "assets/images/woodies/sticker-4.webp", "assets/images/woodies/sticker-2.webp"];   // the three that read as dots
     var NAMES = { about: "readme", readme: "readme", info: "info", terminal: "terminal", work: "work", art: "art", collection: "collection", collected: "collection", interplay: "interplay", entangled: "entangled-eth", woodies: "woodies", homebase: "homebase", currently: "homebase", pendium: "pendium", now: "pendium", projects: "pendium", mail: "mail", contact: "mail" };
-    var CMDS = ["cat", "clear", "exit", "fire", "hello", "help", "history", "life", "ls", "maze", "menu", "open", "plasma", "stars", "theme", "tower", "woodies"];
+    var CMDS = ["cat", "clear", "exit", "fire", "hello", "help", "history", "life", "ls", "maze", "menu", "open", "plasma", "reboot", "stars", "theme", "tower", "woodies"];
     // A small face of the site's mascot, in letters, comes before a hint or a complaint.
     var EYES = { open: "[]", happy: "^^", star: "**", wide: "OO", shut: "--", cross: "><" };
     function face(eyes, mouth) { var e = EYES[eyes] || EYES.happy; return "[" + e[0] + (mouth || "_") + e[1] + "] "; }
     // What the terminal is for: things to run. A program takes the whole screen and draws in its dots until q, Escape
-    // or Control-C stops it. `tower` is a game; the rest are things to watch. Each line of the welcome can be pressed.
+    // or Control-C stops it. `tower` is a game; the rest are things to watch. They are not listed until the reader
+    // asks (`?` or `menu`): the shell says only how many there are. Each line of the list can be pressed.
     var MENU = [
       ["tower", "build vs. kaiju"], ["life", "cells live, die"], ["fire", "a fire of dots"], ["plasma", "waves of light"],
       ["stars", "fly through space"], ["maze", "dig, then solve"], ["woodies", "a Woodie, in dots"]
     ];
-    var WELCOME = 15;                  // the welcome's rows besides the banner: the command typed, the hello, the heading, the seven things, the empty lines between them and the prompt
-    function welcome() {
-      // the banner, then one plain line to say hello, then the things to run. Each thing is a number, a name and a few
-      // words on it; where the widest of those lines is wider than the screen, the things are the number and the name.
-      var e = { ban: true, born: 0, shown: 0 }, out = [function () { e.k = banFit(); e.born = performance.now(); buf.push(e); scroll = 0; busy(0, 500); return 40; }];
-      for (var i = 0; i < 14; i++) out.push(function () { e.shown += CH; return 32; });       // the banner comes down the screen a line at a time
-      out.push(function () { e.shown = 1e5; return 0; }, say(""), say("Hi, I'm Chris Wallace.", 120, 99), say(""), say("Things to run", 60), say(""));
-      var wide = 0;
+    function welcome() {               // the shell's first words: who this is, how many things are here, and the one key that lists them
+      var out = [say("Hi, I'm Chris Wallace.", 220, 99), say("", 60)];
+      wrap("Seven things are on this disk.", cols).forEach(function (l) { out.push(say(l, 90)); });
+      out.push(say("? lists them.", 120, 1, { cmd: "?" }));
+      return out;
+    }
+    function menu() {
+      // the things to run. Each is a number, a name and a few words on it; where the widest of those lines is wider
+      // than the screen, the things are the number and the name.
+      var out = [say("Things to run", 60), say("")], wide = 0;
       MENU.forEach(function (m) { wide = Math.max(wide, 13 + m[1].length); });
       MENU.forEach(function (m, i) { out.push(say(" " + (i + 1) + "  " + (m[0] + "         ").slice(0, 9) + m[1], 60, 0, { inv: 3, cmd: m[0], dim: 13, short: " " + (i + 1) + "  " + m[0], wide: wide })); });
+      out.push(say(""), say("    help     everything else", 60, 0, { cmd: "help", dim: 13, short: "    help", wide: wide }));
       return out;
     }
 
@@ -3225,9 +3243,10 @@ var skyDay = (function () {
 
     var PROGRAMS = { tower: Tower, life: Life, fire: Fire, plasma: Plasma, stars: Stars, maze: Maze };
     var keysHome = "";
-    function padKeys(p) {              // the keys under the screen while a program runs: arrows for the game, else again and quit
+    function padKeys(p) {              // the keys under the screen: a program's own while it runs (arrows for a game, else again and quit), none under the loader, and the shell's one key otherwise
       var box = win.querySelector(".term-keys");
       if (!keysHome) keysHome = box.innerHTML;
+      if (splash) { box.innerHTML = ""; return; }      // the loader has none: the screen asks for a key
       if (!p) { box.innerHTML = keysHome; return; }
       var ks = (p.pad ? [["ArrowLeft", "left"], ["ArrowUp", "up"], ["ArrowDown", "down"], ["ArrowRight", "right"]] : p.keys || [[" ", "again"]]).concat([["q", "quit"]]);
       box.innerHTML = ks.map(function (k) { return '<button type="button" data-key="' + k[0] + '">' + k[1] + "</button>"; }).join("");
@@ -3271,7 +3290,8 @@ var skyDay = (function () {
     var cols = 40, rows = 24, dot = 4, gap = 1;
     var buf = [], scroll = 0, asking = false, typing = null, blink = true, past = [], pastAt = -1, draft = "";
     var queue = [], timer = 0, stepping = false, painting = 0, powered = false, blinker = 0, hold = false;
-    var moving = false, mover = 0, stamp = 0, hits = [], ptr = { x: 0, at: -1e6 };      // for the banner, and the lines that can be pressed
+    var moving = false, mover = 0, hits = [], ptr = { x: 0, at: -1e6 };      // for the loader, and the lines that can be pressed
+    var splash = null;                 // the loader, while it is the screen: when it came on
 
     // how many letters and lines fit: a dot is two CSS pixels, or less where that would leave under 30 letters across
     function layout() {
@@ -3314,9 +3334,9 @@ var skyDay = (function () {
       return out;
     }
 
-    function text(e) { return e.short && e.wide > cols ? e.short : e.s; }     // a line of the welcome's list loses its words where the list is wider than the screen
+    function text(e) { return e.short && e.wide > cols ? e.short : e.s; }     // a line of the list of things to run loses its words where the list is wider than the screen
     function rowsOf(e, out) {          // the rows of the screen one entry takes
-      var n = e.pic ? Math.ceil(e.h / CH) : e.ban ? banRows(e) : Math.max(1, Math.ceil((text(e).length + (e.live ? 1 : 0)) / cols));
+      var n = e.pic ? Math.ceil(e.h / CH) : Math.max(1, Math.ceil((text(e).length + (e.live ? 1 : 0)) / cols));
       for (var i = 0; i < n; i++) out.push({ e: e, i: i });
     }
     function lit(x, y, w) { pen.fillRect(x * dot, y * dot, w * dot, dot - gap); }
@@ -3340,151 +3360,183 @@ var skyDay = (function () {
     }
     if (document.fonts && document.fonts.load) document.fonts.load('16px "Paper Mono"').then(function () { fontPx = 0; paint(); });
 
-    // The welcome's banner: a framed picture across the screen that keeps moving, an 80s fever dream. The site's
-    // mascot floats on a neon river at sunset, in front of it, the whole of its body above the water (it has no feet
-    // here). It rides up and down, blinks, looks toward the pointer, and changes colour slowly; the lamp on its
-    // antenna flashes. It is one flat colour. A striped sun sinks into the river behind it, its gaps rising, and
-    // lies broken on the water. The river's dashes slide by in colours that cycle, and rings spread from the mascot.
-    // A haze of dots thickens toward the horizon; sparkles come and go and three shapes drift across the sky.
-    // DESIGNER is set in large chrome letters made of the same dots, each on its own wave, with a violet shadow.
-    // It is drawn again ten times a second while it is on the screen. Reduced motion draws it once, standing still.
-    // Its size follows the width of the screen (`banK`). On a narrow screen that is too short for the whole welcome,
-    // it is a size smaller, fixed as it is printed (`banFit`).
+    // The loader: what the screen shows from the moment the machine comes on until the reader presses a key. It is
+    // the whole screen and nothing else is on it: an 80s fever dream that loads a part at a time, as a picture came
+    // off a disk. First the river, then a striped sun that rises out of it, then the site's mascot, which floats on
+    // the river in front of the sun with the whole of its body above the water (it has no feet here), then DESIGNER
+    // in large chrome letters made of the same dots, each on its own wave, with a violet shadow. Under the water a
+    // line says what is being read and a bar fills. When it is full they both go, and one line asks for a key.
+    // The mascot rides up and down, blinks, looks toward the pointer and changes colour slowly; the lamp on its
+    // antenna flashes. It is one flat colour. The sun's gaps rise through it and it lies broken on the water. The
+    // river's dashes slide by in colours that cycle, and rings spread from the mascot. A haze of dots thickens toward
+    // the horizon and sparkles come and go. It is drawn again ten times a second. Reduced motion draws it once,
+    // loaded and standing still. Its sizes follow the screen: the mascot is about three tenths of its width.
     var STARS = (function () {
       var out = [], v = 11, a;
       for (var i = 0; i < 34; i++) { v = v * 16807 % 2147483647; a = v / 2147483647; v = v * 16807 % 2147483647; out.push([a, v / 2147483647]); }
       return out;
     })();
-    function banK(e) { var k = cols >= 38 ? 3 : cols >= 23 ? 2 : 1; return e && e.k ? Math.min(k, e.k) : k; }
-    function banRows(e, k) { return Math.ceil((25 * (k || banK(e)) + 16) / CH); }      // down to a little under the water the mascot is on
-    function banFit() { var k = banK(); if (k < 3) while (k > 1 && rows < WELCOME + banRows(null, k)) k--; return k; }
-    function scene(e, top) {           // `top`: the row of dots its first line is on
-      var k = banK(e), S = k + 1, W = cols * CW, H = banRows(e) * CH, still = reduce.matches, now = performance.now();
-      var age = still ? 1e7 : now - e.born, f = Math.floor(age / 100), i, j, x, y, n, yy;
-      var gy = top + 20 * k + 10, wy = gy + 5 * k + 2, mx = 3 * k + 2, my = wy - 13 * S - Math.ceil(S / 2);     // the far edge of the river; the water under the mascot; and the mascot, a little above the water
-      var nx = mx + 16 * S + 3 * k, ny = top + 6 * k + 5, ne = nx + 47 * k;     // the word, on one line, in the middle of the sky
+    var LOAD = 3400;                   // how long the loader takes, in ms
+    var READS = [[0, "64K OK"], [0.12, "LOADING RIVER"], [0.3, "LOADING SUN"], [0.52, "LOADING PAL"], [0.72, "LOADING DESIGNER"]];   // what it says it is reading, from how far along
+    var coarse = window.matchMedia("(pointer: coarse)");
+    function scene() {
+      var W = cols * CW, H = rows * CH, still = reduce.matches, now = performance.now();
+      var age = still ? 1e7 : now - splash.born, f = Math.floor(age / 100), p = Math.min(1, age / LOAD), i, j, x, y, n, yy;
+      function part(a, b) { return still ? 1 : Math.max(0, Math.min(1, (p - a) / (b - a))); }      // how far along one part of the picture is
+      var river = part(0.12, 0.28), sun = part(0.3, 0.5), pal = part(0.52, 0.66), word = part(0.72, 0.94);
+      // Where the parts stand. On a screen of 14 lines or more the word is over the sun and the mascot, all in the
+      // middle. On a shorter one (a phone on its side) there is no room for that, so the word stands beside them.
+      var side = H < 150, foot = H - (side ? 3 : CH + 4), bottom = foot - 28;        // the loader's own strip, and the foot of the water above it
+      var S = Math.max(2, Math.min(8, side ? Math.floor((bottom - 10) * 0.6 / 13) : Math.round(Math.min(W * 0.3 / 16, H * 0.27 / 13)))), k = S - 1;   // the dots to a square of the mascot
+      var cx = side ? Math.max(8 * S + 6, Math.round(W * 0.26)) : W >> 1, kw, nx, ny, gy, sr;      // the middle of the mascot and the sun; the word's size and place; the far edge of the river; the sun's radius
+      if (side) {
+        gy = Math.round(bottom * 0.6);
+        sr = Math.max(6, Math.min(10 * S + 2, Math.floor((gy - 3) / 1.25)));
+        var left = cx + Math.max(sr, 8 * S) + 8, room = W - 6 - left;
+        kw = Math.max(1, Math.min(Math.floor(room / 47), Math.floor((gy - 6) / 8)));
+        nx = left + Math.max(0, Math.floor((room - 47 * kw) / 2)); ny = Math.max(3, Math.round((gy - 8 * kw) / 2));
+      } else {
+        kw = Math.max(1, Math.min(Math.floor((W - 20) / 47), Math.floor(H * 0.13 / 7)));
+        nx = Math.floor((W - 47 * kw) / 2); ny = Math.max(5, Math.round(H * 0.07));
+        gy = Math.min(bottom - 14, Math.max(Math.round(bottom * 0.6), ny + 8 * kw + 9 * S + 8));
+        sr = Math.max(6, Math.min(10 * S + 2, Math.floor((gy - ny - 8 * kw - 3) / 1.25)));
+      }
+      var wb = ny + 8 * kw;                                                  // the foot of the word's shadow
+      var wy = Math.min(gy + 5 * k + 2, bottom - 3), mx = cx - 8 * S, my = wy - 13 * S - Math.ceil(S / 2);     // the water under the mascot, and the mascot, a little above it
       var COOL = tube.cool || tube.ink, SUN = tube.sun || [tube.hot, tube.hot, tube.ink];
       var CYC = [COOL, tube.hot, SUN[0], tube.dim];                          // the colours the river and the sparkles cycle through
-      var sr = Math.max(6, Math.min(Math.floor((gy - top) * 0.62), 8 * S + 2 * k)), sx = mx + 8 * S, sy = gy - Math.round(sr * 0.25);   // the sun, sinking into the river behind the mascot
-      var bottom = top + H - 3, slow = still ? 0 : f * 0.4;
-      pen.save();
-      pen.beginPath(); pen.rect(0, top * dot, W * dot, Math.min(e.shown, H) * dot); pen.clip();
-      // a frame of two neon lines
-      pen.fillStyle = tube.hot;
-      lit(0, top, W); lit(0, top + H - 2, W);
-      for (y = 1; y < H - 2; y++) { lit(0, top + y, 1); lit(W - 1, top + y, 1); }
-      pen.fillStyle = tube.dim;
-      lit(2, top + 2, W - 4); lit(2, top + H - 4, W - 4);
-      for (y = 3; y < H - 4; y++) { lit(2, top + y, 1); lit(W - 3, top + y, 1); }
+      var sx = cx, sy = gy - Math.round(sr * 0.25);                          // the sun, in the river behind the mascot
+      var slow = still ? 0 : f * 0.4;
       // a haze of dots that thickens toward the horizon
-      var hz = Math.floor(gy - (gy - top) * 0.5);
-      pen.fillStyle = tube.dim;
-      for (y = hz; y < gy; y++) {
-        var v = (y - hz) / (gy - hz) * 0.42;
-        for (x = 4; x < W - 4; x++) if (level(v, x, y) >= 1) lit(x, y, 1);
+      var hz = Math.floor(gy * 0.62);
+      if (river) {
+        pen.fillStyle = tube.dim;
+        for (y = hz; y < gy; y++) {
+          var v = 0.13 + (y - hz) / (gy - hz) * 0.13 * river;
+          for (x = 0; x < W; x++) if (level(v, x, y) >= 1) lit(x, y, 1);
+        }
       }
-      // sparkles: four-pointed, each its own colour, coming and going
+      // sparkles: four-pointed, each its own colour, coming on one after another and then coming and going. None
+      // behind the word, the sun or the mascot.
       STARS.forEach(function (st, at) {
-        var px = 5 + Math.floor(st[0] * (W - 10)), py = top + 5 + Math.floor(st[1] * (hz - top - 6));
-        if (px > mx - 4 && px < mx + 16 * S + 3 && py > my - 9) return;
+        if (!still && p < 0.04 + at / 34 * 0.6) return;
+        var px = 5 + Math.floor(st[0] * (W - 10)), py = 4 + Math.floor(st[1] * (gy - 12));
+        if (py > ny - 5 && py < wb + 5 && px > nx - 6 && px < nx + 47 * kw + 6) return;
+        if ((px - sx) * (px - sx) + (py - sy) * (py - sy) < (sr + 6) * (sr + 6)) return;
         var ph = still ? 9 : (f + at * 5) % 29;
         if (ph < 2) return;
-        pen.fillStyle = CYC[(at + (still ? 0 : Math.floor(f / 8))) % 4];
+        pen.fillStyle = py > hz ? tube.ink : CYC[(at + (still ? 0 : Math.floor(f / 8))) % 4];
         lit(px, py, 1);
         if (ph < 6) { lit(px - 2, py, 5); for (j = 1; j < 3; j++) { lit(px, py - j, 1); lit(px, py + j, 1); } }
       });
-      // shapes that drift across the sky: a triangle, a zigzag and a ring
-      [[0.1, COOL, 0], [0.55, SUN[0], 1], [0.8, tube.hot, 2]].forEach(function (sh, at) {
-        var u = 2 * k + 2, span = W - 8 - 3 * u, px = 4 + Math.floor((sh[0] * span + (still ? 0 : f * (0.5 + at * 0.25))) % span);
-        var py = top + 4 + Math.floor((hz - top - u - 6) * (0.2 + 0.3 * at)) + (still ? 0 : Math.round(Math.sin(f * 0.15 + at * 2) * k));
-        pen.fillStyle = sh[1];
-        if (sh[2] === 0) for (j = 0; j < u; j++) { var hw = Math.round(j * u / (2 * u)); if (j === u - 1) lit(px + u / 2 - hw, py + j, 2 * hw + 1); else { lit(px + u / 2 - hw, py + j, 1); lit(px + u / 2 + hw, py + j, 1); } }
-        else if (sh[2] === 1) for (j = 0; j < 2 * u; j++) lit(px + j, py + Math.abs((j % 4) - 2) * Math.max(1, k - 1), 1);
-        else for (j = 0; j < 16; j++) lit(px + u / 2 + Math.round(Math.cos(j / 8 * Math.PI) * u / 2), py + u / 2 + Math.round(Math.sin(j / 8 * Math.PI) * u / 2), 1);
-      });
-      // the sun: yellow at the top to pink at its foot, with gaps in its lower half that rise slowly through it
-      var period = 4 + k, lift = still ? 0 : Math.floor(f / 3);
-      for (y = sy - sr; y < gy; y++) {
-        var dy = y - sy, half = Math.floor(Math.sqrt(Math.max(0, sr * sr - dy * dy)));
+      // the sun: yellow at the top to pink at its foot, with gaps in its lower half that rise slowly through it.
+      // As it loads it rises out of the river.
+      var period = 4 + k, lift = still ? 0 : Math.floor(f / 3), tall = gy - (sy - sr), sunk = Math.round((1 - sun) * tall);
+      if (sun) for (y = sy - sr + sunk; y < gy; y++) {
+        var dy = y - sunk - sy, half = Math.floor(Math.sqrt(Math.max(0, sr * sr - dy * dy)));
         if (!half) continue;
-        var t = (y - (sy - sr)) / (gy - (sy - sr));
-        if (t > 0.42 && ((y + lift) % period) < Math.round((t - 0.42) * period * 1.5)) continue;
+        var t = (y - sunk - (sy - sr)) / tall;
+        if (t > 0.42 && ((y - sunk + lift) % period) < Math.round((t - 0.42) * period * 1.5)) continue;
         pen.fillStyle = SUN[t < 0.38 ? 0 : t < 0.68 ? 1 : 2];
-        lit(Math.max(4, sx - half), y, Math.min(W - 4, sx + half) - Math.max(4, sx - half));
+        lit(Math.max(2, sx - half), y, Math.min(W - 2, sx + half) - Math.max(2, sx - half));
       }
-      // the river: a pink line at its far edge, and dashes that slide by under it, faster the nearer they are,
-      // their colours cycling. It is slow: `slow` is the frame count at two fifths of its speed.
-      pen.fillStyle = tube.hot;
-      lit(3, gy, W - 6);
-      [[3, 8, 3, 1], [7, 14, 6, 2], [12, 22, 10, 3], [18, 30, 14, 4], [25, 38, 18, 5]].forEach(function (g, at) {
-        if (gy + g[0] >= bottom - 1) return;
-        pen.fillStyle = CYC[(at + (still ? 0 : Math.floor(f / 6))) % 4];
-        for (x = 3 - Math.floor(slow * g[3]) % g[1]; x < W - 3; x += g[1]) {
-          var a = Math.max(3, x), b = Math.min(W - 3, x + g[2]);
-          if (b > a) lit(a, gy + g[0], b - a);
+      // the river: a pink line at its far edge, drawn out from behind the mascot, and rows of dashes that slide by under
+      // it, longer and faster the nearer they are, their colours cycling. It is slow: `slow` is the frame count at
+      // two fifths of its speed.
+      if (river) {
+        var reach = Math.round(W * river);
+        pen.fillStyle = tube.hot;
+        lit(Math.max(2, cx - reach), gy, Math.min(W - 2, cx + reach) - Math.max(2, cx - reach));
+      }
+      for (n = 0; n < 16; n++) {
+        var off = 3 + 4 * n + n * (n - 1) / 2, per = n ? 6 + 8 * n : 8, len = n ? 2 + 4 * n : 3;
+        if (gy + off >= bottom - 1 || (!still && p < 0.16 + n * 0.035)) break;
+        pen.fillStyle = CYC[(n + (still ? 0 : Math.floor(f / 6))) % 4];
+        for (x = 2 - Math.floor(slow * (n + 1)) % per; x < W - 2; x += per) {
+          var a = Math.max(2, x), b = Math.min(W - 2, x + len);
+          if (b > a) lit(a, gy + off, b - a);
         }
-      });
-      for (j = 0; j < 7 && gy + 2 + j * 3 < bottom - 1; j++) {          // the sun on the water, in pieces
-        var piece = Math.max(1, Math.round(sr * (0.9 - j * 0.12)) - (still ? 0 : (Math.floor(slow) + j) % 3)), off = still ? 0 : Math.round(Math.sin((slow + j * 4) * 0.5) * 2);
+      }
+      if (sun === 1) for (j = 0; j < 7 && gy + 2 + j * 3 < bottom - 1; j++) {          // the sun on the water, in pieces
+        var piece = Math.max(1, Math.round(sr * (0.9 - j * 0.12)) - (still ? 0 : (Math.floor(slow) + j) % 3)), drift = still ? 0 : Math.round(Math.sin((slow + j * 4) * 0.5) * 2);
         pen.fillStyle = SUN[Math.min(2, j >> 1)];
-        lit(Math.max(3, sx - piece + off), gy + 2 + j * 3, Math.min(W - 3, sx + piece + off) - Math.max(3, sx - piece + off));
+        lit(Math.max(2, sx - piece + drift), gy + 2 + j * 3, Math.min(W - 2, sx + piece + drift) - Math.max(2, sx - piece + drift));
       }
-      var wl = mx + S - 1, wr = mx + 15 * S + 1;
-      pen.fillStyle = tube.bg;                                               // still water round where it sits
-      pen.fillRect(Math.max(3, wl - 22) * dot, (wy - 1) * dot, (wr - wl + 44) * dot, 3 * dot);
-      pen.fillStyle = COOL;
-      (still ? [2] : [Math.floor(slow) % 10, (Math.floor(slow) + 5) % 10]).forEach(function (d) {          // rings that spread from it
-        if (wl - 4 - d * 2 > 3) lit(wl - 4 - d * 2, wy, 3);
-        if (wr + 1 + d * 2 < W - 6) lit(wr + 1 + d * 2, wy, 3);
-      });
       // The mascot floats on the river, in front of it, and rides up and down. It is one flat colour all over, and
-      // the colour changes slowly through the screen's own.
-      var body = still ? tube.ink : [tube.ink, COOL, tube.hot, SUN[0]][Math.floor(f / 30) % 4];
-      var lift2 = still ? 1 : Math.round((k > 1 ? 1.5 : 0.5) * (1 + Math.sin(f * 0.26))), look = 0, shut = !still && f % 43 < 2;
-      if (!still) {
-        if (now - ptr.at < 1800) {
-          var box = cv.getBoundingClientRect(), mid = box.left + (mx + 8 * S) / W * box.width;
-          look = ptr.x < mid - 24 ? -1 : ptr.x > mid + 24 ? 1 : 0;
-        } else look = f % 70 > 52 ? 1 : f % 70 > 40 ? -1 : 0;
-      }
-      for (var r = 0; r < 13; r++) {
-        var cells = FACE[r].split("");
-        if (r >= 5 && r <= 7) {                             // the eyes are holes in the head: they move a square toward what it looks at, and close to a line
-          for (x = 1; x < 15; x++) cells[x] = "#";
-          [4, 10].forEach(function (bx) {
-            bx += look;
-            if (r === 7 || (!shut && r === 6)) cells[bx] = cells[bx + 1] = ".";
-            else if (!shut && r === 5) cells[bx + 1] = ".";
-          });
+      // the colour changes slowly through the screen's own. It comes in from its antenna down, asleep, and wakes
+      // when the word is nearly in.
+      if (pal) {
+        var wl = mx + S - 1, wr = mx + 15 * S + 1;
+        pen.fillStyle = tube.bg;                                             // still water round where it sits
+        pen.fillRect(Math.max(2, wl - 22) * dot, (wy - 1) * dot, (Math.min(W - 2, wr + 22) - Math.max(2, wl - 22)) * dot, 3 * dot);
+        pen.fillStyle = COOL;
+        if (pal === 1) (still ? [2] : [Math.floor(slow) % 10, (Math.floor(slow) + 5) % 10]).forEach(function (d) {          // rings that spread from it
+          if (wl - 4 - d * 2 > 2) lit(wl - 4 - d * 2, wy, 3);
+          if (wr + 1 + d * 2 < W - 5) lit(wr + 1 + d * 2, wy, 3);
+        });
+        var body = still ? tube.ink : [tube.ink, COOL, tube.hot, SUN[0]][Math.floor(f / 30) % 4];
+        var lift2 = still ? 1 : Math.round((k > 1 ? 1.5 : 0.5) * (1 + Math.sin(f * 0.26))), look = 0, shut = !still && (p < 0.86 || f % 43 < 2);
+        if (!still && !shut) {
+          if (now - ptr.at < 1800) {
+            var box = cv.getBoundingClientRect(), mid = box.left + cx / W * box.width;
+            look = ptr.x < mid - 24 ? -1 : ptr.x > mid + 24 ? 1 : 0;
+          } else look = f % 70 > 52 ? 1 : f % 70 > 40 ? -1 : 0;
         }
-        var first = FACE[r].search(/[#o]/), last = Math.max(FACE[r].lastIndexOf("#"), FACE[r].lastIndexOf("o"));
-        for (j = 0; j < S; j++) {
-          yy = my + r * S + j - lift2;
-          pen.fillStyle = tube.bg;                          // nothing behind it shows through, and a dark dot is left on each side
-          pen.fillRect((mx + first * S - 1) * dot, yy * dot, ((last - first + 1) * S + 2) * dot, dot);
-          for (x = 0; x < 16; x++) {
-            if (cells[x] === ".") continue;
-            for (n = x; n < 16 && cells[n] !== "."; n++);
-            pen.fillStyle = r === 0 ? (still || f % 12 < 6 ? tube.hot : COOL) : body;    // the lamp on its antenna flashes pink and cyan
-            lit(mx + x * S, yy, (n - x) * S);
-            x = n - 1;
+        for (var r = 0; r < 13 && r < Math.ceil(13 * pal); r++) {
+          var cells = FACE[r].split("");
+          if (r >= 5 && r <= 7) {                           // the eyes are holes in the head: they move a square toward what it looks at, and close to a line
+            for (x = 1; x < 15; x++) cells[x] = "#";
+            [4, 10].forEach(function (bx) {
+              bx += look;
+              if (r === 7 || (!shut && r === 6)) cells[bx] = cells[bx + 1] = ".";
+              else if (!shut && r === 5) cells[bx + 1] = ".";
+            });
+          }
+          var first = FACE[r].search(/[#o]/), last = Math.max(FACE[r].lastIndexOf("#"), FACE[r].lastIndexOf("o"));
+          for (j = 0; j < S; j++) {
+            yy = my + r * S + j - lift2;
+            pen.fillStyle = tube.bg;                        // nothing behind it shows through, and a dark dot is left on each side
+            pen.fillRect((mx + first * S - 1) * dot, yy * dot, ((last - first + 1) * S + 2) * dot, dot);
+            for (x = 0; x < 16; x++) {
+              if (cells[x] === ".") continue;
+              for (n = x; n < 16 && cells[n] !== "."; n++);
+              pen.fillStyle = r === 0 ? (still || f % 12 < 6 ? tube.hot : COOL) : body;    // the lamp on its antenna flashes pink and cyan
+              lit(mx + x * S, yy, (n - x) * S);
+              x = n - 1;
+            }
           }
         }
       }
       // the word, a letter at a time, in chrome: cyan to white above a dark line, yellow to pink under it, on a
       // violet shadow. Each letter bobs on its own wave.
-      var word = "DESIGNER", some = still ? word.length : Math.max(0, Math.min(word.length, Math.floor((age - 500) / 70))), tall = 7 * k;
+      var name = "DESIGNER", some = Math.floor(word * name.length + 0.01), high = 7 * kw;
       function chrome(row) {
-        var t = row / tall;
-        return t < 0.22 ? COOL : t < 0.48 ? tube.ink : t < 0.56 && k > 1 ? tube.bg : t < 0.78 ? SUN[0] : SUN[2];
+        var t = row / high;
+        return t < 0.22 ? COOL : t < 0.48 ? tube.ink : t < 0.56 && kw > 1 ? tube.bg : t < 0.78 ? SUN[0] : SUN[2];
       }
       for (i = 0; i < some; i++) {
-        var lx = nx + i * 6 * k, ly = ny + (still ? 0 : Math.round(Math.sin(f * 0.3 + i * 0.8) * k * 0.7));
+        var lx = nx + i * 6 * kw, ly = ny + (still ? 0 : Math.round(Math.sin(f * 0.3 + i * 0.8) * kw * 0.5));
         pen.fillStyle = tube.dim;
-        glyph(word.charCodeAt(i), lx + Math.max(1, k - 1), ly + Math.max(1, k - 1), k);
-        shine(word.charCodeAt(i), lx, ly, k, chrome);
+        glyph(name.charCodeAt(i), lx + Math.max(1, kw - 1), ly + Math.max(1, kw - 1), kw);
+        shine(name.charCodeAt(i), lx, ly, kw, chrome);
       }
-      pen.restore();
+      // the loader, under the water: what it is reading and a bar that fills, then the one line that asks for a key
+      var s;
+      if (p < 1) {
+        for (i = READS.length - 1; i > 0 && p < READS[i][0]; i--);
+        s = READS[i][1];
+        pen.fillStyle = tube.dim;
+        words(s, Math.floor((W - wordsW(s)) / 2), foot - 22);
+        var segs = Math.max(6, Math.min(24, Math.floor((W - 30) / 5))), bw = segs * 5 + 3, bx = Math.floor((W - bw) / 2), by = foot - 9;
+        lit(bx, by, bw); lit(bx, by + 7, bw);
+        for (j = 1; j < 7; j++) { lit(bx, by + j, 1); lit(bx + bw - 1, by + j, 1); }
+        pen.fillStyle = tube.hot;
+        for (i = 0; i < Math.round(segs * p); i++) block(bx + 2 + i * 5, by + 2, 4, 4);
+      } else if (still || f % 10 < 7) {
+        s = coarse.matches ? "TAP TO START" : "PRESS ANY KEY";
+        pen.fillStyle = tube.ink;
+        words(s, Math.floor((W - wordsW(s)) / 2), foot - 15);
+      }
       if (!still) moving = true;
     }
     function shine(code, x, y, k, ink) {   // a letter like `glyph`, its colour set row by row of dots by `ink`
@@ -3496,10 +3548,11 @@ var skyDay = (function () {
     }
     function paint() {
       painting = 0;
-      moving = false; hits = []; stamp++;
+      moving = false; hits = [];
       pen.clearRect(0, 0, cv.width, cv.height);
       setFace();
       if (prog) { pen.save(); prog.draw(); pen.restore(); return; }     // a program has the whole screen
+      if (splash) { pen.save(); scene(); pen.restore(); return; }       // and so has the loader
       var live = null, list = [], i, c, y, x;
       if (asking) {
         var p = ps1(), t = plain(typing !== null ? typing : inp.value);
@@ -3512,10 +3565,6 @@ var skyDay = (function () {
       var end = list.length - scroll, start = Math.max(0, end - rows);
       for (y = 0; y < end - start; y++) {
         var row = list[start + y], e = row.e;
-        if (e.ban) {                    // the banner is drawn whole, once, from its first line on the screen
-          if (e.seen !== stamp) { e.seen = stamp; scene(e, (y - row.i) * CH); }
-          continue;
-        }
         if (e.pic) {
           pen.fillStyle = tube.hot;
           var y1 = Math.min(e.shown, e.h, (row.i + 1) * CH);
@@ -3598,6 +3647,7 @@ var skyDay = (function () {
     function air() { var last = buf[buf.length - 1]; if (last && last.s !== "") print(""); return 0; }      // an empty line under what a command printed
     function enter() {                 // the reader's own line; what they enter while a program runs waits its turn
       if (!powered) return;
+      if (splash) { inp.value = ""; begin(); return; }
       var v = inp.value;
       inp.value = "";
       queue.push(function () { commit(v); return 20; });
@@ -3650,9 +3700,9 @@ var skyDay = (function () {
       function head(s) { out.push(say(" " + s.toUpperCase(), undefined, 0, { bar: true })); }      // a heading: a lit bar across the screen
       function fail(s) { out.push(say(s), bell); }
       if (!cmd) return out;
-      if (name === "help" || name === "?") {
+      if (name === "help") {
         head("help");
-        ["menu         things to run", "tower        a game", "life fire plasma stars maze", "             things to watch", "woodies      a Woodie, in dots", "q            stop what runs", "", "ls           this desktop", "cat <name>   read a window", "open <name>  open a window", "theme        screen colours", "clear        clear the screen", "exit         close the terminal", "", "Tab finishes a name.", "Up arrow repeats a line."].forEach(function (s) { line(s); });
+        ["?            things to run", "tower        a game", "life fire plasma stars maze", "             things to watch", "woodies      a Woodie, in dots", "q            stop what runs", "", "ls           this desktop", "cat <name>   read a window", "open <name>  open a window", "theme        screen colours", "clear        clear the screen", "reboot       start again", "exit         close the terminal", "", "Tab finishes a name.", "Up arrow repeats a line."].forEach(function (s) { line(s); });
       } else if (name === "ls" || name === "dir" || name === "catalog" || name === "apps") {
         out.push(function () { busy(0, 400); return 60; });
         head("here");
@@ -3685,8 +3735,9 @@ var skyDay = (function () {
       else if (name === "whoami") line("A visitor. Welcome.");
       else if (name === "date") line(String(new Date()).replace(/ \(.*\)$/, ""));
       else if (name === "history") past.forEach(function (h, i) { line(("   " + (i + 1)).slice(-3) + "  " + h); });
-      else if (/^[1-9]$/.test(cmd) && MENU[cmd - 1]) return run(MENU[cmd - 1][0]);        // a number from the welcome
-      else if (name === "hello" || name === "hi" || name === "menu") out = out.concat(welcome());
+      else if (/^[1-9]$/.test(cmd) && MENU[cmd - 1]) return run(MENU[cmd - 1][0]);        // a number from the list
+      else if (name === "?" || name === "menu") out = out.concat(menu());
+      else if (name === "hello" || name === "hi") out = out.concat(welcome());
       else if (PROGRAMS[name]) out.push(start(name));
       else if (name === "run" || name === "maker") out = out.concat(mascot());
       else if (name === "list") ["10 REM MAKER", "20 GR", "30 FOR Y = 0 TO 13", "40 GOSUB 100: NEXT", "50 PRINT \"TRY IT\"", "60 END"].forEach(function (s) { line(s); });
@@ -3697,7 +3748,7 @@ var skyDay = (function () {
       } else if (name === "woodies" || name === "woodie") {   // not in help: for the reader who tries it
         out.push(function () { fetchWoodie(); busy(1, 900); return 450; }, loadPic);
       } else if (name === "exit" || name === "quit" || name === "bye") out.push(say(face("happy") + "Bye."), pause(320), function () { dismiss("terminal"); return 0; });
-      else if (name === "reboot") out.push(function () { boot(); auto("hello"); return 0; });
+      else if (name === "reboot" || name === "boot" || name === "restart") out.push(function () { boot(); return 0; });
       else if (NAMES[name] && name !== "terminal") out.push(say("Try: open " + name));       // a window's name alone
       else fail(face("cross") + "I don't know " + argv[0] + ". Try: help");
       return out;
@@ -3751,12 +3802,26 @@ var skyDay = (function () {
       return 0;
     }
 
-    function boot() {                  // start up: the first drive reads, the name comes up, then the prompt
+    function boot() {                  // start up: the loader is the whole screen, and the first drive reads while it loads
       stop(true); parked = [];
       clearTimeout(timer); timer = 0;
-      asking = false; typing = null; buf = []; scroll = 0;
-      queue = [pause(380), function () { busy(0, 1100); return 420; }, ready, pause(200)];
+      asking = false; typing = null; buf = []; scroll = 0; queue = []; inp.value = "";
+      var still = reduce.matches;
+      splash = { born: performance.now(), t: setTimeout(function () { if (log) log.textContent = "Chris Wallace, designer. Press Enter to start."; }, still ? 0 : LOAD) };
+      if (log) log.textContent = "Starting up.";
+      if (!still) busy(0, LOAD);
+      padKeys(null);
+      show();
+    }
+    function begin() {                 // a key or a press on the loader: the screen clears and the shell says hello
+      if (!splash || performance.now() - splash.born < 300) return;      // not the press that opened the window
+      clearTimeout(splash.t);
+      splash = null;
+      buf = []; scroll = 0;
+      padKeys(null);
+      queue = [pause(260)].concat(welcome(), [air, ready]);
       go();
+      show();
     }
     function power(on) {
       powered = on;
@@ -3764,11 +3829,11 @@ var skyDay = (function () {
       if (on) {
         layout();
         blinker = setInterval(function () { blink = !blink; if (asking && !queue.length) show(); }, 420);
-        mover = setInterval(function () { if (moving && !reduce.matches && !document.hidden && cv.offsetWidth) show(); }, 100);   // the banner moves while it is on the screen
+        mover = setInterval(function () { if (moving && !reduce.matches && !document.hidden && cv.offsetWidth) show(); }, 100);   // the loader moves while it is on the screen
         boot();
-        auto("hello");
       } else {                         // its window is closed: it is switched off, and starts fresh next time
         stop(true); parked = [];
+        if (splash) { clearTimeout(splash.t); splash = null; }
         clearTimeout(timer); timer = 0; queue = [];
         inp.value = "";
         leds.forEach(function (b) { b.classList.remove("is-busy"); });
@@ -3803,6 +3868,12 @@ var skyDay = (function () {
     inp.addEventListener("keydown", function (e) {
       if (!powered) return;
       var k = e.key;
+      if (splash) {                    // any key but a modifier, Tab or Escape leaves the loader, and does not go into the line
+        if (e.metaKey || e.altKey || e.ctrlKey || k === "Tab" || k === "Escape" || k === "Shift" || k === "CapsLock" || k === "Unidentified") return;
+        e.preventDefault(); e.stopPropagation();
+        begin();
+        return;
+      }
       if (prog) {                      // a program has the keys: none of them go into the line
         if (e.metaKey || e.altKey || (e.ctrlKey && k !== "c")) return;
         e.preventDefault(); e.stopPropagation();
@@ -3827,6 +3898,10 @@ var skyDay = (function () {
     document.addEventListener("keydown", function (e) {
       if (!powered || frontId !== "terminal" || e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return;
       var on = document.activeElement;
+      if (splash) {
+        if (on !== inp && !(on && /^(INPUT|TEXTAREA|BUTTON|A)$/.test(on.tagName)) && (e.key.length === 1 || e.key === "Enter")) { e.preventDefault(); inp.focus({ preventScroll: true }); begin(); }
+        return;
+      }
       if (prog && on !== inp && !(on && /^(INPUT|TEXTAREA)$/.test(on.tagName))) {
         if (e.key.length === 1 || /^(Arrow|Enter|Escape)/.test(e.key)) { e.preventDefault(); e.stopPropagation(); progKey(e.key); }
         return;
@@ -3852,7 +3927,7 @@ var skyDay = (function () {
       scroll = Math.max(0, drag.from + Math.round((e.touches[0].clientY - drag.y) / line));
       show();
     }, { passive: true });
-    // The mascot in the banner looks toward the pointer. A line of the welcome's list can be pressed: the machine
+    // The mascot in the loader looks toward the pointer. A line of the list of things to run can be pressed: the machine
     // types its command, as the keys under the screen do. A finger that presses one does not bring up the keyboard.
     document.addEventListener("pointermove", function (e) { ptr.x = e.clientX; ptr.at = performance.now(); }, { passive: true });
     function cmdAt(e) {
@@ -3864,6 +3939,7 @@ var skyDay = (function () {
     el.addEventListener("pointermove", function (e) { inp.style.cursor = cmdAt(e) ? "pointer" : ""; });
     el.addEventListener("pointerdown", function (e) {
       if (prog) { e.preventDefault(); progKey(" "); tap = { cmd: "", x: e.clientX, y: e.clientY }; return; }     // a press on the screen is the program's Space
+      if (splash) { begin(); tap = { cmd: "", x: e.clientX, y: e.clientY }; return; }                             // and the loader's any key; a finger does not bring up the keyboard
       var c = powered && cmdAt(e); tap = c ? { cmd: c, x: e.clientX, y: e.clientY } : null;
     });
     el.addEventListener("pointerup", function (e) {
@@ -4223,9 +4299,33 @@ var skyDay = (function () {
     var hall = win.querySelector(".hall"), list = win.querySelector(".hall-stages"), body = app.body;
     function stages() { return all(".stage", list); }
     function pad(side) { return parseFloat(getComputedStyle(body)["padding" + side]) || 0; }
+    // The piece being seen, and how far down its stage the top of the window is (as a part of the stage's height).
+    // A stage is as tall as the window, so when the window changes size (full screen and back, a resized browser)
+    // every stage above changes height and the same scroll would land on another piece. `pin` puts the piece that
+    // was being seen back where it was. `hold` keeps the scrolls that the new sizes cause from changing what was seen.
+    var seen = null, part = 0, hold = 0;
+    function note() {
+      if (performance.now() < hold) return;
+      var i = at();
+      seen = i < 0 ? null : stages()[i];
+      part = seen ? (body.getBoundingClientRect().top + pad("Top") - seen.getBoundingClientRect().top) / (seen.offsetHeight || 1) : 0;
+    }
+    function pin() {
+      if (!seen) return;
+      hold = performance.now() + 500;
+      settling = false;
+      var to = Math.round(body.scrollTop + seen.getBoundingClientRect().top - body.getBoundingClientRect().top - pad("Top") + part * seen.offsetHeight);
+      if (Math.abs(to - body.scrollTop) >= 1) body.scrollTop = to;
+    }
     function size() {
       if (!body.clientHeight) return;
+      function sizes() { return hall.style.getPropertyValue("--hall-h") + " " + hall.style.getPropertyValue("--hall-top"); }
+      var was = sizes();
       hall.style.setProperty("--hall-h", Math.max(320, body.clientHeight - pad("Top") - pad("Bottom")) + "px");
+      sizeTop();
+      if (sizes() !== was) pin();
+    }
+    function sizeTop() {
       // the opening is as tall as it takes for the top fifth of the first piece (72px at least) to show at the
       // window's lower edge, and its line sits in the middle of what is seen above that piece
       var first = stages()[0], art = first && first.querySelector(".stage-art");
@@ -4239,6 +4339,7 @@ var skyDay = (function () {
       for (var i = st.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = st[i]; st[i] = st[j]; st[j] = t; }
       st.forEach(function (el) { list.appendChild(el); });
       body.scrollTop = 0;
+      seen = null; part = 0;
     }
     function go(el) {
       if (!el) return;
@@ -4267,6 +4368,7 @@ var skyDay = (function () {
     var keys = all(".hall-key", win);
     keys.forEach(function (k) { k.addEventListener("click", function () { step(+k.getAttribute("data-by")); }); });
     function mark() {
+      note();
       var i = at(), last = stages().length - 1;
       keys[0].setAttribute("aria-disabled", i < 0 ? "true" : "false");
       keys[1].setAttribute("aria-disabled", i >= last && body.scrollTop + body.clientHeight >= body.scrollHeight - 4 ? "true" : "false");
@@ -4314,7 +4416,8 @@ var skyDay = (function () {
     hooks.open.collection = function () { deal(); size(); requestAnimationFrame(size); mark(); };
     hooks.show.collection = function (on) {
       var zb = win.querySelector(".win-zoom");
-      if (zb) { zb.setAttribute("aria-label", on ? "Put Collection back in its window" : "Show Collection on the whole screen"); zb.title = on ? "Leave full screen" : "Full screen"; }
+      if (zb) { zb.setAttribute("aria-label", on ? "Put Art Collection back in its window" : "Show Art Collection on the whole screen"); zb.title = on ? "Leave full screen" : "Full screen"; }
+      size();                           // at once, so the piece being seen is put back before the new size is painted
       requestAnimationFrame(size);
     };
     all(".post-loop", win).forEach(function (v) {
