@@ -13,7 +13,8 @@
 <meta property="og:url" content="https://chriswallace.net/">
 <meta property="og:title" content="Chris Wallace">
 <meta property="og:description" content="I design digital products that define new categories.">
-<meta property="og:image" content="https://chriswallace.net/assets/images/share.png">
+<meta property="og:image" content="https://chriswallace.net/assets/images/share-desktop.png">
+<meta property="og:image:alt" content="A window on a pixel sky: the pixel mascot, Chris Wallace, Designer and founder, and I design digital products that define new categories.">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -301,7 +302,6 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 [data-tone="paper"] .btn { box-shadow: 4px 4px 0 rgb(21 23 61 / 0.3); }
 [data-tone="paper"] .btn:active { box-shadow: 1px 1px 0 rgb(21 23 61 / 0.3); }
 [data-tone="paper"] .btn--quiet { background: #fff; color: var(--chrome-ink); }
-[data-tone="paper"] .gallery-sheet a { background: rgb(21 23 61 / 0.07); outline: 0; }   /* a place on the contact sheet, a little darker than the wall, like a piece in the feed */
 .win[data-tone="white"] .win-body { --surface: var(--deep); --ink-soft: #5b6078; background: #fff; color: var(--deep); scrollbar-color: #b8bccb #fff; }   /* the Collection: a white wall */
 [data-tone="white"] .doc a:active { color: #fff; }
 .win[data-tone="white"] .win-bar { color-scheme: light; --surface: #fff; --signal: var(--deep); --wash: #e6e9ff; }   /* its title bar is the wall's white with dark rules */
@@ -368,9 +368,19 @@ html:not(.js) .work .work-rail { display: block; margin-bottom: var(--s12); }
 .proj .doc h4 { margin-top: 0; }
 /* in Work, a job's name and a project's name stand out from the words under them: Chris found them too quiet at the body size */
 .work .job > .doc h3 { padding-top: 0; border-top: 0; font-size: var(--display-size); line-height: 1.35; }   /* no rule over a job's name or a project's: the space sets them apart */
-.work .proj .doc h4 { font-size: var(--title-size); line-height: 1.45; }
+/* A project's words are one block: its name in bold, run in to its paragraph. A job's words flow straight into its
+   first project's words, with the room of a paragraph between them; only pictures end a block. */
+.work .proj .doc h4 { display: inline; font: 700 var(--body-size)/var(--lead) var(--ui); }
+.work .proj .doc h4::after { content: "."; }
+.work .proj .doc h4 + p { display: inline; }
+.work .job > .doc + .proj, .win[data-show].is-zoomed .work .job > .doc + .proj { margin-top: var(--s4); }
 /* a project's notes: what it asked of Chris, in short lines, each with its label set in the small size on the left */
-.proj-notes { display: grid; gap: var(--s3); margin-top: var(--s8); }
+/* the notes on what a project asked of Chris are folded away under a small key, opened on a press */
+.proj-more summary { display: inline-flex; gap: var(--s2); font: 400 var(--label-size)/1.4 var(--ui); opacity: 0.7; cursor: pointer; list-style: none; }
+.proj-more summary::-webkit-details-marker { display: none; }
+.proj-more summary::before { content: "+"; }
+.proj-more[open] summary::before { content: "−"; }
+.proj-notes { display: grid; gap: var(--s3); margin-top: var(--s4); }
 .proj-notes > div { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: var(--s3); align-items: baseline; }
 .proj-notes dt { font: 400 var(--label-size)/1.4 var(--ui); text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.7; }
 .proj-notes dd { margin: 0; }
@@ -634,20 +644,15 @@ html:not(.js) .slot figcaption { display: none; }
 .model canvas.is-failed + figcaption { visibility: hidden; }
 
 /* ---------- Art: a feed of the pieces Chris made ---------- */
-.gallery-keys { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s4) !important; }
 .key { min-height: 32px; padding: 0 var(--s3); border: var(--line) solid currentColor; background: none; color: inherit; font: 400 var(--label-size)/1 var(--ui); text-transform: uppercase; letter-spacing: 0.04em; }
 .key[aria-pressed="true"] { background: var(--surface); color: var(--paper); border-color: var(--surface); }
 .key:active { background: var(--live); color: var(--deep); border-color: var(--live); }
-html:not(.js) .gallery-keys { display: none; }
 .feed-year { margin-top: var(--s24); }
 .feed-when { font: 700 var(--display-size)/1.2 var(--ui); }
 .feed-intro { max-width: 38rem; margin-top: var(--s4); text-wrap: pretty; }
 .post { margin-top: var(--s16); scroll-margin-top: var(--s4); }
-.post-head { display: flex; align-items: center; gap: var(--s2); font: 400 var(--label-size)/1 var(--ui); }
-.post-n { margin-left: auto; color: var(--ink-soft); }
-.post-ed { color: var(--ink-soft); }
 /* a piece is shown whole, in its own shape, on a flat ground: never cut to fit */
-.post-art { display: grid; place-items: center; margin-top: var(--s3); padding: var(--s4); background: rgb(21 23 61 / 0.07); }   /* a ground a little darker than the wall, with no outline */
+.post-art { display: grid; place-items: center; margin-top: 0; padding: var(--s4); background: rgb(21 23 61 / 0.07); }   /* a ground a little darker than the wall, with no outline */
 /* `--r` is the piece's own width over its height, so its place is kept before it loads */
 .post-art { --tall: min(34rem, 62vh); }
 .post-art > img, .post-art > video { display: block; width: min(100%, var(--wide, 100%), calc(var(--tall) * var(--r, 1))); height: auto; background: #000; }
@@ -658,30 +663,26 @@ html:not(.js) .gallery-keys { display: none; }
 .post-art--set figcaption { margin-top: var(--s2); font: 400 var(--label-size)/1.4 var(--ui); color: var(--ink-soft); text-align: center; text-wrap: balance; }
 @container (max-width: 30rem) { .post-art--set { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); } }
 .is-px { image-rendering: pixelated; }
-.post-title { margin-top: var(--s3); font: 700 var(--body-size)/var(--lead) var(--ui); }
-.post-cap { max-width: 38rem; margin-top: var(--s1); color: var(--ink-soft); text-wrap: pretty; }
-.post-foot { margin-top: var(--s2); font: 400 var(--label-size)/1.4 var(--ui); }
+/* the words under a piece are one block: its name run in, then a line about it, then its edition and links */
+.post-text { max-width: 38rem; margin-top: var(--s3); text-wrap: pretty; }
+.post-title { display: inline; font: 700 var(--body-size)/var(--lead) var(--ui); }
+.post-title::after { content: "."; }
+.post-cap { display: inline; color: var(--ink-soft); }
+.post-meta { white-space: nowrap; }
 .post-go { color: inherit; }
 .post.is-lit .post-art { outline: var(--line) solid var(--live); outline-offset: 3px; }
 /* the contact sheet: every piece small, in a grid; pressing one goes to its post */
-.gallery-sheet { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); gap: var(--s2); margin-top: var(--s6); }
-.gallery-sheet[hidden] { display: none; }
-.gallery-sheet a { position: relative; display: block; aspect-ratio: 1; background: rgb(255 255 255 / 0.05); outline: var(--line) solid rgb(255 255 255 / 0.16); }
-.gallery-sheet img { position: absolute; inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); object-fit: contain; }      /* the whole piece, small: never cut */
-.gallery.is-sheet .feed { display: none; }
 /* where the window is wide: one column in the middle of it, and each piece larger */
 @container (min-width: 48rem) {
   .gallery { max-width: 60rem; margin-inline: auto; }
   .gallery-head { margin-bottom: var(--s16); }
   .gallery-head > * { max-width: 44rem; }
-  .gallery-sheet { margin-top: 0; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); }
   .feed-year:first-child { margin-top: 0; }
   .post-art { --tall: min(46rem, 70vh); }
 }
 .win[data-show].is-zoomed .gallery { max-width: 64rem; margin: 0 auto; padding: var(--s12) var(--s8) calc(var(--s12) * 2); }
 .win[data-show].is-zoomed .gallery-head { max-width: none; margin-bottom: var(--s16); }
 .win[data-show].is-zoomed .gallery-head > * { max-width: 44rem; }
-.win[data-show].is-zoomed .gallery-sheet { margin-top: 0; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); }
 .win[data-show].is-zoomed .feed-year:first-child { margin-top: 0; }
 .win[data-show].is-zoomed .post-art { --tall: min(36rem, 62vh); --wide: 44rem; }   /* full screen, a piece stays a size to stand back from: Chris found it too large at the screen's full height */
 
@@ -690,26 +691,13 @@ html:not(.js) .gallery-keys { display: none; }
    piece whole in the middle of it and one small label under it. Nothing else is on the stage. There are no years and no
    counts: the pieces come in a new order each time the window opens, so the next one is a surprise. */
 .hall { --hall-h: 80vh; max-width: 48rem; margin: 0 auto; }
-/* The opening is a slide of its own: a line from a pioneer of computer art and Chris's own line in the middle of it,
-   and along its foot the first pieces of the feed, small, peeking up from under the window's lower edge. */
-.hall-head { display: flex; flex-direction: column; min-height: var(--hall-h); padding-top: var(--s6); text-align: center; }
-.hall-say { flex: 1; display: grid; place-content: center; justify-items: center; gap: var(--s8); padding: 0 var(--s2) var(--s8); }
+/* The opening is a slide of its own: a line from a pioneer of computer art, in the middle of the room above the first
+   piece. The script sets its height (`--hall-top`) so the top tenth of the first piece shows at the window's lower
+   edge, and its top padding (`--hall-off`) so the line sits in the middle of what is seen above that piece. */
+.hall-head { display: grid; place-content: center; justify-items: center; min-height: var(--hall-top, var(--hall-h)); padding: var(--hall-off, 0) var(--s2) 0; text-align: center; }
 .hall-quote { max-width: 30rem; margin: 0; }
 .hall-quote p { font: 700 var(--display-size)/1.4 var(--ui); text-wrap: balance; }
 .hall-quote footer { margin-top: var(--s3); font: 400 var(--label-size)/1.4 var(--ui); color: var(--ink-soft); }
-.hall-mine { max-width: 30rem; margin: 0; color: var(--ink-soft); text-wrap: balance; }
-/* the row is as tall as nine tenths of a piece's width and hides what falls under it; it reaches down through the
-   window's own padding (`--hall-foot`), so the pieces are cut by the window's edge */
-.hall-peek { --n: 5; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: var(--s3); align-items: start; aspect-ratio: calc(var(--n) / 0.9); margin-bottom: calc(var(--hall-foot, 0px) * -1); overflow: hidden; }
-.hall-peek:empty { display: none; }
-.peek { display: block; width: 100%; margin-top: var(--t, 0%); padding: 0; border: 0; background: none; translate: 0 130%; transition: translate 0.6s var(--ease-out) calc(var(--i, 0) * 70ms), transform var(--dur-base) var(--ease-out); }
-.hall-peek.is-in .peek { translate: 0 0; }
-.peek img { display: block; width: 100%; height: auto; aspect-ratio: var(--r, 1); box-shadow: 0 0 0 1px rgb(21 23 61 / 0.1); }     /* a faint edge, so a white piece shows on the white wall */
-.peek:nth-child(n+6) { display: none; }
-@container (min-width: 36rem) { .hall-peek { --n: 6; } .peek:nth-child(6) { display: block; } }
-@container (max-width: 36rem) { .hall-peek { --n: 4; margin-left: var(--s12); } .peek:nth-child(5) { display: none; } }     /* in a narrow window: four, clear of the two keys at the lower left */
-.win[data-show].is-zoomed .hall-peek { --n: 8; margin-inline: var(--s12); }     /* clear of the two keys at the lower left */
-.win[data-show].is-zoomed .peek:nth-child(n+6) { display: block; }
 .stage { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: var(--s3); min-height: var(--hall-h); padding: var(--s6) 0; }      /* the label sits close under its piece */
 .stage-art { display: grid; place-items: center; width: 100%; }
 /* the piece whole, in its own shape (`--r`), never cut to fit, as large as the stage allows with room for its label:
@@ -730,10 +718,8 @@ html:not(.js) .gallery-keys { display: none; }
 .stage-live { position: relative; width: min(100%, var(--wide, 100%), calc(var(--tall) * var(--r, 1))); aspect-ratio: var(--r, 1); }
 .stage-live > img { display: block; width: 100%; height: 100%; }
 .stage-live > iframe { position: absolute; inset: 0; display: block; width: 100%; height: 100%; border: 0; background: #fff; }     /* a piece whose page has no ground of its own sits on the window's white */
-.stage-label { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 2px var(--s2); max-width: 40rem; font: 400 var(--label-size)/1.5 var(--ui); text-align: center; color: var(--ink-soft); }
+.stage-label { max-width: 40rem; text-align: center; text-wrap: balance; color: var(--ink-soft); }     /* one line: the name, who made it and its edition */
 .stage-title { font-size: var(--body-size); color: var(--surface); text-decoration-line: underline; text-decoration-thickness: 0.07em; text-underline-offset: 0.16em; }      /* the title links to the piece on raster.art */
-.stage-ed { font-size: var(--body-size); color: var(--ink-soft); }
-.stage-who { flex: 0 0 100%; }
 .win[data-show].is-zoomed .hall { max-width: 72rem; padding: 0 var(--s8); }
 /* two keys at the window's lower left step from piece to piece, as the arrow keys do */
 .hall-keys { position: absolute; left: var(--s3); bottom: var(--s3); z-index: 1; display: flex; flex-direction: column; }
@@ -896,7 +882,6 @@ html:not(.js) .desk-icon { display: none; }
 
 /* a mouse: rows and keys answer the pointer */
 @media (hover: hover) and (pointer: fine) {
-  .peek:hover { transform: translateY(-8%); }     /* a peeking piece comes up a little under the pointer */
   .menu-list a:hover, .menu-list button:hover, .menu-list a:focus-visible, .menu-list button:focus-visible { background: var(--signal); color: var(--surface); }
   .doc a:hover { background: var(--signal); color: var(--surface); }
   .tile:hover .tile-arrow { transform: translate(6px, -6px); }
@@ -969,6 +954,7 @@ html:not(.js) .desk-icon { display: none; }
   .win-zoom { visibility: hidden; }
   .menu-wide { display: none; }      /* the Entangled pair is not shown on a phone */
   .win-body { padding: var(--s6) var(--pad) calc(var(--s12) + env(safe-area-inset-bottom)); }
+  #collection .win-body { padding-block: 0; }      /* a stage is exactly the window's height, so a piece in place is the only thing seen */
   .btn, .write { min-height: 44px; padding-inline: var(--s6); font-size: var(--body-size); }
   .doc > * + * { margin-top: var(--s4); }
   .doc > h2:not(:first-child), .doc h3 { margin-top: var(--s16); }
@@ -1020,7 +1006,6 @@ html:not(.js) .win-bar { cursor: default; }
   }
   .flies i { animation: none !important; }
   .js .slot-frames li { transition: none; }
-  .peek { translate: none; transition: none; }
 }
 </style>
 </head>
@@ -1281,10 +1266,12 @@ var skyDay = (function () {
               <div class="doc">
                 <h4>A visa portal for two audiences</h4>
                 <p>Applicants sent the wrong documents and could not tell where their case stood. I audited the first portal, interviewed the team, and redesigned it for applicants, their sponsoring employers and Plymouth’s staff, on a design system I built for it.</p>
-                <dl class="proj-notes">
-                  <div><dt>Flexed</dt><dd>Information design: legal requirements turned into plain, numbered steps.</dd></div>
-                  <div><dt>Deepened</dt><dd>Design systems: tokens for space, type and colour, with contrast checked for every pair.</dd></div>
-                </dl>
+                <details class="proj-more"><summary>What it asked of me</summary>
+                  <dl class="proj-notes">
+                    <div><dt>Flexed</dt><dd>Information design: legal requirements turned into plain, numbered steps.</dd></div>
+                    <div><dt>Deepened</dt><dd>Design systems: tokens for space, type and colour, with contrast checked for every pair.</dd></div>
+                  </dl>
+                </details>
               </div>
               <div class="job-plates">
                 <figure class="plate"><img src="assets/images/work/plymouth/dashboard.webp" alt="An applicant's dashboard: a petition tracker across the top, and a grid of onboarding tasks below, each with its state" width="1920" height="1080" loading="lazy" decoding="async"></figure>
@@ -1443,39 +1430,12 @@ var skyDay = (function () {
         <div class="gallery-head doc">
           <h2 class="doc-lead">In 2021 I started to make art on the blockchain.</h2>
           <p>These are the 20 pieces of mine that matter most to me, in the order I made them. The art I collect has a window of its own: the <a href="#collection">Collection</a>.</p>
-          <div class="gallery-keys" role="toolbar" aria-label="Show">
-            <button type="button" class="key gallery-sheet-key" aria-pressed="false">Contact sheet</button>
-            <button type="button" class="key gallery-shuffle">Shuffle</button>
-          </div>
         </div>
-        <ul class="gallery-sheet" aria-label="Contact sheet" hidden>
-            <li><a href="#art-retro-rarities" title="Retro Rarities"><img src="assets/images/art/wallace-retro-rarities-s.webp" alt="" loading="lazy" decoding="async"></a></li>
-            <li><a href="#art-infinite-perspective" title="Infinite Perspective"><img src="assets/images/art/wallace-infinite-perspective-s.webp" alt="" loading="lazy" decoding="async"></a></li>
-            <li><a href="#art-pixel-mountains" title="Pixel Mountains"><img src="assets/images/art/wallace-pixel-mountains-s.webp" alt="" loading="lazy" decoding="async"></a></li>
-            <li><a href="#art-joy-parade" title="Joy Parade"><img src="assets/images/art/wallace-joy-parade-s.webp" alt="" loading="lazy" decoding="async"></a></li>
-            <li><a href="#art-haleakala" title="Haleakalā"><img src="assets/images/art/wallace-haleakala-s.webp" alt="" loading="lazy" decoding="async"></a></li>
-            <li><a href="#art-mountain-majesty" title="Mountain Majesty"><img src="assets/images/art/wallace-mountain-majesty-s.webp" alt="" loading="lazy" decoding="async"></a></li>
-            <li><a href="#art-marslife" title="Mars//Life"><img src="assets/images/art/wallace-marslife-s.webp" alt="" loading="lazy" decoding="async"></a></li>
-            <li><a href="#art-fly-away-home" title="Fly Away Home"><img src="assets/images/art/wallace-fly-away-home-s.webp" alt="" loading="lazy" decoding="async"></a></li>
-            <li><a href="#art-fluid-mass" title="Fluid Mass"><img src="assets/images/art/wallace-fluid-mass-s.webp" alt="" loading="lazy" decoding="async"></a></li>
-            <li><a href="#art-01x16289000" title="01x16289000"><img src="assets/images/art/wallace-01x16289000-s.webp" alt="" loading="lazy" decoding="async"></a></li>
-            <li><a href="#art-04x7680000" title="04x7680000"><img src="assets/images/art/wallace-04x7680000-s.webp" alt="" loading="lazy" decoding="async"></a></li>
-            <li><a href="#art-05x7680000" title="05x7680000"><img src="assets/images/art/wallace-05x7680000-s.webp" alt="" loading="lazy" decoding="async"></a></li>
-            <li><a href="#art-cube-xtz" title="cube.xtz"><img src="assets/images/art/wallace-cube-xtz-s.webp" alt="" loading="lazy" decoding="async"></a></li>
-            <li><a href="#art-fluid-mass-se" title="Fluid Mass [SE]"><img src="assets/images/art/wallace-fluid-mass-se-s.webp" alt="" loading="lazy" decoding="async"></a></li>
-            <li><a href="#art-chaos-theory-001" title="Chaos Theory 001"><img src="assets/images/art/wallace-chaos-theory-001-s.webp" alt="" loading="lazy" decoding="async"></a></li>
-            <li><a href="#art-elrondur" title="Elrondur"><img src="assets/images/art/wallace-elrondur-s.webp" alt="" loading="lazy" decoding="async"></a></li>
-            <li><a href="#art-chaos-theory-002" title="Chaos Theory 002"><img src="assets/images/art/wallace-chaos-theory-002-s.webp" alt="" loading="lazy" decoding="async"></a></li>
-            <li><a href="#art-interplay-oe-1" title="Interplay OE 1"><img src="assets/images/art/wallace-interplay-oe-1-s.webp" alt="" loading="lazy" decoding="async"></a></li>
-            <li><a href="#art-interplay-oe-2" title="Interplay OE 2"><img src="assets/images/art/wallace-interplay-oe-2-s.webp" alt="" loading="lazy" decoding="async"></a></li>
-            <li><a href="#art-interplay-oe-3" title="Interplay OE 3"><img src="assets/images/art/wallace-interplay-oe-3-s.webp" alt="" loading="lazy" decoding="async"></a></li>
-        </ul>
         <div class="feed">
           <section class="feed-year" id="art-2021" aria-labelledby="art-2021-h">
             <h3 class="feed-when" id="art-2021-h">2021</h3>
             <p class="feed-intro">My first pieces were Retro Rarities, on Foundation in March 2021. Then I put my photographs on hic et nunc, a market on Tezos.</p>
             <article class="post" id="art-retro-rarities" aria-labelledby="art-retro-rarities-t">
-              <p class="post-head"><span class="post-n">01 / 20</span></p>
               <div class="post-art post-art--set">
                 <figure><video class="post-loop" src="assets/video/art/wallace-retro-rarities.mp4" data-poster="assets/images/art/wallace-retro-rarities.webp" muted loop playsinline preload="none" style="--r: 1" width="960" height="960" aria-label="A Sigma T-120 video tape box with stripes of yellow, orange and red, on black"></video><figcaption>Sigma // No. 1</figcaption></figure>
                 <figure><video class="post-loop" src="assets/video/art/wallace-retro-rarities-tancam.mp4" data-poster="assets/images/art/wallace-retro-rarities-tancam.webp" muted loop playsinline preload="none" style="--r: 1" width="960" height="960" aria-label="A Tancam 120 video cassette box, dark with a grid and stripes of orange, yellow, red and teal, on black"></video><figcaption>Tancam // No. 2</figcaption></figure>
@@ -1484,149 +1444,90 @@ var skyDay = (function () {
                 <figure><video class="post-loop" src="assets/video/art/wallace-retro-rarities-walkman-black.mp4" data-poster="assets/images/art/wallace-retro-rarities-walkman-black.webp" muted loop playsinline preload="none" style="--r: 1" width="960" height="960" aria-label="A red Sony Walkman WM-2 stereo cassette player, on black"></video><figcaption>Walkman WM-2 // No. 4</figcaption></figure>
                 <figure><video class="post-loop" src="assets/video/art/wallace-retro-rarities-game-boy.mp4" data-poster="assets/images/art/wallace-retro-rarities-game-boy.webp" muted loop playsinline preload="none" style="--r: 1" width="960" height="960" aria-label="A Game Boy painted in swirls of deep blue with yellow lines, on black"></video><figcaption>Custom Painted Game Boy // No. 5</figcaption></figure>
               </div>
-              <h4 class="post-title" id="art-retro-rarities-t">Retro Rarities</h4>
-              <p class="post-cap">The six pieces of my Retro Rarities collection. “The Message is the Medium.”</p>
-              <p class="post-foot"><a class="post-go" href="https://www.raster.art/artwork/retro-rarities-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></p>
+              <div class="post-text"><h4 class="post-title" id="art-retro-rarities-t">Retro Rarities</h4> <p class="post-cap">The six pieces of my Retro Rarities collection. “The Message is the Medium.” <span class="post-meta"><a class="post-go" href="https://www.raster.art/artwork/retro-rarities-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></span></p></div>
             </article>
             <article class="post" id="art-infinite-perspective" aria-labelledby="art-infinite-perspective-t">
-              <p class="post-head"><span class="post-ed">1/1</span><span class="post-n">02 / 20</span></p>
               <figure class="post-art"><img src="assets/images/art/wallace-infinite-perspective.webp" alt="Ridges of brown mountains under a band of cloud and a deep blue sky, seen from a plane" style="--r: 0.6657" width="932" height="1400" loading="lazy" decoding="async"></figure>
-              <h4 class="post-title" id="art-infinite-perspective-t">Infinite Perspective</h4>
-              <p class="post-cap">Five miles above the Earth, I looked out to find an endless horizon and mountains rising into the air.</p>
-              <p class="post-foot"><a class="post-go" href="https://www.raster.art/artwork/infinite-perspective-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></p>
+              <div class="post-text"><h4 class="post-title" id="art-infinite-perspective-t">Infinite Perspective</h4> <p class="post-cap">Five miles above the Earth, I looked out to find an endless horizon and mountains rising into the air. <span class="post-meta">1/1 · <a class="post-go" href="https://www.raster.art/artwork/infinite-perspective-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></span></p></div>
             </article>
             <article class="post" id="art-pixel-mountains" aria-labelledby="art-pixel-mountains-t">
-              <p class="post-head"><span class="post-ed">Edition of 500</span><span class="post-n">03 / 20</span></p>
               <figure class="post-art"><img src="assets/images/art/wallace-pixel-mountains.webp" alt="Snowy mountains over a green valley under blue sky and clouds, in coarse pixels" style="--r: 0.7507" width="768" height="1023" loading="lazy" decoding="async"></figure>
-              <h4 class="post-title" id="art-pixel-mountains-t">Pixel Mountains</h4>
-              <p class="post-cap">A photograph I took in Jackson Hole, Wyoming, made into pixels for the #OBJKT4OBJKT weekend.</p>
-              <p class="post-foot"><a class="post-go" href="https://www.raster.art/artwork/pixel-mountains-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></p>
+              <div class="post-text"><h4 class="post-title" id="art-pixel-mountains-t">Pixel Mountains</h4> <p class="post-cap">A photograph I took in Jackson Hole, Wyoming, made into pixels for the #OBJKT4OBJKT weekend. <span class="post-meta">Edition of 500 · <a class="post-go" href="https://www.raster.art/artwork/pixel-mountains-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></span></p></div>
             </article>
             <article class="post" id="art-joy-parade" aria-labelledby="art-joy-parade-t">
-              <p class="post-head"><span class="post-ed">1/1</span><span class="post-n">04 / 20</span></p>
               <figure class="post-art"><img src="assets/images/art/wallace-joy-parade.webp" alt="A performer in a tall yellow and blue headdress and a red and white striped skirt waves in a parade" style="--r: 1.3333" width="1400" height="1050" loading="lazy" decoding="async"></figure>
-              <h4 class="post-title" id="art-joy-parade-t">Joy Parade</h4>
-              <p class="post-cap">A performer in a parade in 2017, waving to children along the street as she walked by.</p>
-              <p class="post-foot"><a class="post-go" href="https://www.raster.art/artwork/joy-parade-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></p>
+              <div class="post-text"><h4 class="post-title" id="art-joy-parade-t">Joy Parade</h4> <p class="post-cap">A performer in a parade in 2017, waving to children along the street as she walked by. <span class="post-meta">1/1 · <a class="post-go" href="https://www.raster.art/artwork/joy-parade-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></span></p></div>
             </article>
             <article class="post" id="art-haleakala" aria-labelledby="art-haleakala-t">
-              <p class="post-head"><span class="post-ed">Edition of 12</span><span class="post-n">05 / 20</span></p>
               <figure class="post-art"><img src="assets/images/art/wallace-haleakala.webp" alt="The dark ridge of a mountain under a white sky, in black and white with a dark frame" style="--r: 0.6663" width="681" height="1022" loading="lazy" decoding="async"></figure>
-              <h4 class="post-title" id="art-haleakala-t">Haleakalā</h4>
-              <p class="post-cap">From the peak of Haleakalā, an extinct volcano on Maui, in March 2020.</p>
-              <p class="post-foot"><a class="post-go" href="https://www.raster.art/artwork/haleakala-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></p>
+              <div class="post-text"><h4 class="post-title" id="art-haleakala-t">Haleakalā</h4> <p class="post-cap">From the peak of Haleakalā, an extinct volcano on Maui, in March 2020. <span class="post-meta">Edition of 12 · <a class="post-go" href="https://www.raster.art/artwork/haleakala-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></span></p></div>
             </article>
             <article class="post" id="art-mountain-majesty" aria-labelledby="art-mountain-majesty-t">
-              <p class="post-head"><span class="post-ed">Edition of 25</span><span class="post-n">06 / 20</span></p>
               <figure class="post-art"><img src="assets/images/art/wallace-mountain-majesty.webp" alt="A field of red brush in front of a line of snowy mountains and blue sky with clouds" style="--r: 1.5005" width="1400" height="933" loading="lazy" decoding="async"></figure>
-              <h4 class="post-title" id="art-mountain-majesty-t">Mountain Majesty</h4>
-              <p class="post-cap">An infrared photograph from Jackson Hole, Wyoming.</p>
-              <p class="post-foot"><a class="post-go" href="https://www.raster.art/artwork/mountain-majesty-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></p>
+              <div class="post-text"><h4 class="post-title" id="art-mountain-majesty-t">Mountain Majesty</h4> <p class="post-cap">An infrared photograph from Jackson Hole, Wyoming. <span class="post-meta">Edition of 25 · <a class="post-go" href="https://www.raster.art/artwork/mountain-majesty-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></span></p></div>
             </article>
             <article class="post" id="art-marslife" aria-labelledby="art-marslife-t">
-              <p class="post-head"><span class="post-ed">Edition of 22</span><span class="post-n">07 / 20</span></p>
               <figure class="post-art"><img src="assets/images/art/wallace-marslife.webp" alt="Red plants among pale rocks under a teal slope, in a dark frame" style="--r: 0.6667" width="680" height="1020" loading="lazy" decoding="async"></figure>
-              <h4 class="post-title" id="art-marslife-t">Mars//Life</h4>
-              <p class="post-cap">What might life look like on Mars?</p>
-              <p class="post-foot"><a class="post-go" href="https://www.raster.art/artwork/marslife-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></p>
+              <div class="post-text"><h4 class="post-title" id="art-marslife-t">Mars//Life</h4> <p class="post-cap">What might life look like on Mars? <span class="post-meta">Edition of 22 · <a class="post-go" href="https://www.raster.art/artwork/marslife-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></span></p></div>
             </article>
             <article class="post" id="art-fly-away-home" aria-labelledby="art-fly-away-home-t">
-              <p class="post-head"><span class="post-ed">Edition of 10</span><span class="post-n">08 / 20</span></p>
               <figure class="post-art"><img src="assets/images/art/wallace-fly-away-home.webp" alt="A blurred brown hillside under a band of white cloud and a blue sky" style="--r: 0.75" width="1050" height="1400" loading="lazy" decoding="async"></figure>
-              <h4 class="post-title" id="art-fly-away-home-t">Fly Away Home</h4>
-              <p class="post-cap">A long exposure, taken as we drove up the side of Haleakalā.</p>
-              <p class="post-foot"><a class="post-go" href="https://www.raster.art/artwork/fly-away-home-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></p>
+              <div class="post-text"><h4 class="post-title" id="art-fly-away-home-t">Fly Away Home</h4> <p class="post-cap">A long exposure, taken as we drove up the side of Haleakalā. <span class="post-meta">Edition of 10 · <a class="post-go" href="https://www.raster.art/artwork/fly-away-home-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></span></p></div>
             </article>
             <article class="post" id="art-fluid-mass" aria-labelledby="art-fluid-mass-t">
-              <p class="post-head"><span class="post-ed">Edition of 200</span><span class="post-n">09 / 20</span></p>
               <figure class="post-art"><video class="post-loop" data-sound src="assets/video/art/wallace-fluid-mass-sound.mp4" data-poster="assets/images/art/wallace-fluid-mass.webp" muted loop playsinline preload="none" style="--r: 1" width="960" height="960" aria-label="A black sphere turns and ripples in a pale space"></video></figure>
-              <h4 class="post-title" id="art-fluid-mass-t">Fluid Mass</h4>
-              <p class="post-cap">An audiovisual piece made with @dominosmusic.</p>
-              <p class="post-foot"><a class="post-go" href="https://www.raster.art/artwork/fluid-mass-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></p>
+              <div class="post-text"><h4 class="post-title" id="art-fluid-mass-t">Fluid Mass</h4> <p class="post-cap">An audiovisual piece made with @dominosmusic. <span class="post-meta">Edition of 200 · <a class="post-go" href="https://www.raster.art/artwork/fluid-mass-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></span></p></div>
             </article>
             <article class="post" id="art-01x16289000" aria-labelledby="art-01x16289000-t">
-              <p class="post-head"><span class="post-ed">1/1</span><span class="post-n">10 / 20</span></p>
               <figure class="post-art"><img src="assets/images/art/wallace-01x16289000.webp" alt="Streaks of red, cyan, yellow and white light break up across a dark ground" style="--r: 0.7521" width="1053" height="1400" loading="lazy" decoding="async"></figure>
-              <h4 class="post-title" id="art-01x16289000-t">01x16289000</h4>
-              <p class="post-cap">A generative pixel painting from a photograph of a city at night by Omar Ibrahim.</p>
-              <p class="post-foot"><a class="post-go" href="https://www.raster.art/artwork/01x16289000-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></p>
+              <div class="post-text"><h4 class="post-title" id="art-01x16289000-t">01x16289000</h4> <p class="post-cap">A generative pixel painting from a photograph of a city at night by Omar Ibrahim. <span class="post-meta">1/1 · <a class="post-go" href="https://www.raster.art/artwork/01x16289000-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></span></p></div>
             </article>
             <article class="post" id="art-04x7680000" aria-labelledby="art-04x7680000-t">
-              <p class="post-head"><span class="post-ed">1/1</span><span class="post-n">11 / 20</span></p>
               <figure class="post-art"><img src="assets/images/art/wallace-04x7680000.webp" alt="Soft strokes of pink, white, teal and black twist across the whole piece" style="--r: 0.75" width="1050" height="1400" loading="lazy" decoding="async"></figure>
-              <h4 class="post-title" id="art-04x7680000-t">04x7680000</h4>
-              <p class="post-cap">I fed a photograph into Houdini and recorded the trails of particles as they bounced around it.</p>
-              <p class="post-foot"><a class="post-go" href="https://www.raster.art/artwork/04x7680000-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></p>
+              <div class="post-text"><h4 class="post-title" id="art-04x7680000-t">04x7680000</h4> <p class="post-cap">I fed a photograph into Houdini and recorded the trails of particles as they bounced around it. <span class="post-meta">1/1 · <a class="post-go" href="https://www.raster.art/artwork/04x7680000-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></span></p></div>
             </article>
             <article class="post" id="art-05x7680000" aria-labelledby="art-05x7680000-t">
-              <p class="post-head"><span class="post-ed">1/1</span><span class="post-n">12 / 20</span></p>
               <figure class="post-art"><img src="assets/images/art/wallace-05x7680000.webp" alt="Strokes of magenta, red, white and dark teal twist across the whole piece" style="--r: 0.75" width="1050" height="1400" loading="lazy" decoding="async"></figure>
-              <h4 class="post-title" id="art-05x7680000-t">05x7680000</h4>
-              <p class="post-cap">The next piece in the same series: particle trails drawn from a photograph.</p>
-              <p class="post-foot"><a class="post-go" href="https://www.raster.art/artwork/05x7680000-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></p>
+              <div class="post-text"><h4 class="post-title" id="art-05x7680000-t">05x7680000</h4> <p class="post-cap">The next piece in the same series: particle trails drawn from a photograph. <span class="post-meta">1/1 · <a class="post-go" href="https://www.raster.art/artwork/05x7680000-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></span></p></div>
             </article>
             <article class="post" id="art-cube-xtz" aria-labelledby="art-cube-xtz-t">
-              <p class="post-head"><span class="post-n">13 / 20</span></p>
               <figure class="post-art"><img src="assets/images/art/wallace-cube-xtz.webp" alt="Thousands of small grey and white cubes swirl into a dark curve" style="--r: 1" width="1400" height="1400" loading="lazy" decoding="async"></figure>
-              <h4 class="post-title" id="art-cube-xtz-t">cube.xtz</h4>
-              <p class="post-cap">A swarm of cubes.</p>
-              <p class="post-foot"><a class="post-go" href="https://www.raster.art/artwork/cubextz-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></p>
+              <div class="post-text"><h4 class="post-title" id="art-cube-xtz-t">cube.xtz</h4> <p class="post-cap">A swarm of cubes. <span class="post-meta"><a class="post-go" href="https://www.raster.art/artwork/cubextz-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></span></p></div>
             </article>
             <article class="post" id="art-fluid-mass-se" aria-labelledby="art-fluid-mass-se-t">
-              <p class="post-head"><span class="post-ed">1/1</span><span class="post-n">14 / 20</span></p>
               <figure class="post-art"><video class="post-loop" data-sound src="assets/video/art/wallace-fluid-mass-se-sound.mp4" data-poster="assets/images/art/wallace-fluid-mass-se.webp" muted loop playsinline preload="none" style="--r: 1" width="960" height="960" aria-label="A purple sphere turns and ripples on a pale blue ground"></video></figure>
-              <h4 class="post-title" id="art-fluid-mass-se-t">Fluid Mass [SE]</h4>
-              <p class="post-cap">A special edition of Fluid Mass, made with Domino for its top collector.</p>
-              <p class="post-foot"><a class="post-go" href="https://www.raster.art/artwork/fluid-mass-se-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></p>
+              <div class="post-text"><h4 class="post-title" id="art-fluid-mass-se-t">Fluid Mass [SE]</h4> <p class="post-cap">A special edition of Fluid Mass, made with Domino for its top collector. <span class="post-meta">1/1 · <a class="post-go" href="https://www.raster.art/artwork/fluid-mass-se-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></span></p></div>
             </article>
           </section>
           <section class="feed-year" id="art-2022" aria-labelledby="art-2022-h">
             <h3 class="feed-when" id="art-2022-h">2022</h3>
             <article class="post" id="art-chaos-theory-001" aria-labelledby="art-chaos-theory-001-t">
-              <p class="post-head"><span class="post-ed">Edition of 30</span><span class="post-n">15 / 20</span></p>
               <figure class="post-art"><img src="assets/images/art/wallace-chaos-theory-001.webp" alt="A swirl of purple, white and black particles on a pale grey ground" style="--r: 0.6" width="840" height="1400" loading="lazy" decoding="async"></figure>
-              <h4 class="post-title" id="art-chaos-theory-001-t">Chaos Theory 001</h4>
-              <p class="post-cap">A particle simulation of cubes. A small change in the numbers gives a very different result.</p>
-              <p class="post-foot"><a class="post-go" href="https://www.raster.art/artwork/chaos-theory-001-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></p>
+              <div class="post-text"><h4 class="post-title" id="art-chaos-theory-001-t">Chaos Theory 001</h4> <p class="post-cap">A particle simulation of cubes. A small change in the numbers gives a very different result. <span class="post-meta">Edition of 30 · <a class="post-go" href="https://www.raster.art/artwork/chaos-theory-001-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></span></p></div>
             </article>
             <article class="post" id="art-elrondur" aria-labelledby="art-elrondur-t">
-              <p class="post-head"><span class="post-ed">1/1</span><span class="post-n">16 / 20</span></p>
               <figure class="post-art"><img src="assets/images/art/wallace-elrondur.webp" alt="Soft orange spheres float and overlap in an orange space" style="--r: 1" width="1400" height="1400" loading="lazy" decoding="async"></figure>
-              <h4 class="post-title" id="art-elrondur-t">Elrondur</h4>
-              <p class="post-cap">Structures floating in the negative space between.</p>
-              <p class="post-foot"><a class="post-go" href="https://www.raster.art/artwork/elrondur-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></p>
+              <div class="post-text"><h4 class="post-title" id="art-elrondur-t">Elrondur</h4> <p class="post-cap">Structures floating in the negative space between. <span class="post-meta">1/1 · <a class="post-go" href="https://www.raster.art/artwork/elrondur-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></span></p></div>
             </article>
             <article class="post" id="art-chaos-theory-002" aria-labelledby="art-chaos-theory-002-t">
-              <p class="post-head"><span class="post-ed">Edition of 4</span><span class="post-n">17 / 20</span></p>
               <figure class="post-art"><img src="assets/images/art/wallace-chaos-theory-002.webp" alt="Grey and white particles fold into waves and loops on a dark ground" style="--r: 0.6" width="840" height="1400" loading="lazy" decoding="async"></figure>
-              <h4 class="post-title" id="art-chaos-theory-002-t">Chaos Theory 002</h4>
-              <p class="post-cap">The same simulation of cubes, with the numbers changed, and a very different result.</p>
-              <p class="post-foot"><a class="post-go" href="https://www.raster.art/artwork/chaos-theory-002-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></p>
+              <div class="post-text"><h4 class="post-title" id="art-chaos-theory-002-t">Chaos Theory 002</h4> <p class="post-cap">The same simulation of cubes, with the numbers changed, and a very different result. <span class="post-meta">Edition of 4 · <a class="post-go" href="https://www.raster.art/artwork/chaos-theory-002-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></span></p></div>
             </article>
           </section>
           <section class="feed-year" id="art-2023" aria-labelledby="art-2023-h">
             <h3 class="feed-when" id="art-2023-h">2023</h3>
             <p class="feed-intro">Then I began to write code for my own pieces, with GPT-4 beside me.</p>
             <article class="post" id="art-interplay-oe-1" aria-labelledby="art-interplay-oe-1-t">
-              <p class="post-head"><span class="post-ed">Open edition</span><span class="post-n">18 / 20</span></p>
               <figure class="post-art"><img src="assets/images/art/wallace-interplay-oe-1.webp" alt="Flat shapes of orange, yellow and black on a navy corner" style="--r: 0.7071" width="990" height="1400" loading="lazy" decoding="async"></figure>
-              <h4 class="post-title" id="art-interplay-oe-1-t">Interplay OE 1</h4>
-              <p class="post-cap">GPT-4 wrote the code. I prompted it, edited it and chose the outputs.</p>
-              <p class="post-foot"><a class="post-go" href="https://www.raster.art/token/ethereum/0xbb031a71af49dc92bd1944b78ef62c11aefac9dd/1" target="_blank" rel="noopener">See it on raster</a></p>
+              <div class="post-text"><h4 class="post-title" id="art-interplay-oe-1-t">Interplay OE 1</h4> <p class="post-cap">GPT-4 wrote the code. I prompted it, edited it and chose the outputs. <span class="post-meta">Open edition · <a class="post-go" href="https://www.raster.art/token/ethereum/0xbb031a71af49dc92bd1944b78ef62c11aefac9dd/1" target="_blank" rel="noopener">See it on raster</a></span></p></div>
             </article>
             <article class="post" id="art-interplay-oe-2" aria-labelledby="art-interplay-oe-2-t">
-              <p class="post-head"><span class="post-ed">Open edition</span><span class="post-n">19 / 20</span></p>
               <figure class="post-art"><img src="assets/images/art/wallace-interplay-oe-2.webp" alt="Thousands of small dots of red, orange, green and black fill a pale page" style="--r: 0.7071" width="990" height="1400" loading="lazy" decoding="async"></figure>
-              <h4 class="post-title" id="art-interplay-oe-2-t">Interplay OE 2</h4>
-              <p class="post-cap">Shapes from equations, some filled and some outlined in dots, under a grain like paper.</p>
-              <p class="post-foot"><a class="post-go" href="https://www.raster.art/token/ethereum/0xbb031a71af49dc92bd1944b78ef62c11aefac9dd/7" target="_blank" rel="noopener">See it on raster</a></p>
+              <div class="post-text"><h4 class="post-title" id="art-interplay-oe-2-t">Interplay OE 2</h4> <p class="post-cap">Shapes from equations, some filled and some outlined in dots, under a grain like paper. <span class="post-meta">Open edition · <a class="post-go" href="https://www.raster.art/token/ethereum/0xbb031a71af49dc92bd1944b78ef62c11aefac9dd/7" target="_blank" rel="noopener">See it on raster</a></span></p></div>
             </article>
             <article class="post" id="art-interplay-oe-3" aria-labelledby="art-interplay-oe-3-t">
-              <p class="post-head"><span class="post-ed">Open edition</span><span class="post-n">20 / 20</span></p>
               <figure class="post-art"><img src="assets/images/art/wallace-interplay-oe-3.webp" alt="Soft shapes of yellow, blue, orange and black under a heavy grain" style="--r: 0.6057" width="848" height="1400" loading="lazy" decoding="async"></figure>
-              <h4 class="post-title" id="art-interplay-oe-3-t">Interplay OE 3</h4>
-              <p class="post-cap">The next version of the code, with 100% more noise.</p>
-              <p class="post-foot"><a class="post-go" href="https://www.raster.art/token/ethereum/0xbb031a71af49dc92bd1944b78ef62c11aefac9dd/8" target="_blank" rel="noopener">See it on raster</a> · <a class="post-go" href="#interplay">Draw a new Interplay</a></p>
+              <div class="post-text"><h4 class="post-title" id="art-interplay-oe-3-t">Interplay OE 3</h4> <p class="post-cap">The next version of the code, with 100% more noise. <span class="post-meta">Open edition · <a class="post-go" href="https://www.raster.art/token/ethereum/0xbb031a71af49dc92bd1944b78ef62c11aefac9dd/8" target="_blank" rel="noopener">See it on raster</a> · <a class="post-go" href="#interplay">Draw a new Interplay</a></span></p></div>
             </article>
           </section>
         </div>
@@ -1639,160 +1540,156 @@ var skyDay = (function () {
     <div class="win-body">
       <div class="hall">
         <header class="hall-head">
-          <div class="hall-say">
-            <blockquote class="hall-quote"><p>“I have no regrets. My life is squares, triangles, lines.”</p><footer>Vera Molnár, 2018</footer></blockquote>
-            <p class="hall-mine">I collect art to avoid facing reality.</p>
-          </div>
-          <div class="hall-peek"></div>
+          <blockquote class="hall-quote"><p>“I have no regrets. My life is squares, triangles, lines.”</p><footer>Vera Molnár, 2018</footer></blockquote>
         </header>
         <div class="hall-stages">
           <article class="stage" id="art-vanhoutte-ward-99" aria-labelledby="art-vanhoutte-ward-99-t">
               <figure class="stage-art"><img class="" src="assets/images/art/vanhoutte-ward-99.webp" alt="A tower of small white, purple and red blocks rises on a black ground" style="--r: 1" width="1400" height="1400" loading="lazy" decoding="async"></figure>
-              <p class="stage-label"><a class="stage-title" id="art-vanhoutte-ward-99-t" href="https://www.raster.art/artwork/ward-99-by-frederik-vanhoutte" target="_blank" rel="noopener">Ward 99</a> <span class="stage-ed">Edition of 10</span><span class="stage-who">Frederik Vanhoutte</span></p>
+              <p class="stage-label"><a class="stage-title" id="art-vanhoutte-ward-99-t" href="https://www.raster.art/artwork/ward-99-by-frederik-vanhoutte" target="_blank" rel="noopener">Ward 99</a> <span class="stage-who">by Frederik Vanhoutte</span> <span class="stage-ed">· Edition of 10</span></p>
           </article>
           <article class="stage" id="art-deslauriers-ranges02" aria-labelledby="art-deslauriers-ranges02-t">
               <figure class="stage-art"><video class="post-loop is-px" src="assets/video/art/deslauriers-ranges02.mp4" data-poster="assets/images/art/deslauriers-ranges02.webp" muted loop playsinline preload="none" style="--r: 1" width="1024" height="1024" aria-label="A loop of black lines on red-orange that rise into a range of peaks"></video></figure>
-              <p class="stage-label"><a class="stage-title" id="art-deslauriers-ranges02-t" href="https://www.raster.art/artwork/ranges02-by-matt-deslauriers" target="_blank" rel="noopener">RANGES02</a> <span class="stage-ed">Edition of 50</span><span class="stage-who">Matt DesLauriers</span></p>
+              <p class="stage-label"><a class="stage-title" id="art-deslauriers-ranges02-t" href="https://www.raster.art/artwork/ranges02-by-matt-deslauriers" target="_blank" rel="noopener">RANGES02</a> <span class="stage-who">by Matt DesLauriers</span> <span class="stage-ed">· Edition of 50</span></p>
           </article>
           <article class="stage" id="art-strauss-colors-of-the-rockies" aria-labelledby="art-strauss-colors-of-the-rockies-t">
               <figure class="stage-art"><img class="" src="assets/images/art/strauss-colors-of-the-rockies.webp" alt="Aspens in orange and gold below grey peaks and a lake, in Rocky Mountain National Park" style="--r: 0.8" width="1120" height="1400" loading="lazy" decoding="async"></figure>
-              <p class="stage-label"><a class="stage-title" id="art-strauss-colors-of-the-rockies-t" href="https://www.raster.art/token/ethereum/0x495f947276749ce646f68ac8c248420045cb7b5e/101111490258408939254544205357255046878941167446700691935148845092392423915620" target="_blank" rel="noopener">Colors of the Rockies</a> <span class="stage-ed">Edition of 100</span><span class="stage-who">Ben Strauss</span></p>
+              <p class="stage-label"><a class="stage-title" id="art-strauss-colors-of-the-rockies-t" href="https://www.raster.art/token/ethereum/0x495f947276749ce646f68ac8c248420045cb7b5e/101111490258408939254544205357255046878941167446700691935148845092392423915620" target="_blank" rel="noopener">Colors of the Rockies</a> <span class="stage-who">by Ben Strauss</span> <span class="stage-ed">· Edition of 100</span></p>
           </article>
           <article class="stage" id="art-eboy-px-msk-s02" aria-labelledby="art-eboy-px-msk-s02-t">
               <figure class="stage-art"><img class="is-px" src="assets/images/art/eboy-px-msk-s02.webp" alt="A pixel drawing of a tall, ornate tower with a red star at its top" style="--r: 0.4615" width="576" height="1248" loading="lazy" decoding="async"></figure>
-              <p class="stage-label"><a class="stage-title" id="art-eboy-px-msk-s02-t" href="https://www.raster.art/token/tezos/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/179328" target="_blank" rel="noopener">PX MSK S02</a> <span class="stage-ed">Edition of 24</span><span class="stage-who">eBoy</span></p>
+              <p class="stage-label"><a class="stage-title" id="art-eboy-px-msk-s02-t" href="https://www.raster.art/token/tezos/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/179328" target="_blank" rel="noopener">PX MSK S02</a> <span class="stage-who">by eBoy</span> <span class="stage-ed">· Edition of 24</span></p>
           </article>
           <article class="stage" id="art-moore-snow-days-nyc-31" aria-labelledby="art-moore-snow-days-nyc-31-t">
               <figure class="stage-art"><img class="" src="assets/images/art/moore-snow-days-nyc-31.webp" alt="A lone walker crosses under the arches of a stone bridge in Central Park in a snowstorm" style="--r: 0.5629" width="788" height="1400" loading="lazy" decoding="async"></figure>
-              <p class="stage-label"><a class="stage-title" id="art-moore-snow-days-nyc-31-t" href="https://www.raster.art/token/ethereum/0x495f947276749ce646f68ac8c248420045cb7b5e/12819158553627544868076531571685730081638998677666379521274269316493787267073" target="_blank" rel="noopener">Snow Days In NYC - 31</a> <span class="stage-ed">1/1</span><span class="stage-who">Killian Moore</span></p>
+              <p class="stage-label"><a class="stage-title" id="art-moore-snow-days-nyc-31-t" href="https://www.raster.art/token/ethereum/0x495f947276749ce646f68ac8c248420045cb7b5e/12819158553627544868076531571685730081638998677666379521274269316493787267073" target="_blank" rel="noopener">Snow Days In NYC - 31</a> <span class="stage-who">by Killian Moore</span> <span class="stage-ed">· 1/1</span></p>
           </article>
           <article class="stage" id="art-pasma-chaos-candy" aria-labelledby="art-pasma-chaos-candy-t">
               <figure class="stage-art"><img class="" src="assets/images/art/pasma-chaos-candy.webp" alt="Orange ribbons twist out of a dark hole in a grey ground" style="--r: 1" width="1024" height="1024" loading="lazy" decoding="async"></figure>
-              <p class="stage-label"><a class="stage-title" id="art-pasma-chaos-candy-t" href="https://www.raster.art/artwork/chaos-candy-plasma-vent-by-piter-pasma" target="_blank" rel="noopener">Chaos Candy Plasma Vent</a> <span class="stage-ed">Edition of 21</span><span class="stage-who">Piter Pasma</span></p>
+              <p class="stage-label"><a class="stage-title" id="art-pasma-chaos-candy-t" href="https://www.raster.art/artwork/chaos-candy-plasma-vent-by-piter-pasma" target="_blank" rel="noopener">Chaos Candy Plasma Vent</a> <span class="stage-who">by Piter Pasma</span> <span class="stage-ed">· Edition of 21</span></p>
           </article>
           <article class="stage" id="art-kumas-lost-paradise-41" aria-labelledby="art-kumas-lost-paradise-41-t">
               <figure class="stage-art"><img class="" src="assets/images/art/kumas-lost-paradise-41.webp" alt="Lake Urmia, pale and flat under a blue sky, seen through the windows of a dark, rotting ship" style="--r: 1.4989" width="1400" height="934" loading="lazy" decoding="async"></figure>
-              <p class="stage-label"><a class="stage-title" id="art-kumas-lost-paradise-41-t" href="https://opensea.io/assets/ethereum/0x253185EfAF3bf203FE9E899205b88fC433843017/47" target="_blank" rel="noopener">Lost Paradise #41 (Windows)</a> <span class="stage-ed">1/1</span><span class="stage-who">Rizacan Kumas</span></p>
+              <p class="stage-label"><a class="stage-title" id="art-kumas-lost-paradise-41-t" href="https://opensea.io/assets/ethereum/0x253185EfAF3bf203FE9E899205b88fC433843017/47" target="_blank" rel="noopener">Lost Paradise #41 (Windows)</a> <span class="stage-who">by Rizacan Kumas</span> <span class="stage-ed">· 1/1</span></p>
           </article>
           <article class="stage" id="art-soria-contrapuntos-500" aria-labelledby="art-soria-contrapuntos-500-t">
               <figure class="stage-art"><div class="stage-live" style="--r: 1" data-live="https://gw.ipfs-lens.dev/ipfs/QmT9xyRb5fGSjJeRQhNkzJSxzDD2YCvDvfBmCc71ZNkHQX/" data-label="contrapuntos #500 by Marcelo Soria-Rodríguez, running live from its original code"><img src="assets/images/art/soria-contrapuntos-500.webp" alt="Hundreds of thin vertical bars in many colours, packed side by side" width="1400" height="1400" loading="lazy" decoding="async"></div></figure>
-              <p class="stage-label"><a class="stage-title" id="art-soria-contrapuntos-500-t" href="https://www.raster.art/token/tezos/KT1KEa8z6vWXDJrVqtMrAeDVzsvxat3kHaCE/43527" target="_blank" rel="noopener">contrapuntos #500/773</a><span class="stage-who">Marcelo Soria-Rodríguez</span></p>
+              <p class="stage-label"><a class="stage-title" id="art-soria-contrapuntos-500-t" href="https://www.raster.art/token/tezos/KT1KEa8z6vWXDJrVqtMrAeDVzsvxat3kHaCE/43527" target="_blank" rel="noopener">contrapuntos #500/773</a> <span class="stage-who">by Marcelo Soria-Rodríguez</span></p>
           </article>
           <article class="stage" id="art-mapan-dragons-489" aria-labelledby="art-mapan-dragons-489-t">
               <figure class="stage-art"><img class="" src="assets/images/art/mapan-dragons-489.webp" alt="Long strokes of many colours sweep across the picture like brushwork" style="--r: 1" width="800" height="800" loading="lazy" decoding="async"></figure>
-              <p class="stage-label"><a class="stage-title" id="art-mapan-dragons-489-t" href="https://www.raster.art/token/tezos/KT1KEa8z6vWXDJrVqtMrAeDVzsvxat3kHaCE/131031" target="_blank" rel="noopener">Dragons #489/512</a><span class="stage-who">William Mapan</span></p>
+              <p class="stage-label"><a class="stage-title" id="art-mapan-dragons-489-t" href="https://www.raster.art/token/tezos/KT1KEa8z6vWXDJrVqtMrAeDVzsvxat3kHaCE/131031" target="_blank" rel="noopener">Dragons #489/512</a> <span class="stage-who">by William Mapan</span></p>
           </article>
           <article class="stage" id="art-zancan-garden-monoliths-125" aria-labelledby="art-zancan-garden-monoliths-125-t">
               <figure class="stage-art"><div class="stage-live" style="--r: 1" data-live="https://gw.ipfs-lens.dev/ipfs/QmdbZFfNngKUEkeSZmu4J8L8zQBxpQKwYDUTb2Z8cVPLZJ/" data-label="Garden, Monoliths #125 by zancan, running live from its original code"><img src="assets/images/art/zancan-garden-monoliths-125.webp" alt="A dense drawing of grass and leaves in black line on pale green, with a tall stone standing in it" width="1024" height="1024" loading="lazy" decoding="async"></div></figure>
-              <p class="stage-label"><a class="stage-title" id="art-zancan-garden-monoliths-125-t" href="https://www.raster.art/token/tezos/KT1KEa8z6vWXDJrVqtMrAeDVzsvxat3kHaCE/146113" target="_blank" rel="noopener">Garden, Monoliths #125/255</a><span class="stage-who">zancan</span></p>
+              <p class="stage-label"><a class="stage-title" id="art-zancan-garden-monoliths-125-t" href="https://www.raster.art/token/tezos/KT1KEa8z6vWXDJrVqtMrAeDVzsvxat3kHaCE/146113" target="_blank" rel="noopener">Garden, Monoliths #125/255</a> <span class="stage-who">by zancan</span></p>
           </article>
           <article class="stage" id="art-akten-hello-world" aria-labelledby="art-akten-hello-world-t">
               <figure class="stage-art"><video class="post-loop" src="assets/video/art/akten-hello-world.mp4" data-poster="assets/images/art/akten-hello-world.webp" muted loop playsinline preload="none" style="--r: 1" width="512" height="512" aria-label="Blurred bands of white, grey and dark blue drift and slowly change"></video></figure>
-              <p class="stage-label"><a class="stage-title" id="art-akten-hello-world-t" href="https://www.raster.art/artwork/hello-world-by-memo-akten" target="_blank" rel="noopener">Hello, World!</a> <span class="stage-ed">Edition of 32</span><span class="stage-who">Memo Akten</span></p>
+              <p class="stage-label"><a class="stage-title" id="art-akten-hello-world-t" href="https://www.raster.art/artwork/hello-world-by-memo-akten" target="_blank" rel="noopener">Hello, World!</a> <span class="stage-who">by Memo Akten</span> <span class="stage-ed">· Edition of 32</span></p>
           </article>
           <article class="stage" id="art-cherniak-dead-ringers-edition" aria-labelledby="art-cherniak-dead-ringers-edition-t">
               <figure class="stage-art"><img class="" src="assets/images/art/cherniak-dead-ringers-edition.webp" alt="Thirty small black and white drawings of circles and lines joined in knots, in a grid of five by six" style="--r: 0.6671" width="934" height="1400" loading="lazy" decoding="async"></figure>
-              <p class="stage-label"><a class="stage-title" id="art-cherniak-dead-ringers-edition-t" href="https://www.raster.art/artwork/dead-ringers-edition-by-dmitri-cherniak" target="_blank" rel="noopener">Dead Ringers: Edition</a> <span class="stage-ed">Edition of 23,480</span><span class="stage-who">Dmitri Cherniak</span></p>
+              <p class="stage-label"><a class="stage-title" id="art-cherniak-dead-ringers-edition-t" href="https://www.raster.art/artwork/dead-ringers-edition-by-dmitri-cherniak" target="_blank" rel="noopener">Dead Ringers: Edition</a> <span class="stage-who">by Dmitri Cherniak</span> <span class="stage-ed">· Edition of 23,480</span></p>
           </article>
           <article class="stage" id="art-asendorf-nazca-109" aria-labelledby="art-asendorf-nazca-109-t">
               <figure class="stage-art"><div class="stage-live" style="--r: 1" data-live="https://gw.ipfs-lens.dev/ipfs/QmbtenHzwLSxffroZUrkKR7enJStJFR9imPgiUWzrahkXn/?fxhash=oneDWbEtZMGUS18BEfPjuDFr7BT6VisEDetcH36eELjix42DoKP" data-label="NAZCA #109 by Kim Asendorf, running live from its original code"><img class="is-px" src="assets/images/art/asendorf-nazca-109.webp" alt="White marks and small numbers scattered on black, like a map seen from the air" width="1200" height="1200" loading="lazy" decoding="async"></div></figure>
-              <p class="stage-label"><a class="stage-title" id="art-asendorf-nazca-109-t" href="https://www.raster.art/token/tezos/KT1U6EHmNxJTkvaWJ4ThczG4FSDaHC21ssvi/964783" target="_blank" rel="noopener">NAZCA #109/256</a><span class="stage-who">Kim Asendorf</span></p>
+              <p class="stage-label"><a class="stage-title" id="art-asendorf-nazca-109-t" href="https://www.raster.art/token/tezos/KT1U6EHmNxJTkvaWJ4ThczG4FSDaHC21ssvi/964783" target="_blank" rel="noopener">NAZCA #109/256</a> <span class="stage-who">by Kim Asendorf</span></p>
           </article>
           <article class="stage" id="art-velitchkova-horizontes-375" aria-labelledby="art-velitchkova-horizontes-375-t">
               <figure class="stage-art"><img class="" src="assets/images/art/velitchkova-horizontes-375.webp" alt="A room of warm orange light with tall coloured panels standing in it" style="--r: 1.1986" width="1400" height="1168" loading="lazy" decoding="async"></figure>
-              <p class="stage-label"><a class="stage-title" id="art-velitchkova-horizontes-375-t" href="https://www.raster.art/token/tezos/KT1U6EHmNxJTkvaWJ4ThczG4FSDaHC21ssvi/976236" target="_blank" rel="noopener">horizon(te)s #375/400</a><span class="stage-who">Iskra Velitchkova</span></p>
+              <p class="stage-label"><a class="stage-title" id="art-velitchkova-horizontes-375-t" href="https://www.raster.art/token/tezos/KT1U6EHmNxJTkvaWJ4ThczG4FSDaHC21ssvi/976236" target="_blank" rel="noopener">horizon(te)s #375/400</a> <span class="stage-who">by Iskra Velitchkova</span></p>
           </article>
           <article class="stage" id="art-velitchkova-horizontes-102" aria-labelledby="art-velitchkova-horizontes-102-t">
               <figure class="stage-art"><img class="" src="assets/images/art/velitchkova-horizontes-102.webp" alt="Soft teal light with thin bright arcs crossing a pale grey ground" style="--r: 1.2007" width="1400" height="1166" loading="lazy" decoding="async"></figure>
-              <p class="stage-label"><a class="stage-title" id="art-velitchkova-horizontes-102-t" href="https://www.raster.art/token/tezos/KT1U6EHmNxJTkvaWJ4ThczG4FSDaHC21ssvi/975937" target="_blank" rel="noopener">horizon(te)s #102/400</a><span class="stage-who">Iskra Velitchkova</span></p>
+              <p class="stage-label"><a class="stage-title" id="art-velitchkova-horizontes-102-t" href="https://www.raster.art/token/tezos/KT1U6EHmNxJTkvaWJ4ThczG4FSDaHC21ssvi/975937" target="_blank" rel="noopener">horizon(te)s #102/400</a> <span class="stage-who">by Iskra Velitchkova</span></p>
           </article>
           <article class="stage" id="art-yatreda-warriors-daughter" aria-labelledby="art-yatreda-warriors-daughter-t">
               <figure class="stage-art"><video class="post-loop" src="assets/video/art/yatreda-warriors-daughter.mp4" data-poster="assets/images/art/yatreda-warriors-daughter.webp" muted loop playsinline preload="none" style="--r: 0.6657" width="932" height="1400" aria-label="A girl in a beaded crown and a coat of silver coins looks out, in black and white"></video></figure>
-              <p class="stage-label"><a class="stage-title" id="art-yatreda-warriors-daughter-t" href="https://www.raster.art/artwork/warriors-daughter-by-yatreda" target="_blank" rel="noopener">Warrior’s Daughter</a> <span class="stage-ed">1/1</span><span class="stage-who">Yatreda</span></p>
+              <p class="stage-label"><a class="stage-title" id="art-yatreda-warriors-daughter-t" href="https://www.raster.art/artwork/warriors-daughter-by-yatreda" target="_blank" rel="noopener">Warrior’s Daughter</a> <span class="stage-who">by Yatreda</span> <span class="stage-ed">· 1/1</span></p>
           </article>
           <article class="stage" id="art-yatreda-strong-hair-064" aria-labelledby="art-yatreda-strong-hair-064-t">
               <figure class="stage-art"><video class="post-loop" src="assets/video/art/yatreda-strong-hair-064.mp4" data-poster="assets/images/art/yatreda-strong-hair-064.webp" muted loop playsinline preload="none" style="--r: 1.3333" width="1400" height="1050" aria-label="Two Turkana women in deep collars of beads turn slowly, in black and white"></video></figure>
-              <p class="stage-label"><a class="stage-title" id="art-yatreda-strong-hair-064-t" href="https://www.raster.art/token/ethereum/0xfe30433e45f10cb9210dc5f3f12f7ba15a65fd18/64" target="_blank" rel="noopener">STRONG HAIR #64/100</a><span class="stage-who">Yatreda</span></p>
+              <p class="stage-label"><a class="stage-title" id="art-yatreda-strong-hair-064-t" href="https://www.raster.art/token/ethereum/0xfe30433e45f10cb9210dc5f3f12f7ba15a65fd18/64" target="_blank" rel="noopener">STRONG HAIR #64/100</a> <span class="stage-who">by Yatreda</span></p>
           </article>
           <article class="stage" id="art-yatreda-washint-folktale" aria-labelledby="art-yatreda-washint-folktale-t">
               <figure class="stage-art"><video class="post-loop" data-sound src="assets/video/art/yatreda-washint-folktale-sound.mp4" data-poster="assets/images/art/yatreda-washint-folktale.webp" muted loop playsinline preload="none" style="--r: 1.3333" width="1400" height="1050" aria-label="A man in white sits and plays a washint, a bamboo flute, in black and white"></video></figure>
-              <p class="stage-label"><a class="stage-title" id="art-yatreda-washint-folktale-t" href="https://www.raster.art/token/ethereum/0x3b3ee1931dc30c1957379fac9aba94d1c48a5405/70679" target="_blank" rel="noopener">Washint Folktale</a> <span class="stage-ed">1/1</span><span class="stage-who">Yatreda</span></p>
+              <p class="stage-label"><a class="stage-title" id="art-yatreda-washint-folktale-t" href="https://www.raster.art/token/ethereum/0x3b3ee1931dc30c1957379fac9aba94d1c48a5405/70679" target="_blank" rel="noopener">Washint Folktale</a> <span class="stage-who">by Yatreda</span> <span class="stage-ed">· 1/1</span></p>
           </article>
           <article class="stage" id="art-ix-shells-magnetic-flux" aria-labelledby="art-ix-shells-magnetic-flux-t">
               <figure class="stage-art"><img class="" src="assets/images/art/ix-shells-magnetic-flux.webp" alt="Two small round bodies on black pull white vertical lines into a long wake" style="--r: 3.2312" width="1929" height="597" loading="lazy" decoding="async"></figure>
-              <p class="stage-label"><a class="stage-title" id="art-ix-shells-magnetic-flux-t" href="https://www.raster.art/artwork/magnetic-flux-by-ix-shells" target="_blank" rel="noopener">Magnetic Flux</a> <span class="stage-ed">1/1</span><span class="stage-who">IX Shells</span></p>
+              <p class="stage-label"><a class="stage-title" id="art-ix-shells-magnetic-flux-t" href="https://www.raster.art/artwork/magnetic-flux-by-ix-shells" target="_blank" rel="noopener">Magnetic Flux</a> <span class="stage-who">by IX Shells</span> <span class="stage-ed">· 1/1</span></p>
           </article>
           <article class="stage" id="art-soria-entretiempos-865" aria-labelledby="art-soria-entretiempos-865-t">
               <figure class="stage-art"><video class="post-loop" src="assets/video/art/soria-entretiempos-865.mp4" data-poster="assets/images/art/soria-entretiempos-865.webp" muted playsinline preload="none" style="--r: 0.77" width="1078" height="1400" aria-label="Rings of blue, brown and red circle a cluster of smaller target-like discs, and the piece paints itself in layers"></video></figure>
-              <p class="stage-label"><a class="stage-title" id="art-soria-entretiempos-865-t" href="https://www.raster.art/token/ethereum/0xa7d8d9ef8d8ce8992df33d8b8cf4aebabd5bd270/267000865" target="_blank" rel="noopener">entretiempos #865/1,000</a><span class="stage-who">Marcelo Soria-Rodríguez</span></p>
+              <p class="stage-label"><a class="stage-title" id="art-soria-entretiempos-865-t" href="https://www.raster.art/token/ethereum/0xa7d8d9ef8d8ce8992df33d8b8cf4aebabd5bd270/267000865" target="_blank" rel="noopener">entretiempos #865/1,000</a> <span class="stage-who">by Marcelo Soria-Rodríguez</span></p>
           </article>
           <article class="stage" id="art-soria-entretiempos-690" aria-labelledby="art-soria-entretiempos-690-t">
               <figure class="stage-art"><video class="post-loop" src="assets/video/art/soria-entretiempos-690.mp4" data-poster="assets/images/art/soria-entretiempos-690.webp" muted playsinline preload="none" style="--r: 0.77" width="1078" height="1400" aria-label="Arcs and bands of yellow, red, blue and white cross and spin, and the piece paints itself in layers"></video></figure>
-              <p class="stage-label"><a class="stage-title" id="art-soria-entretiempos-690-t" href="https://www.raster.art/token/ethereum/0xa7d8d9ef8d8ce8992df33d8b8cf4aebabd5bd270/267000690" target="_blank" rel="noopener">entretiempos #690/1,000</a><span class="stage-who">Marcelo Soria-Rodríguez</span></p>
+              <p class="stage-label"><a class="stage-title" id="art-soria-entretiempos-690-t" href="https://www.raster.art/token/ethereum/0xa7d8d9ef8d8ce8992df33d8b8cf4aebabd5bd270/267000690" target="_blank" rel="noopener">entretiempos #690/1,000</a> <span class="stage-who">by Marcelo Soria-Rodríguez</span></p>
           </article>
           <article class="stage" id="art-velitchkova-escape-145" aria-labelledby="art-velitchkova-escape-145-t">
               <figure class="stage-art"><img class="" src="assets/images/art/velitchkova-escape-145.webp" alt="Faint grey rectangles stack along a line, with a dense black core in the middle" style="--r: 1.3333" width="1400" height="1050" loading="lazy" decoding="async"></figure>
-              <p class="stage-label"><a class="stage-title" id="art-velitchkova-escape-145-t" href="https://www.raster.art/token/ethereum/0xf5683d319dd306b5e438c5f6b183325925eb8480/145" target="_blank" rel="noopener">Escape #145/325</a><span class="stage-who">Iskra Velitchkova</span></p>
+              <p class="stage-label"><a class="stage-title" id="art-velitchkova-escape-145-t" href="https://www.raster.art/token/ethereum/0xf5683d319dd306b5e438c5f6b183325925eb8480/145" target="_blank" rel="noopener">Escape #145/325</a> <span class="stage-who">by Iskra Velitchkova</span></p>
           </article>
           <article class="stage" id="art-velitchkova-escape-255" aria-labelledby="art-velitchkova-escape-255-t">
               <figure class="stage-art"><img class="" src="assets/images/art/velitchkova-escape-255.webp" alt="Fine black outlines of rectangles spread across a pale grey field like a map" style="--r: 1.3333" width="1400" height="1050" loading="lazy" decoding="async"></figure>
-              <p class="stage-label"><a class="stage-title" id="art-velitchkova-escape-255-t" href="https://www.raster.art/token/ethereum/0xf5683d319dd306b5e438c5f6b183325925eb8480/255" target="_blank" rel="noopener">Escape #255/325</a><span class="stage-who">Iskra Velitchkova</span></p>
+              <p class="stage-label"><a class="stage-title" id="art-velitchkova-escape-255-t" href="https://www.raster.art/token/ethereum/0xf5683d319dd306b5e438c5f6b183325925eb8480/255" target="_blank" rel="noopener">Escape #255/325</a> <span class="stage-who">by Iskra Velitchkova</span></p>
           </article>
           <article class="stage" id="art-poole-acequia-219" aria-labelledby="art-poole-acequia-219-t">
               <figure class="stage-art"><video class="post-loop" src="assets/video/art/poole-acequia-219.mp4" data-poster="assets/images/art/poole-acequia-219.webp" muted loop playsinline preload="none" style="--r: 0.6671" width="934" height="1400" aria-label="Blue isometric blocks stack into stairs and channels, and water slowly fills the channels"></video></figure>
-              <p class="stage-label"><a class="stage-title" id="art-poole-acequia-219-t" href="https://www.raster.art/token/tezos/KT1U6EHmNxJTkvaWJ4ThczG4FSDaHC21ssvi/1274423" target="_blank" rel="noopener">Acequia #219/343</a><span class="stage-who">Rich Poole</span></p>
+              <p class="stage-label"><a class="stage-title" id="art-poole-acequia-219-t" href="https://www.raster.art/token/tezos/KT1U6EHmNxJTkvaWJ4ThczG4FSDaHC21ssvi/1274423" target="_blank" rel="noopener">Acequia #219/343</a> <span class="stage-who">by Rich Poole</span></p>
           </article>
           <article class="stage" id="art-staal-immaterial-153" aria-labelledby="art-staal-immaterial-153-t">
               <figure class="stage-art"><div class="stage-live" style="--r: 0.5625" data-live="https://generator.artblocks.io/1/0x99a9b7c1116f9ceeb1652de04d5969cce509b069/481000153" data-label="Immaterial #153 by Bjørn Staal, running live from its original code"><img src="assets/images/art/staal-immaterial-153.webp" alt="Folded sheets in pale pink and grey crowd together like the gills of a fungus" width="788" height="1400" loading="lazy" decoding="async"></div></figure>
-              <p class="stage-label"><a class="stage-title" id="art-staal-immaterial-153-t" href="https://www.raster.art/token/ethereum/0x99a9B7c1116f9ceEB1652de04d5969CcE509B069/481000153" target="_blank" rel="noopener">Immaterial #153/279</a><span class="stage-who">Bjørn Staal</span></p>
+              <p class="stage-label"><a class="stage-title" id="art-staal-immaterial-153-t" href="https://www.raster.art/token/ethereum/0x99a9B7c1116f9ceEB1652de04d5969CcE509B069/481000153" target="_blank" rel="noopener">Immaterial #153/279</a> <span class="stage-who">by Bjørn Staal</span></p>
           </article>
           <article class="stage" id="art-staal-immaterial-154" aria-labelledby="art-staal-immaterial-154-t">
               <figure class="stage-art"><div class="stage-live" style="--r: 0.5625" data-live="https://generator.artblocks.io/1/0x99a9b7c1116f9ceeb1652de04d5969cce509b069/481000154" data-label="Immaterial #154 by Bjørn Staal, running live from its original code"><img src="assets/images/art/staal-immaterial-154.webp" alt="Folded sheets in cream, gold and grey crowd together like the gills of a fungus" width="788" height="1400" loading="lazy" decoding="async"></div></figure>
-              <p class="stage-label"><a class="stage-title" id="art-staal-immaterial-154-t" href="https://www.raster.art/token/ethereum/0x99a9B7c1116f9ceEB1652de04d5969CcE509B069/481000154" target="_blank" rel="noopener">Immaterial #154/279</a><span class="stage-who">Bjørn Staal</span></p>
+              <p class="stage-label"><a class="stage-title" id="art-staal-immaterial-154-t" href="https://www.raster.art/token/ethereum/0x99a9B7c1116f9ceEB1652de04d5969CcE509B069/481000154" target="_blank" rel="noopener">Immaterial #154/279</a> <span class="stage-who">by Bjørn Staal</span></p>
           </article>
           <article class="stage" id="art-sarin-susurro-lenis" aria-labelledby="art-sarin-susurro-lenis-t">
               <figure class="stage-art"><img class="" src="assets/images/art/sarin-susurro-lenis.webp" alt="A leaf of lettuce, green and dark red, behind a grid of black lines with small black squares on a cream ground" style="--r: 1" width="1400" height="1400" loading="lazy" decoding="async"></figure>
-              <p class="stage-label"><a class="stage-title" id="art-sarin-susurro-lenis-t" href="https://www.raster.art/token/ethereum/0x48B17A2c46007471b3eB72d16268eaECDd1502b7/770" target="_blank" rel="noopener">Susurro Lenis</a> <span class="stage-ed">1/1</span><span class="stage-who">Helena Sarin</span></p>
+              <p class="stage-label"><a class="stage-title" id="art-sarin-susurro-lenis-t" href="https://www.raster.art/token/ethereum/0x48B17A2c46007471b3eB72d16268eaECDd1502b7/770" target="_blank" rel="noopener">Susurro Lenis</a> <span class="stage-who">by Helena Sarin</span> <span class="stage-ed">· 1/1</span></p>
           </article>
           <article class="stage" id="art-sarin-stipula-praecox" aria-labelledby="art-sarin-stipula-praecox-t">
               <figure class="stage-art"><img class="" src="assets/images/art/sarin-stipula-praecox.webp" alt="A long green leaf with a red stem, behind black and red lines on white" style="--r: 1" width="1400" height="1400" loading="lazy" decoding="async"></figure>
-              <p class="stage-label"><a class="stage-title" id="art-sarin-stipula-praecox-t" href="https://www.raster.art/token/ethereum/0x48B17A2c46007471b3eB72d16268eaECDd1502b7/742" target="_blank" rel="noopener">Stipula Praecox</a> <span class="stage-ed">1/1</span><span class="stage-who">Helena Sarin</span></p>
+              <p class="stage-label"><a class="stage-title" id="art-sarin-stipula-praecox-t" href="https://www.raster.art/token/ethereum/0x48B17A2c46007471b3eB72d16268eaECDd1502b7/742" target="_blank" rel="noopener">Stipula Praecox</a> <span class="stage-who">by Helena Sarin</span> <span class="stage-ed">· 1/1</span></p>
           </article>
           <article class="stage" id="art-sarin-rusticus-romaineus" aria-labelledby="art-sarin-rusticus-romaineus-t">
               <figure class="stage-art"><img class="" src="assets/images/art/sarin-rusticus-romaineus.webp" alt="A head of red and green lettuce behind a hand-drawn grid, with black ink spattered on white" style="--r: 1" width="1400" height="1400" loading="lazy" decoding="async"></figure>
-              <p class="stage-label"><a class="stage-title" id="art-sarin-rusticus-romaineus-t" href="https://www.raster.art/token/ethereum/0x48B17A2c46007471b3eB72d16268eaECDd1502b7/573" target="_blank" rel="noopener">Rusticus Romaineus</a> <span class="stage-ed">1/1</span><span class="stage-who">Helena Sarin</span></p>
+              <p class="stage-label"><a class="stage-title" id="art-sarin-rusticus-romaineus-t" href="https://www.raster.art/token/ethereum/0x48B17A2c46007471b3eB72d16268eaECDd1502b7/573" target="_blank" rel="noopener">Rusticus Romaineus</a> <span class="stage-who">by Helena Sarin</span> <span class="stage-ed">· 1/1</span></p>
           </article>
           <article class="stage" id="art-sarin-inceptio-levis" aria-labelledby="art-sarin-inceptio-levis-t">
               <figure class="stage-art"><img class="" src="assets/images/art/sarin-inceptio-levis.webp" alt="Dark red lettuce leaves caught in a grid of rough black lines on white" style="--r: 1" width="1400" height="1400" loading="lazy" decoding="async"></figure>
-              <p class="stage-label"><a class="stage-title" id="art-sarin-inceptio-levis-t" href="https://www.raster.art/token/ethereum/0x48B17A2c46007471b3eB72d16268eaECDd1502b7/355" target="_blank" rel="noopener">Inceptio Levis</a> <span class="stage-ed">1/1</span><span class="stage-who">Helena Sarin</span></p>
+              <p class="stage-label"><a class="stage-title" id="art-sarin-inceptio-levis-t" href="https://www.raster.art/token/ethereum/0x48B17A2c46007471b3eB72d16268eaECDd1502b7/355" target="_blank" rel="noopener">Inceptio Levis</a> <span class="stage-who">by Helena Sarin</span> <span class="stage-ed">· 1/1</span></p>
           </article>
           <article class="stage" id="art-wu-decal-41" aria-labelledby="art-wu-decal-41-t">
               <figure class="stage-art"><img class="" src="assets/images/art/wu-decal-41.webp" alt="Five glowing bars of white light hang in the night sky over red desert rocks" style="--r: 1" width="1400" height="1400" loading="lazy" decoding="async"></figure>
-              <p class="stage-label"><a class="stage-title" id="art-wu-decal-41-t" href="https://www.raster.art/token/ethereum/0x1F493aA73C628259f755FD8B6540a3b4de3e994C/41" target="_blank" rel="noopener">Decal #41/100</a><span class="stage-who">Reuben Wu</span></p>
+              <p class="stage-label"><a class="stage-title" id="art-wu-decal-41-t" href="https://www.raster.art/token/ethereum/0x1F493aA73C628259f755FD8B6540a3b4de3e994C/41" target="_blank" rel="noopener">Decal #41/100</a> <span class="stage-who">by Reuben Wu</span></p>
           </article>
           <article class="stage" id="art-adad-in-love-monochrome" aria-labelledby="art-adad-in-love-monochrome-t">
               <figure class="stage-art"><img class="" src="assets/images/art/adad-in-love-monochrome.webp" alt="A grey and black painting crowded with scrawled faces, hearts, words and figures" style="--r: 1.3146" width="1400" height="1065" loading="lazy" decoding="async"></figure>
-              <p class="stage-label"><a class="stage-title" id="art-adad-in-love-monochrome-t" href="https://www.raster.art/token/tezos/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/158056" target="_blank" rel="noopener">In Love - Monochrome</a> <span class="stage-ed">1/1</span><span class="stage-who">AD_AD</span></p>
+              <p class="stage-label"><a class="stage-title" id="art-adad-in-love-monochrome-t" href="https://www.raster.art/token/tezos/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/158056" target="_blank" rel="noopener">In Love - Monochrome</a> <span class="stage-who">by AD_AD</span> <span class="stage-ed">· 1/1</span></p>
           </article>
           <article class="stage" id="art-asendorf-reading-a-book-242" aria-labelledby="art-asendorf-reading-a-book-242-t">
               <figure class="stage-art"><div class="stage-live" style="--r: 1" data-live="https://gw.ipfs-lens.dev/ipfs/QmdFPCEs2KSnf7p6dANjifSWvYpXxizqYHnn43KbMLrYaq/" data-label="Reading a book #242 by Kim Asendorf, running live from its original code"><img class="is-px" src="assets/images/art/asendorf-reading-a-book-242.webp" alt="Blocks of tiny green, white and blue pixel marks laid out like pages on black" width="800" height="800" loading="lazy" decoding="async"></div></figure>
-              <p class="stage-label"><a class="stage-title" id="art-asendorf-reading-a-book-242-t" href="https://www.raster.art/token/tezos/KT1KEa8z6vWXDJrVqtMrAeDVzsvxat3kHaCE/21146" target="_blank" rel="noopener">Reading a book #242/1,000</a><span class="stage-who">Kim Asendorf</span></p>
+              <p class="stage-label"><a class="stage-title" id="art-asendorf-reading-a-book-242-t" href="https://www.raster.art/token/tezos/KT1KEa8z6vWXDJrVqtMrAeDVzsvxat3kHaCE/21146" target="_blank" rel="noopener">Reading a book #242/1,000</a> <span class="stage-who">by Kim Asendorf</span></p>
           </article>
           <article class="stage" id="art-asendorf-tr4ns4ctions-224" aria-labelledby="art-asendorf-tr4ns4ctions-224-t">
               <figure class="stage-art"><div class="stage-live" style="--r: 1" data-live="https://gw.ipfs-lens.dev/ipfs/QmTQn5FefPrLXtbDepLbMRYBLVMcD9N4jpnNSb6KsVvjgD/?fxhash=opFCNyEKcRFm9S4Fe3Vn54maLi2W1WKB6Ud9XD7CKY8p1oa6t1A" data-label="tr4ns4ctions #224 by Kim Asendorf, running live from its original code"><img class="is-px" src="assets/images/art/asendorf-tr4ns4ctions-224.webp" alt="Streams of blue and green pixels run in stepped paths across black" width="640" height="640" loading="lazy" decoding="async"></div></figure>
-              <p class="stage-label"><a class="stage-title" id="art-asendorf-tr4ns4ctions-224-t" href="https://www.raster.art/token/tezos/KT1KEa8z6vWXDJrVqtMrAeDVzsvxat3kHaCE/304410" target="_blank" rel="noopener">tr4ns4ctions #224/320</a><span class="stage-who">Kim Asendorf</span></p>
+              <p class="stage-label"><a class="stage-title" id="art-asendorf-tr4ns4ctions-224-t" href="https://www.raster.art/token/tezos/KT1KEa8z6vWXDJrVqtMrAeDVzsvxat3kHaCE/304410" target="_blank" rel="noopener">tr4ns4ctions #224/320</a> <span class="stage-who">by Kim Asendorf</span></p>
           </article>
           <article class="stage" id="art-golid-decagon-985" aria-labelledby="art-golid-decagon-985-t">
               <figure class="stage-art"><img class="" src="assets/images/art/golid-decagon-985.webp" alt="Slate blue blocks and black shadows among cream tiles, seen from above at an angle" style="--r: 1" width="1400" height="1400" loading="lazy" decoding="async"></figure>
-              <p class="stage-label"><a class="stage-title" id="art-golid-decagon-985-t" href="https://www.raster.art/token/ethereum/0xd93206BD0062cC054E397eCCCdB8436c3fa5700e/985" target="_blank" rel="noopener">Decagon #985</a><span class="stage-who">Kjetil Golid</span></p>
+              <p class="stage-label"><a class="stage-title" id="art-golid-decagon-985-t" href="https://www.raster.art/token/ethereum/0xd93206BD0062cC054E397eCCCdB8436c3fa5700e/985" target="_blank" rel="noopener">Decagon #985</a> <span class="stage-who">by Kjetil Golid</span></p>
           </article>
           <article class="stage" id="art-golid-decagon-10907" aria-labelledby="art-golid-decagon-10907-t">
               <figure class="stage-art"><img class="" src="assets/images/art/golid-decagon-10907.webp" alt="Green and white tiles in small stepped blocks, seen from above at an angle" style="--r: 1" width="1400" height="1400" loading="lazy" decoding="async"></figure>
-              <p class="stage-label"><a class="stage-title" id="art-golid-decagon-10907-t" href="https://www.raster.art/token/ethereum/0xd93206BD0062cC054E397eCCCdB8436c3fa5700e/10907" target="_blank" rel="noopener">Decagon #10907</a><span class="stage-who">Kjetil Golid</span></p>
+              <p class="stage-label"><a class="stage-title" id="art-golid-decagon-10907-t" href="https://www.raster.art/token/ethereum/0xd93206BD0062cC054E397eCCCdB8436c3fa5700e/10907" target="_blank" rel="noopener">Decagon #10907</a> <span class="stage-who">by Kjetil Golid</span></p>
           </article>
           <article class="stage" id="art-golid-decagon-38283" aria-labelledby="art-golid-decagon-38283-t">
               <figure class="stage-art"><img class="" src="assets/images/art/golid-decagon-38283.webp" alt="Red blocks with rows of white windows rise from cream tiles, seen from above at an angle" style="--r: 1" width="1400" height="1400" loading="lazy" decoding="async"></figure>
-              <p class="stage-label"><a class="stage-title" id="art-golid-decagon-38283-t" href="https://www.raster.art/token/ethereum/0xd93206BD0062cC054E397eCCCdB8436c3fa5700e/38283" target="_blank" rel="noopener">Decagon #38283</a><span class="stage-who">Kjetil Golid</span></p>
+              <p class="stage-label"><a class="stage-title" id="art-golid-decagon-38283-t" href="https://www.raster.art/token/ethereum/0xd93206BD0062cC054E397eCCCdB8436c3fa5700e/38283" target="_blank" rel="noopener">Decagon #38283</a> <span class="stage-who">by Kjetil Golid</span></p>
           </article>
         </div>
       </div>
@@ -4273,13 +4170,11 @@ var skyDay = (function () {
 
 
   /* ---------- the Art feed ---------- */
-  // The keys under its opening line lay the pieces out as a contact sheet, or go to one at random. Up and down arrows
-  // (or j and k) step from post to post.
+  // Up and down arrows (or j and k) step from post to post.
   // A moving piece plays, silent, only while it is seen.
   (function () {
     var win = document.getElementById("art"), app = apps.art;
     if (!win || !app) return;
-    var box = win.querySelector(".gallery"), sheet = win.querySelector(".gallery-sheet"), sheetKey = win.querySelector(".gallery-sheet-key");
     var posts = all(".post", win), lit = null, litTimer = 0;
     function shown() { return posts.filter(function (p) { return p.offsetParent !== null; }); }
     function light(p) {
@@ -4290,24 +4185,10 @@ var skyDay = (function () {
     }
     function go(p) {
       if (!p) return;
-      if (box.classList.contains("is-sheet")) setSheet(false);
       var body = app.body;
       body.scrollTo({ top: body.scrollTop + p.getBoundingClientRect().top - body.getBoundingClientRect().top - 12, behavior: reduce.matches ? "auto" : "smooth" });
       light(p);
     }
-    function setSheet(on) {
-      box.classList.toggle("is-sheet", on);
-      sheet.hidden = !on;
-      sheetKey.setAttribute("aria-pressed", String(on));
-    }
-    sheetKey.addEventListener("click", function () { setSheet(sheetKey.getAttribute("aria-pressed") !== "true"); });
-    win.querySelector(".gallery-shuffle").addEventListener("click", function () {
-      var list = shown().filter(function (p) { return p !== lit; });
-      go(list[Math.floor(Math.random() * list.length)]);
-    });
-    all("a", sheet).forEach(function (a) {
-      a.addEventListener("click", function (e) { e.preventDefault(); go(document.getElementById(a.getAttribute("href").slice(1))); });
-    });
     // step from post to post: the next one whose top is below the top of the window, or the one before
     function step(by) {
       var list = shown(), top = app.body.getBoundingClientRect().top + 16, at = 0;
@@ -4344,32 +4225,13 @@ var skyDay = (function () {
     function size() {
       if (!body.clientHeight) return;
       hall.style.setProperty("--hall-h", Math.max(320, body.clientHeight - pad("Top") - pad("Bottom")) + "px");
-      hall.style.setProperty("--hall-foot", pad("Bottom") + "px");
-    }
-    // The opening's foot: the first eight pieces of the feed as it was dealt, small, each at its own height, peeking up
-    // from under the window's edge. They rise one after another as the window opens, and a press goes to the piece.
-    var peek = win.querySelector(".hall-peek");
-    function peeks() {
-      if (!peek) return;
-      peek.classList.remove("is-in");
-      peek.textContent = "";
-      stages().slice(0, 8).forEach(function (st, i) {
-        var v = st.querySelector("video"), im = st.querySelector("img"), src = v ? v.getAttribute("data-poster") || v.getAttribute("poster") : im && im.getAttribute("src");
-        if (!src) return;
-        var name = st.querySelector(".stage-title"), shaped = st.querySelector('[style*="--r"]'), b = document.createElement("button"), pic = new Image();
-        b.type = "button"; b.className = "peek";
-        b.setAttribute("aria-label", "Go to " + (name ? name.textContent : "this piece"));
-        b.style.setProperty("--i", i);
-        var r = parseFloat(shaped && shaped.style.getPropertyValue("--r")) || 1;
-        b.style.setProperty("--t", (Math.max(Math.random() * 38, 90 - 75 / r)).toFixed(1) + "%");     // a wide piece starts lower, so a quarter of it is always under the edge
-        pic.alt = ""; pic.decoding = "async";
-        pic.style.setProperty("--r", r);
-        pic.src = src.replace(/\.webp$/, "-s.webp");
-        b.appendChild(pic);
-        b.addEventListener("click", function () { go(st); });
-        peek.appendChild(b);
-      });
-      requestAnimationFrame(function () { requestAnimationFrame(function () { peek.classList.add("is-in"); }); });
+      // the opening is as tall as it takes for the top tenth of the first piece (40px at least) to show at the
+      // window's lower edge, and its line sits in the middle of what is seen above that piece
+      var first = stages()[0], art = first && first.querySelector(".stage-art");
+      if (!art) return;
+      var b = art.getBoundingClientRect(), off = b.top - first.getBoundingClientRect().top, peek = Math.max(40, b.height * 0.1);
+      hall.style.setProperty("--hall-top", Math.max(0, body.clientHeight - peek - pad("Top") - off) + "px");
+      hall.style.setProperty("--hall-off", Math.max(0, off - pad("Top")) + "px");
     }
     function deal() {
       var st = stages();
@@ -4410,21 +4272,28 @@ var skyDay = (function () {
     }
     body.addEventListener("scroll", function () { requestAnimationFrame(mark); }, { passive: true });
     // When a scroll comes to rest near a piece, the piece eases into the middle. A scroll that stops far between two
-    // pieces is left where it is, and nothing moves while the reader is still scrolling.
-    var settling = false, rest = 0;
+    // pieces is left where it is, and nothing moves while the reader is still scrolling. On a phone a scroll always
+    // comes to rest on the nearest piece, and that piece fills the window.
+    var settling = false, goal = 0, rest = 0;
     function settle() {     // true when it starts to ease a piece into place
-      if (reduce.matches || body.scrollTop < 40) return false;
+      var phone = small.matches;
+      if ((reduce.matches && !phone) || body.scrollTop < 40) return false;
       var top = body.getBoundingClientRect().top + pad("Top"), best = null, near = Infinity;
       stages().forEach(function (st) { var d = st.getBoundingClientRect().top - top; if (Math.abs(d) < Math.abs(near)) { near = d; best = st; } });
-      if (!best || Math.abs(near) < 2 || Math.abs(near) > body.clientHeight * 0.35 || best.offsetHeight > body.clientHeight + 4) return false;
+      if (body.scrollTop < Math.abs(near)) { near = -body.scrollTop; best = hall; }     // the opening is nearer
+      if (!best || Math.abs(near) < 2 || Math.abs(near) > body.clientHeight * (phone ? 0.5 : 0.35) || (best !== hall && best.offsetHeight > body.clientHeight + 4)) return false;
+      goal = Math.min(body.scrollHeight - body.clientHeight, body.scrollTop + near);
+      if (Math.abs(goal - body.scrollTop) < 2) return false;
       settling = true;
-      body.scrollTo({ top: body.scrollTop + near, behavior: "smooth" });
-      setTimeout(function () { if (settling) { settling = false; arrive(); } }, 2000);     // in case the ease ends without a last scroll
+      body.scrollTo({ top: goal, behavior: reduce.matches ? "auto" : "smooth" });     // with reduced motion a phone jumps
+      setTimeout(function () { if (settling && Math.abs(body.scrollTop - goal) < 2) { settling = false; arrive(); } }, 2000);     // in case the ease ends without a last scroll
       return true;
     }
-    // the scroll has stopped: after an ease, the piece is in place; otherwise ease the nearest piece in, or stay
+    // The scroll has stopped. After an ease that reached its place, the piece is in place. A new scroll during the ease
+    // stops it short, so the nearest piece is eased in again. Otherwise ease the nearest piece in, or stay.
     function rested() {
-      if (settling) { settling = false; arrive(); return; }
+      if (settling && Math.abs(body.scrollTop - goal) < 2) { settling = false; arrive(); return; }
+      settling = false;
       if (!settle()) arrive();
     }
     body.addEventListener("scroll", function () { clearTimeout(rest); rest = setTimeout(rested, 180); }, { passive: true });
@@ -4441,7 +4310,7 @@ var skyDay = (function () {
     }
     if ("ResizeObserver" in window) new ResizeObserver(size).observe(body);
     window.addEventListener("resize", size);
-    hooks.open.collection = function () { deal(); peeks(); size(); requestAnimationFrame(size); mark(); };
+    hooks.open.collection = function () { deal(); size(); requestAnimationFrame(size); mark(); };
     hooks.show.collection = function (on) {
       var zb = win.querySelector(".win-zoom");
       if (zb) { zb.setAttribute("aria-label", on ? "Put Collection back in its window" : "Show Collection on the whole screen"); zb.title = on ? "Leave full screen" : "Full screen"; }
