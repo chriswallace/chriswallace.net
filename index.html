@@ -209,7 +209,7 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 /* The mascot's canvas is 22 columns wide so a mark can show beside its head, but the head takes columns 1 to 14.
    The canvas gives back the six spare columns on its right (a column is 1.5 px here, 2 px on a phone), so the head
    stands in the middle of its key with the same room on every side, and a mark draws past it when there is one. */
-.dock-phone { display: none; }      /* Collection's place on the phone's home screen: on a wide screen it is an icon on the desktop */
+.dock-phone { display: none; }      /* the Art Collection's place on the phone's home screen: on a wide screen it is an icon on the desktop */
 .menu-key[aria-expanded="true"] { background: var(--signal); color: var(--surface); }
 .menu-key:focus-visible, .menu-list :focus-visible { outline-offset: -2px; box-shadow: none; outline-color: var(--deep); }
 #pal { flex: none; width: 33px; max-width: none; height: auto; margin-right: -9px; image-rendering: pixelated; }
@@ -886,12 +886,11 @@ img.obj--pic { object-fit: contain; }
 /* a letter */
 
 /* a thing on the desk itself: Interplay, at the top right, under the windows */
-/* A thing on the desk is as wide as the longest name ("Collection"), so every name sits inside its place, the three
+/* A thing on the desk is as wide as the longest name ("Art Collection"), so every name sits inside its place, the three
    things stand on one line down the desk, and no name runs past the screen's edge. */
-.desk-icon { position: absolute; top: var(--s6); right: var(--s6); z-index: 0; width: 5.25rem; }
+.desk-icon { position: absolute; top: var(--s6); right: var(--s6); z-index: 0; width: 6.75rem; }
 .desk-icon + .desk-icon { top: calc(var(--s6) + 5.25rem); }
 .desk-icon + .desk-icon + .desk-icon { top: calc(var(--s6) + 10.5rem); }
-.desk-icon + .desk-icon + .desk-icon + .desk-icon { top: calc(var(--s6) + 15.75rem); }
 html:not(.js) .desk-icon { display: none; }
 /* the zoom lines a window opens from and closes into */
 #zoom { position: fixed; inset: 0; z-index: 60; width: 100%; height: 100%; pointer-events: none; }
@@ -993,7 +992,7 @@ html:not(.js) .desk-icon { display: none; }
   .dock-phone { display: list-item; }
   .dock-last { grid-column: 2; }      /* the tenth thing stands alone in the middle of the last row */
   .dock ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s8) 0; width: min(100%, 24rem); padding: 0; }
-  .dock-item { width: auto; padding-bottom: 12px; }
+  .dock-item { width: auto; padding-bottom: 12px; grid-template-columns: minmax(0, 1fr); }      /* one column as wide as the place, so a name wider than it (Art Collection) stays centred under its thing */
   .has-app .dock { visibility: hidden; }            /* an app is open: it has the whole screen */
   .desk { bottom: max(var(--foot), var(--kb, 0px)); }       /* `--kb`: the height of a phone's keyboard while it is up */
   /* While the keyboard is up a phone may pan its view down the page (`--vv-top`): the bar, the desk and the home screen
@@ -1117,7 +1116,7 @@ var skyDay = (function () {
         <li><a href="#terminal">Terminal</a></li>
         <li><a href="#work">Work</a></li>
         <li><a href="#art">My Art</a></li>
-        <li><a href="#collection">Collection</a></li>
+        <li><a href="#collection">Art Collection</a></li>
         <li><a href="#interplay">Interplay</a></li>
         <li class="menu-wide"><a href="#entangled-eth">Entangled by Bjørn Staal</a></li>
         <li><a href="#woodies">Woodies</a></li>
@@ -1142,11 +1141,10 @@ var skyDay = (function () {
 <!-- The desktop. Each section is a window: closed until its disk, tape or card on the shelf is pressed.
      Without the script every window is open and the page reads from top to bottom. -->
 <main class="desk" id="desk">
-  <!-- Two things on the desk itself, not on the shelf: Interplay, the instant photo, and the Collection, a picture in a frame. Only on a wide screen. -->
+  <!-- Three things on the desk itself, not on the shelf: Interplay, the instant photo; the Art Collection, a picture in a frame; and the Entangled pair. Only on a wide screen. -->
   <a class="dock-item desk-icon" href="#interplay"><span class="obj obj--photo" aria-hidden="true"><i></i><i></i><i></i></span><span class="dock-name">Interplay</span></a>
-  <a class="dock-item desk-icon" href="#collection"><span class="obj obj--mark obj--collection" aria-hidden="true"></span><span class="dock-name">Collection</span></a>
+  <a class="dock-item desk-icon" href="#collection"><span class="obj obj--mark obj--collection" aria-hidden="true"></span><span class="dock-name">Art Collection</span></a>
   <a class="dock-item desk-icon" href="#entangled-eth"><span class="obj obj--mark obj--entangled" aria-hidden="true"></span><span class="dock-name">Entangled</span></a>
-  <a class="dock-item desk-icon" href="https://www.linkedin.com/in/chriswallace2" target="_blank" rel="noopener"><span class="obj obj--mark obj--linkedin" aria-hidden="true"></span><span class="dock-name">LinkedIn</span></a>
 
   <!-- The about: a few sentences, opened from the shelf or the mascot's menu, not at the start. -->
   <section class="win" id="readme" tabindex="-1" data-spot="tl" aria-labelledby="t-readme" data-w="480">
@@ -1442,7 +1440,7 @@ var skyDay = (function () {
       <div class="gallery">
         <div class="gallery-head doc">
           <h2 class="doc-lead">In 2021 I started to make art on the blockchain.</h2>
-          <p>These are the 20 pieces of mine that matter most to me, in the order I made them. The art I collect has a window of its own: the <a href="#collection">Collection</a>.</p>
+          <p>These are the 20 pieces of mine that matter most to me, in the order I made them. The art I collect has a window of its own: the <a href="#collection">Art Collection</a>.</p>
         </div>
         <div class="feed">
           <section class="feed-year" id="art-2021" aria-labelledby="art-2021-h">
@@ -1549,7 +1547,7 @@ var skyDay = (function () {
   </section>
 
   <section class="win" id="collection" tabindex="-1" aria-labelledby="t-collection" data-tone="white" data-show-tone="white" data-big data-show>
-    <header class="win-bar"><button type="button" class="win-box win-close" aria-label="Close Collection"></button><span class="win-title" id="t-collection">Collection</span><button type="button" class="win-box win-zoom" aria-label="Show Collection on the whole screen" title="Full screen"></button></header>
+    <header class="win-bar"><button type="button" class="win-box win-close" aria-label="Close Art Collection"></button><span class="win-title" id="t-collection">Art Collection</span><button type="button" class="win-box win-zoom" aria-label="Show Art Collection on the whole screen" title="Full screen"></button></header>
     <div class="win-body">
       <div class="hall">
         <header class="hall-head">
@@ -1938,12 +1936,12 @@ var skyDay = (function () {
     <li><a class="dock-item" href="#terminal"><span class="obj obj--term" aria-hidden="true"><i></i><i></i><i></i></span><span class="dock-name">Terminal</span></a></li>
     <li><a class="dock-item" href="#work"><span class="obj obj--case" aria-hidden="true"><i></i><i></i><i></i></span><span class="dock-name">Work</span></a></li>
     <li><a class="dock-item" href="#art"><span class="obj obj--easel" aria-hidden="true"><i></i><i></i><i></i></span><span class="dock-name">My Art</span></a></li>
-    <li class="dock-phone"><a class="dock-item" href="#collection"><span class="obj obj--mark obj--collection" aria-hidden="true"></span><span class="dock-name">Collection</span></a></li>
+    <li class="dock-phone"><a class="dock-item" href="#collection"><span class="obj obj--mark obj--collection" aria-hidden="true"></span><span class="dock-name">Art Collection</span></a></li>
     <li><a class="dock-item" href="#woodies"><span class="obj obj--mark obj--woodies" aria-hidden="true"></span><span class="dock-name">Woodies</span></a></li>
     <li><a class="dock-item" href="#homebase"><span class="obj obj--mark obj--homebase" aria-hidden="true"></span><span class="dock-name">Currently</span></a></li>
     <li><a class="dock-item" href="#pendium"><span class="obj obj--mark obj--pendium" aria-hidden="true"></span><span class="dock-name">Pendium</span></a></li>
     <li><a class="dock-item" href="#mail"><span class="obj obj--mark obj--mail" aria-hidden="true"></span><span class="dock-name">Mail</span></a></li>
-    <li class="dock-phone dock-last"><a class="dock-item" href="https://www.linkedin.com/in/chriswallace2" target="_blank" rel="noopener"><span class="obj obj--mark obj--linkedin" aria-hidden="true"></span><span class="dock-name">LinkedIn</span></a></li>
+    <li class="dock-last"><a class="dock-item" href="https://www.linkedin.com/in/chriswallace2" target="_blank" rel="noopener"><span class="obj obj--mark obj--linkedin" aria-hidden="true"></span><span class="dock-name">LinkedIn</span></a></li>
   </ul>
 </nav>
 <canvas id="zoom" aria-hidden="true"></canvas>
@@ -2539,7 +2537,8 @@ var skyDay = (function () {
     var app = apps[id], el = app.el, show = el.hasAttribute("data-show");
     if (!!app.zoomed === on) return;
     var keep = null, body = app.body;
-    if (show && app.open) all(".job, .tale-part, .post, .stage", el).some(function (j) { if (j.getBoundingClientRect().bottom > body.getBoundingClientRect().top + 40) { keep = j; return true; } });
+    // (the Art Collection keeps its own place: its stages change height with the window, so it puts the piece back itself)
+    if (show && app.open) all(".job, .tale-part, .post", el).some(function (j) { if (j.getBoundingClientRect().bottom > body.getBoundingClientRect().top + 40) { keep = j; return true; } });
     app.zoomed = on;
     el.classList.toggle("is-zoomed", on);
     if (!show) return;
@@ -4300,9 +4299,33 @@ var skyDay = (function () {
     var hall = win.querySelector(".hall"), list = win.querySelector(".hall-stages"), body = app.body;
     function stages() { return all(".stage", list); }
     function pad(side) { return parseFloat(getComputedStyle(body)["padding" + side]) || 0; }
+    // The piece being seen, and how far down its stage the top of the window is (as a part of the stage's height).
+    // A stage is as tall as the window, so when the window changes size (full screen and back, a resized browser)
+    // every stage above changes height and the same scroll would land on another piece. `pin` puts the piece that
+    // was being seen back where it was. `hold` keeps the scrolls that the new sizes cause from changing what was seen.
+    var seen = null, part = 0, hold = 0;
+    function note() {
+      if (performance.now() < hold) return;
+      var i = at();
+      seen = i < 0 ? null : stages()[i];
+      part = seen ? (body.getBoundingClientRect().top + pad("Top") - seen.getBoundingClientRect().top) / (seen.offsetHeight || 1) : 0;
+    }
+    function pin() {
+      if (!seen) return;
+      hold = performance.now() + 500;
+      settling = false;
+      var to = Math.round(body.scrollTop + seen.getBoundingClientRect().top - body.getBoundingClientRect().top - pad("Top") + part * seen.offsetHeight);
+      if (Math.abs(to - body.scrollTop) >= 1) body.scrollTop = to;
+    }
     function size() {
       if (!body.clientHeight) return;
+      function sizes() { return hall.style.getPropertyValue("--hall-h") + " " + hall.style.getPropertyValue("--hall-top"); }
+      var was = sizes();
       hall.style.setProperty("--hall-h", Math.max(320, body.clientHeight - pad("Top") - pad("Bottom")) + "px");
+      sizeTop();
+      if (sizes() !== was) pin();
+    }
+    function sizeTop() {
       // the opening is as tall as it takes for the top fifth of the first piece (72px at least) to show at the
       // window's lower edge, and its line sits in the middle of what is seen above that piece
       var first = stages()[0], art = first && first.querySelector(".stage-art");
@@ -4316,6 +4339,7 @@ var skyDay = (function () {
       for (var i = st.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = st[i]; st[i] = st[j]; st[j] = t; }
       st.forEach(function (el) { list.appendChild(el); });
       body.scrollTop = 0;
+      seen = null; part = 0;
     }
     function go(el) {
       if (!el) return;
@@ -4344,6 +4368,7 @@ var skyDay = (function () {
     var keys = all(".hall-key", win);
     keys.forEach(function (k) { k.addEventListener("click", function () { step(+k.getAttribute("data-by")); }); });
     function mark() {
+      note();
       var i = at(), last = stages().length - 1;
       keys[0].setAttribute("aria-disabled", i < 0 ? "true" : "false");
       keys[1].setAttribute("aria-disabled", i >= last && body.scrollTop + body.clientHeight >= body.scrollHeight - 4 ? "true" : "false");
@@ -4391,7 +4416,8 @@ var skyDay = (function () {
     hooks.open.collection = function () { deal(); size(); requestAnimationFrame(size); mark(); };
     hooks.show.collection = function (on) {
       var zb = win.querySelector(".win-zoom");
-      if (zb) { zb.setAttribute("aria-label", on ? "Put Collection back in its window" : "Show Collection on the whole screen"); zb.title = on ? "Leave full screen" : "Full screen"; }
+      if (zb) { zb.setAttribute("aria-label", on ? "Put Art Collection back in its window" : "Show Art Collection on the whole screen"); zb.title = on ? "Leave full screen" : "Full screen"; }
+      size();                           // at once, so the piece being seen is put back before the new size is painted
       requestAnimationFrame(size);
     };
     all(".post-loop", win).forEach(function (v) {
