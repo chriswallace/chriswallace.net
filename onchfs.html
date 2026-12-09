@@ -11,11 +11,12 @@
   exactly as the work's token gives it, because a work reads its seed from it. The work's own index.html is written
   into this page as it is, with its files given as blob addresses in place of their names, so the work runs as stored.
 
-  Two things are added before the work's code. A desktop window is not a browser window, so a work that reads where its
+  Three things are added before the work's code. A desktop window is not a browser window, so a work that reads where its
   window is on the screen (window.screenX and its kin) is told where its frame is: the browser window's place on the
   screen plus the frame's place in the page. Entangled pairs its two pieces this way. And a frame given a `data-room`
   gets its own room in the browser's storage (see `room` below), so works that talk through storage hear only each
-  other and cannot drop each other's entries.
+  other and cannot drop each other's entries. And the page can hold a work still while other windows cover it
+  (see `hold` below).
 -->
 <style>
   html, body { margin: 0; height: 100%; background: #000; color: #e6e9ff; }
@@ -95,6 +96,31 @@
     });
   }
 
+  // The page holds a work still while other windows cover it: it posts `onchfsHold`, true or false. While a work is
+  // held its animation frames wait, and its clock stops (`performance.now`, and the time a frame is given), so it
+  // goes on from where it was with no jump. Its timers and what it hears from storage are left alone.
+  function hold() {
+    var raf = window.requestAnimationFrame, caf = window.cancelAnimationFrame, perf = window.performance;
+    if (!raf || !caf || !perf || !perf.now) return;
+    var now = perf.now.bind(perf), held = false, since = 0, lost = 0, n = 0, wait = {}, due = {};
+    function ask(id, cb) { due[id] = raf.call(window, function (t) { delete due[id]; cb(t - lost); }); }
+    window.requestAnimationFrame = function (cb) { var id = ++n; if (held) wait[id] = cb; else ask(id, cb); return id; };
+    window.cancelAnimationFrame = function (id) {
+      if (wait[id]) delete wait[id];
+      else if (due[id] !== undefined) { caf.call(window, due[id]); delete due[id]; }
+    };
+    try { perf.now = function () { return (held ? since : now()) - lost; }; } catch (e) {}
+    window.addEventListener("message", function (e) {
+      if (e.source !== window.parent || e.origin !== location.origin || !e.data || typeof e.data.onchfsHold !== "boolean" || e.data.onchfsHold === held) return;
+      held = e.data.onchfsHold;
+      if (held) { since = now(); return; }
+      lost += now() - since;
+      var go = wait;
+      wait = {};
+      Object.keys(go).forEach(function (id) { ask(id, go[id]); });
+    });
+  }
+
   Onchfs.read(m[1], m[2], function (done, total) { tell("reading", done, total); }).then(function (files) {
     if (!files["index.html"]) throw new Error("the work has no index.html");
     var urls = {};
@@ -106,7 +132,7 @@
       var k = v.replace(/^\.\//, "");
       return urls[k] ? a + "=" + q + urls[k] + q : all;
     });
-    var shim = "<script>(" + place.toString() + ")();(" + room.toString() + ")();<\/script>";
+    var shim = "<script>(" + place.toString() + ")();(" + room.toString() + ")();(" + hold.toString() + ")();<\/script>";
     html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, function (h) { return h + shim; }) : shim + html;
     tell("starting");
     document.open();

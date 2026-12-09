@@ -580,9 +580,21 @@ html:not(.js) .slot-over { padding: 0 var(--pad) var(--s4); }
 /* the 3D Woodie stands to the right of the words, which run round it */
 .tale-flow { display: flow-root; }
 .tale .model { float: right; width: 42%; max-width: 15rem; margin: 0.35em 0 var(--s4) var(--s6) !important; }
-/* the cards, tilted a little on the page, with the stickers stuck together under them */
+/* the cards' picture, tilted a little on the page */
 .tilt { margin-top: calc(var(--rh) * 2) !important; transform: rotate(-1.4deg); }
-.tilt .slot-frames { box-shadow: 6px 6px 0 rgb(0 0 0 / 0.4); }
+/* the cards: one picture, the set's logo over a wall of its cards */
+.lockup { margin: 0; }
+.lockup img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--pine); box-shadow: 6px 6px 0 rgb(0 0 0 / 0.4); }
+/* a hand of cards under it: three of the set's cards side by side, each whole, fading to the next three */
+.hand { margin-top: calc(var(--rh) * 2) !important; }
+.hand .slot-frames { grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
+.hand .slot-frames li { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); }
+.hand .slot-frames img { height: auto; aspect-ratio: 600 / 835; object-fit: contain; box-shadow: 4px 4px 0 rgb(0 0 0 / 0.4); }
+.hand .slot-frames img:nth-child(1) { transform: rotate(-1.5deg); }
+.hand .slot-frames img:nth-child(2) { transform: translateY(-3%); }
+.hand .slot-frames img:nth-child(3) { transform: rotate(1.5deg); }
+.js .hand .slot-frames { display: grid; aspect-ratio: auto; overflow: visible; background: none; }
+.js .hand .slot-frames li { position: static; grid-area: 1 / 1; background: none; }
 /* a slot: one picture at a time, fading to the next while it is seen, with the name of the one showing and its place in
    the run under it. Without the script the pictures sit in a grid. */
 .slot { margin: 0; outline-offset: 4px; }
@@ -594,14 +606,6 @@ html:not(.js) .slot-over { padding: 0 var(--pad) var(--s4); }
 .slot figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s4); margin-top: var(--s3); }
 .slot-count { font: 400 var(--label-size)/1.5 var(--ui); color: var(--hush); font-variant-numeric: tabular-nums; }
 html:not(.js) .slot figcaption { display: none; }
-/* the stickers: all five stuck together in one place under the cards, overlapping at loose angles, in a new
-   arrangement on each visit and slapped on one after another as they come into view. Without the script they sit in a row. */
-.stickers { display: flex; gap: var(--s4); }
-.sticker { width: 4.5rem; height: auto; }
-.js .stickers { position: relative; display: block; justify-self: end; width: 100%; max-width: 30rem; aspect-ratio: 3 / 1; margin-top: var(--rh) !important; }
-.js .stickers .sticker { position: absolute; left: var(--x, 50%); top: var(--y, 50%); width: min(8.5rem, 28%); opacity: 0; pointer-events: none; transform: translate(-50%, -50%) rotate(var(--r, -8deg)); filter: drop-shadow(1px 2px 0 rgb(0 0 0 / 0.4)); }
-.js .stickers .sticker.is-slapped { opacity: 1; animation: slap 0.34s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s) both; }
-@keyframes slap { from { opacity: 0; transform: translate(-50%, -50%) rotate(calc(var(--r, -8deg) - 10deg)) scale(1.4); } }
 /* what is being built now: each picture steps out to one side, the first to the left and the next to the right */
 .build-pic { display: block; grid-column: wide !important; justify-self: center; width: 86%; background: #000; box-shadow: 6px 6px 0 rgb(0 0 0 / 0.4); }
 .build-pic img { display: block; width: 100%; height: auto; }
@@ -610,8 +614,6 @@ html:not(.js) .slot figcaption { display: none; }
 .win[data-show].is-zoomed .tale-body { --col: min(40rem, 100% - 2 * var(--s8)); }
 .win[data-show].is-zoomed .tale-part { margin-top: calc(var(--rh) * 4); }
 .win[data-show].is-zoomed .tale-body > .tale-part:first-child { margin-top: calc(var(--rh) * 2); }
-.win[data-show].is-zoomed .stickers { max-width: 40rem; }
-.win[data-show].is-zoomed .stickers .sticker { width: min(11rem, 28%); }
 .win[data-show].is-zoomed .tale .model { max-width: 18rem; }
 .win[data-show].is-zoomed .bleed { max-width: 52rem; }   /* the regions and the film stay a size to stand back from */
 
@@ -995,7 +997,6 @@ html:not(.js) .win-bar { cursor: default; }
   }
   .flies i { animation: none !important; }
   .js .slot-frames li { transition: none; }
-  .js .stickers .sticker { opacity: 1; animation: none !important; }
 }
 </style>
 </head>
@@ -1079,7 +1080,7 @@ var skyDay = (function () {
     <div class="menu">
       <button type="button" class="menu-key menu-key--pal" aria-haspopup="true" aria-expanded="false" aria-controls="menu-pal"><canvas id="pal" width="22" height="15" aria-hidden="true"></canvas><span class="sr">Chris Wallace menu</span></button>
       <ul class="menu-list" id="menu-pal" hidden>
-        <li><a href="#info">About Chris Wallace</a></li>
+        <li><a href="#info">About this site</a></li>
         <li class="menu-rule"><button type="button" data-do="restart">Restart</button></li>
       </ul>
     </div>
@@ -1129,7 +1130,7 @@ var skyDay = (function () {
         <p>Hi, I’m Chris. I’ve been a designer, technologist, and founder for 20+ years, and I learn by making things. I live in Kirkwood, Missouri.</p>
         <p>I’m most curious about a technology when it’s new and nobody has worked out the rules yet. Most of my work starts as a question, and I answer it by building. That has taken me from <a href="#work">second screens for TV</a> to <a href="#woodies">characters that began on the blockchain</a>, <a href="#art">art made with AI and code</a>, <a href="#pendium">games</a>, and now <a href="#homebase">an AI assistant for small business operators</a>.</p>
         <p>Along the way I have worked as an engineer, a designer and an executive. I founded a design agency, grew a design team from 5 people to 25, and started a studio of artists and engineers. Those years taught me to see a product as one system, and that the best work comes when everyone brings their best ideas forward.</p>
-        <p>Today I design in code, with AI agents. I start from what customers say, write a short spec, and have agents build the whole thing. Then I steer. My years as an engineer tell me which of an agent’s choices to keep. I check every flow against what people need, and I hand engineers a working branch in place of a picture of one.</p>
+        <p>Today I design mostly in code, with AI agents. I start from what customers say, write a short spec, and have agents build the whole thing. Then I steer. My years as an engineer tell me which of an agent’s choices to keep. I check every flow against what people need, and I hand engineers a working branch in place of a picture of one.</p>
         <p>I also design how teams work. Code is cheap now. Judgment, architecture and review are not. At <a href="#homebase">Homebase</a> I built agentic design tools that take an idea from customer research to a spec engineers can build from, and even our CEO prototypes with them. I am working toward a way of shipping where one person drives a feature from idea to release, agents do the work between, and people approve at each gate. I build my own products the same way at <a href="#pendium">Pendium</a>.</p>
       </div>
     </div>
@@ -1201,8 +1202,8 @@ var skyDay = (function () {
           <article class="job" id="work-homebase">
             <div class="doc">
               <h3>Homebase</h3>
-              <p>Currently, I'm a staff product designer working on <a href="#homebase">Homebase Assistant</a>.</p>
-              <p id="work-web">I’m here to raise the quality of what Homebase makes. I bring years of brand, visual design and UX work to our design language, to the features we ship, and to a vision of where Homebase goes next. The clearest result so far is Homebase Assistant, our first general-purpose AI assistant, now on iOS and the web. Beyond it, I build research prototypes of the AI features that could come after. And so everyone can design this way, I released agentic design tools and skills to product, engineering and design. Even our CEO uses them to prototype new feature ideas.</p>
+              <p>I’m a staff product designer on <a href="#homebase">Homebase Assistant</a>.</p>
+              <p id="work-web">I’m here to raise the quality of what Homebase makes. I bring years of brand, visual and UX design to our design language, the features we ship, and a vision of where Homebase goes next. The clearest result is Homebase Assistant, our first general-purpose AI assistant, now on iOS and the web. I also build research prototypes of the AI features that could follow. So everyone can design this way, I released agentic design tools and skills to product, engineering and design. Even our CEO prototypes with them.</p>
             </div>
             <div class="job-plates">
               <figure class="plate plate--own film" data-auto>
@@ -1212,7 +1213,7 @@ var skyDay = (function () {
             <section class="proj" id="work-assistant">
               <div class="doc">
                 <h4>Homebase Assistant</h4>
-                <p>Homebase Assistant is an AI assistant for small business operators. The goal is to put a COO in every business owner's pocket. We shipped an early alpha web client in April 2026, a beta iPhone version in November, and have been learning and iterating ever since.</p>
+                <p>Homebase Assistant is an AI assistant for small business operators. The goal is a COO in every owner’s pocket. We shipped an alpha on the web in April 2026 and a beta on iPhone in November, and we keep learning and iterating.</p>
               </div>
               <div class="job-plates">
                 <figure class="plate plate--own"><img src="assets/images/work/homebase/assistant-home.webp" alt="Homebase Assistant open on the web: a greeting, a box to ask anything, and three suggested questions, beside the app’s purple sidebar" width="1920" height="1290" loading="lazy" decoding="async"></figure>
@@ -1235,7 +1236,7 @@ var skyDay = (function () {
             <section class="proj" id="roblox-submit">
               <div class="doc">
                 <h4>One-click avatar bundle submission</h4>
-                <p>Saving items to Roblox took a creator many steps. I spent a few months learning what the major pain points were, then designed and proposed a flow that saves every item at once, in one table, with the checks running behind it.</p>
+                <p>Saving items to Roblox took a creator many steps. I spent a few months finding the worst pain points, then designed and proposed a flow that saves every item at once, in one table, with the checks running behind it.</p>
               </div>
               <div class="job-plates">
                 <figure class="plate"><img src="assets/images/work/roblox/submit-table.webp" alt="A Save to Roblox window in Roblox Studio lists six clothing items in a table, each with its category, its type and the state of its checks" width="1920" height="1080" loading="lazy" decoding="async"></figure>
@@ -1249,12 +1250,12 @@ var skyDay = (function () {
           <article class="job" id="plymouth">
             <div class="doc">
               <h3>Plymouth Street</h3>
-              <p>As a consultant, I rebuilt Plymouth Street's onboarding and lifecycle management process for helping skilled workers apply for US visas.</p>
+              <p>As a consultant, I rebuilt how Plymouth Street onboards skilled workers and manages their US visa cases.</p>
             </div>
             <section class="proj" id="plymouth-portal">
               <div class="doc">
                 <h4>A visa portal for two audiences</h4>
-                <p>Applicants were sending the wrong documents and couldn't tell where their case stood. I audited the first version, interviewed the team, and redesigned it for the applicants, the employers who sponsor them and Plymouth’s own staff, on a design system I built for it.</p>
+                <p>Applicants sent the wrong documents and could not tell where their case stood. I audited the first portal, interviewed the team, and redesigned it for applicants, their sponsoring employers and Plymouth’s staff, on a design system I built for it.</p>
                 <dl class="proj-notes">
                   <div><dt>Flexed</dt><dd>Information design: legal requirements turned into plain, numbered steps.</dd></div>
                   <div><dt>Deepened</dt><dd>Design systems: tokens for space, type and colour, with contrast checked for every pair.</dd></div>
@@ -1277,7 +1278,7 @@ var skyDay = (function () {
             <section class="proj" id="candy-marketplace">
               <div class="doc">
                 <h4>The marketplace, redesigned</h4>
-                <p>People struggled to understand what made a digital collectible worth owning. I led the redesign of the homepage, the drops and the marketplace to teach physical collectors about digital "cards", and a design system to make it all feel connected.</p>
+                <p>People could not see what made a digital collectible worth owning. I led the redesign of the homepage, the drops and the marketplace to teach physical collectors about digital “cards”, with a design system to connect it all.</p>
               </div>
               <div class="job-plates">
                 <figure class="plate"><img src="assets/images/work/candy/home.webp" alt="The Candy homepage: comic covers and ballplayers over the line Join the world’s biggest and best community for licensed digital collectibles and games, then the partners’ logos" width="1920" height="1080" loading="lazy" decoding="async"></figure>
@@ -1317,7 +1318,7 @@ var skyDay = (function () {
             <section class="proj" id="candy-reader">
               <div class="doc">
                 <h4>Overdrive, a comic reader for digital DC Comics collectors</h4>
-                <p>I designed Overdrive, an interactive comic book reader designed to feel just like your own Batcomputer, prototyped with early AI tools. Features included pop-up factoids, x-ray mode for alternate pages, and more.</p>
+                <p>I designed Overdrive, an interactive comic reader made to feel like your own Batcomputer, and prototyped it with early AI tools. It had pop-up factoids and an x-ray mode for alternate pages.</p>
               </div>
               <div class="job-plates">
                 <figure class="plate"><img src="assets/images/work/candy/reader-hero.webp" alt="Three tablets in a row. The middle one reads Overdrive, interactive comic book reader, in green on a dark screen" width="1920" height="1080" loading="lazy" decoding="async"></figure>
@@ -1331,7 +1332,7 @@ var skyDay = (function () {
             <section class="proj" id="candy-game">
               <div class="doc">
                 <h4>MLB mobile game</h4>
-                <p>A game studio was to build an MLB game that used collectibles as game pieces. I made the mockups and the prototype that set its flows and visuals, and I designed the website where fans could build a deck and pre-register before launch.</p>
+                <p>A game studio was to build an MLB game with collectibles as its game pieces. I made the mockups and the prototype that set its flows and visuals, and designed the website where fans could build a deck and pre-register.</p>
               </div>
               <div class="job-plates">
                 <figure class="plate film" data-auto>
@@ -1367,7 +1368,7 @@ var skyDay = (function () {
           <article class="job" id="ultradao">
             <div class="doc">
               <h3>UltraDAO Studios</h3>
-              <p>At UltraDAO Studios, I started a creative studio from scratch, growing to $2.6M in revenue within six months. I’m even more proud of how we worked: everyone brought their best ideas forward and we shipped quality products.</p>
+              <p>I started UltraDAO Studios from scratch and grew it to $2.6M in revenue within six months. I’m prouder of how we worked: everyone brought their best ideas forward, and we shipped quality products.</p>
             </div>
             <section class="proj" id="ultradao-woodies">
               <div class="job-plates">
@@ -1377,7 +1378,7 @@ var skyDay = (function () {
             <section class="proj" id="ultradao-twelve-days">
               <div class="doc">
                 <h4>Twelve Days of CryptoArt</h4>
-                <p>Collectors often judge art by the artist’s name. As product owner, I designed a way to collect without it: for twelve days, collectors minted one artwork a day, and the artists were revealed only at the end. A collector could swap a piece for one from a later day, but never back, so each day became a choice. I built the smart contract behind it. It drew hundreds of collectors and more than two dozen artists over two seasons.</p>
+                <p>Collectors often judge art by the artist’s name. As product owner, I designed a way to collect without it: one artwork minted a day for twelve days, with the artists revealed only at the end. A piece could be swapped for one from a later day, but never back, so each day was a choice. I built the smart contract behind it. Over two seasons it drew hundreds of collectors and more than two dozen artists.</p>
               </div>
               <div class="job-plates">
                 <figure class="plate"><img src="assets/images/work/ultradao/twelve-days-promo.webp" alt="Twelve Days of CryptoArt: twelve days, twelve artists and one blind mint" width="1920" height="1080" loading="lazy" decoding="async"></figure>
@@ -1394,7 +1395,7 @@ var skyDay = (function () {
             <div class="doc">
               <h3>Lift UX and 10up</h3>
               <p>In 2009, I founded Lift UX, a product design agency. Our Story Sync apps for The Walking Dead and Breaking Bad earned an Emmy nomination. Mad Men: The Fan Cut earned another.</p>
-              <p id="tenup">In 2017, <a href="https://10up.com" target="_blank" rel="noopener">10up</a> acquired Lift UX. There I grew the design team from 5 people to 25. In 2020, as the pandemic closed DMV offices across California, I led the designers who redesigned its website so people could do more online. In its first week it had more than 34 million page views.</p>
+              <p id="tenup">In 2017, <a href="https://10up.com" target="_blank" rel="noopener">10up</a> acquired Lift UX, and I grew its design team from 5 people to 25. In 2020, as the pandemic closed California’s DMV offices, I led the designers who redesigned the DMV’s website so people could do more online. It had more than 34 million page views in its first week.</p>
             </div>
             <div class="job-plates">
                 <figure class="plate"><img src="assets/images/work/twd-story-sync.webp" alt="Story Sync for The Walking Dead on a tablet, lying in cracked earth with chains running through it" width="1920" height="1080" loading="lazy" decoding="async"></figure>
@@ -1890,15 +1891,18 @@ var skyDay = (function () {
           </section>
 
           <section class="tale-part" id="woodies-cards">
-            <p><b class="then">Then cards and stickers.</b> <a href="https://woodiesofficial.com/collections/legends-of-wondermist" target="_blank" rel="noopener">Legends of Wondermist</a> is the card set of the Woodies world: 46 cards by nearly two dozen invited artists, among them Mike Shinoda of Linkin Park, DesLucrece and Waxbones.</p>
-            <figure class="slot tilt" tabindex="0" aria-label="The cards, one at a time">
+            <p><b class="then">Then cards.</b> <a href="https://woodiesofficial.com/collections/legends-of-wondermist" target="_blank" rel="noopener">Legends of Wondermist</a> is the card set of the Woodies world: 46 cards by nearly two dozen invited artists, among them Mike Shinoda of Linkin Park, DesLucrece and Waxbones.</p>
+            <figure class="lockup tilt"><img src="assets/images/woodies/wondermist-wall.webp" alt="A wall of Legends of Wondermist cards under the set’s logo, each with its region, title and artist on a wood-grain band" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+            <figure class="slot hand" tabindex="0" aria-label="Cards from the set, three at a time">
               <ul class="slot-frames">
-                <li data-name="Legends of Wondermist"><img src="assets/images/woodies/wondermist-card.webp" alt="One Legends of Wondermist card in front, a spirit crowned with leaves and flowers, with four more fanned out behind it" width="1920" height="1080" loading="lazy" decoding="async"></li>
-                <li data-name="Legends of Wondermist"><img src="assets/images/woodies/wondermist-wall.webp" alt="A wall of Legends of Wondermist cards under the set’s logo, each with its region, title and artist on a wood-grain band" width="1920" height="1080" loading="lazy" decoding="async"></li>
+                <li><img src="assets/images/woodies/card-frazzled.webp" alt="Frazzled by Waxbones, a card from Samacaha: a cartoon tree stump with a blue face, a woodpecker and a worm" width="600" height="835" loading="lazy" decoding="async"><img src="assets/images/woodies/card-winds-of-yanu.webp" alt="The Winds of Yanu by Mike Shinoda, a GM edition card: a red horned mask with spiral eyes" width="600" height="835" loading="lazy" decoding="async"><img src="assets/images/woodies/card-lost-and-found.webp" alt="Lost and Found by DesLucrece, a GM edition card: a dark horned head in blue light" width="600" height="835" loading="lazy" decoding="async"></li>
+                <li><img src="assets/images/woodies/card-steampunk-dreams.webp" alt="Steampunk Dreams by mrLakon, an Ultra edition card from Muckshire: a yellow Woodie with pipes and a red eye" width="600" height="835" loading="lazy" decoding="async"><img src="assets/images/woodies/card-merkle.webp" alt="Merkle the Mother Tree, a GM edition card: a face with glowing eyes, crowned with leaves and flowers" width="600" height="835" loading="lazy" decoding="async"><img src="assets/images/woodies/card-midnight-meditation.webp" alt="Midnight Meditation by lopiart, a card from Wondermist: a Woodie with closed eyes among flowers at night" width="600" height="835" loading="lazy" decoding="async"></li>
+                <li><img src="assets/images/woodies/card-woodie-bep.webp" alt="Woodie Bep by Zach Ritchie, a card from Aurumis: a Woodie whose head is a burst of flowers and hearts" width="600" height="835" loading="lazy" decoding="async"><img src="assets/images/woodies/card-seed-keeper.webp" alt="The Seed Keeper, a GM edition card: a figure in an owl mask holding a seed, under a striped sun" width="600" height="835" loading="lazy" decoding="async"><img src="assets/images/woodies/card-nest-party.webp" alt="Nest Party by Raahat Kaduji, a WAGMI edition card from Embersteppe: a Woodie with small birds nesting in its hair" width="600" height="835" loading="lazy" decoding="async"></li>
+                <li><img src="assets/images/woodies/card-walk-in-the-woods.webp" alt="Walk in the Woods by Wayne Chu, a card from Nevenia: a Woodie in a knit hat and scarf in a sunlit forest" width="600" height="835" loading="lazy" decoding="async"><img src="assets/images/woodies/card-jill-o-lantern.webp" alt="Jill O’ Lantern, a GM edition card: a Woodie with twisted branches for hair holding a carved pumpkin" width="600" height="835" loading="lazy" decoding="async"><img src="assets/images/woodies/card-forest-lounging.webp" alt="Forest Lounging by ger.c, an Ultra edition card from Verdantu: a spirit in green and yellow resting with a small Woodie" width="600" height="835" loading="lazy" decoding="async"></li>
+                <li><img src="assets/images/woodies/card-imposter.webp" alt="The Imposter by NewColossal, a card of unknown origin: a red wooden mask with glowing eyes" width="600" height="835" loading="lazy" decoding="async"><img src="assets/images/woodies/card-mischief-maker.webp" alt="Mischief Maker, a GM edition card: a green Woodie riding with deer under a great tree" width="600" height="835" loading="lazy" decoding="async"><img src="assets/images/woodies/card-heros-journey.webp" alt="A Hero’s Journey by StreetBeastsArt, a WAGMI edition card from Wondermist: a purple Woodie holding a leaf" width="600" height="835" loading="lazy" decoding="async"></li>
+                <li><img src="assets/images/woodies/card-magic-unleashed.webp" alt="Magic Unleashed by Fuji-S4m4, a card from Himmelriver: a Woodie with a pumpkin on its head casting sparks" width="600" height="835" loading="lazy" decoding="async"><img src="assets/images/woodies/card-unmasked.webp" alt="Unmasked by Giantcatz, a card from Muckshire: a figure with purple hair lifting a red mask" width="600" height="835" loading="lazy" decoding="async"><img src="assets/images/woodies/card-magical-fire.webp" alt="Magical Fire by Jawdane3D, a card from Samacaha: a tree-headed figure with its crown alight" width="600" height="835" loading="lazy" decoding="async"></li>
               </ul>
-              <figcaption><span class="slot-name"></span><span class="slot-count"></span></figcaption>
             </figure>
-            <p class="stickers" aria-hidden="true"><img class="sticker" src="assets/images/woodies/sticker-1.webp" alt="" width="501" height="501" loading="lazy" decoding="async"><img class="sticker" src="assets/images/woodies/sticker-2.webp" alt="" width="483" height="520" loading="lazy" decoding="async"><img class="sticker" src="assets/images/woodies/sticker-3.webp" alt="" width="520" height="471" loading="lazy" decoding="async"><img class="sticker" src="assets/images/woodies/sticker-4.webp" alt="" width="503" height="520" loading="lazy" decoding="async"><img class="sticker" src="assets/images/woodies/sticker-5.webp" alt="" width="484" height="520" loading="lazy" decoding="async"></p>
           </section>
 
           <section class="tale-part" id="woodies-now">
@@ -1917,7 +1921,7 @@ var skyDay = (function () {
       <div class="doc">
         <h2>I’m a staff product designer at Homebase.</h2>
         <p>I work on <a href="https://joinhomebase.com" target="_blank" rel="noopener">Homebase Assistant</a>, an AI assistant for small business operators.</p>
-        <p>I’m here to raise the quality of what Homebase makes. I bring years of brand, visual design and UX work to our design language, to the features we ship, and to a vision of where Homebase goes next. The clearest result so far is Homebase Assistant, our first general-purpose AI assistant, now on iOS and the web. Beyond it, I build research prototypes of the AI features that could come after. And so everyone can design this way, I released agentic design tools and skills to product, engineering and design. Even our CEO uses them to prototype new feature ideas.</p>
+        <p>I’m here to raise the quality of what Homebase makes. I bring years of brand, visual and UX design to our design language, the features we ship, and a vision of where Homebase goes next. The clearest result is Homebase Assistant, our first general-purpose AI assistant, now on iOS and the web. I also build research prototypes of the AI features that could follow. So everyone can design this way, I released agentic design tools and skills to product, engineering and design. Even our CEO prototypes with them.</p>
         <p>My full résumé is on <a href="https://www.linkedin.com/in/chriswallace2" target="_blank" rel="noopener">LinkedIn</a>.</p>
       </div>
     </div>
@@ -1944,7 +1948,7 @@ var skyDay = (function () {
     </div>
   </section>
 
-  <!-- Info: a small window about Chris and this site, opened from About Chris Wallace in the mascot's menu. It has no thing
+  <!-- Info: a small window about Chris and this site, opened from About this site in the mascot's menu. It has no thing
        on the shelf, so it opens in the middle of the desktop without zoom lines. -->
   <section class="win win--fit" id="info" tabindex="-1" aria-labelledby="t-info" data-w="300" data-card>
     <header class="win-bar"><button type="button" class="win-box win-close" aria-label="Close Info"></button><span class="win-title" id="t-info">Info</span><button type="button" class="win-box win-zoom" aria-label="Zoom Info"></button></header>
@@ -4234,27 +4238,6 @@ var skyDay = (function () {
       watched.push({ el: slot, enter: function () { seen = true; run(); }, leave: function () { seen = false; run(); } });
       go(0);
     });
-    // The five stickers are stuck together under the cards, in a new arrangement each time the window opens: five places
-    // across the cluster, each nudged a little, high and low in turn, at an angle of up to 20 degrees and stacked in a
-    // random order. They are slapped on one after another when the cluster comes into view.
-    var pile = win.querySelector(".stickers"), stickers = all(".sticker", win);
-    function stick() {
-      if (!pile) return;
-      var order = stickers.slice();
-      for (var i = order.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = order[i]; order[i] = order[j]; order[j] = t; }
-      order.forEach(function (st, n) {
-        var x = 16 + n * 17 + (Math.random() * 6 - 3), y = 50 + (n % 2 ? 12 : -12) + (Math.random() * 10 - 5);
-        st.classList.remove("is-slapped");
-        st.style.setProperty("--x", x.toFixed(1) + "%");
-        st.style.setProperty("--y", y.toFixed(1) + "%");
-        st.style.setProperty("--r", (Math.random() * 40 - 20).toFixed(1) + "deg");
-        st.style.setProperty("--d", (n * 0.12).toFixed(2) + "s");
-        st.style.zIndex = 1 + Math.floor(Math.random() * 5);
-      });
-    }
-    if (pile) watched.push({ el: pile, enter: function () { stickers.forEach(function (st) { st.classList.add("is-slapped"); }); }, leave: function () {} });
-    var opened = hooks.open.woodies;
-    hooks.open.woodies = function () { stick(); if (opened) return opened.apply(this, arguments); };
   })();
 
 
@@ -4747,6 +4730,7 @@ var skyDay = (function () {
       f.src = fig.getAttribute("data-run");
       fig.classList.remove("is-live", "is-failed");
       fig.classList.add("is-running");
+      fig.held = false;
       begin(id);
       fig.appendChild(f);
       clearTimeout(fig.liveLate);
@@ -4864,6 +4848,36 @@ var skyDay = (function () {
       f.remove();
       if (!document.querySelector(".ent iframe") && room) { var done = room; sweep(function (r) { return r === done; }); }
     }
+    // A piece is held still while windows in front of it cover more than half of it, as Chris asked: it should not go
+    // on playing behind other windows. onchfs.html stops the piece's frames and its clock on `onchfsHold` and starts
+    // them again when the piece shows, so it goes on from where it was. The piece is measured at 25 points, a grid of
+    // five by five, against the windows over it. A piece is not held before it has drawn. What moves, opens, closes or
+    // zooms a window changes its style or class, so one observer on the desk is told of all of it.
+    function hidden(id) {
+      var app = apps[id], fig = app.el.querySelector(".ent"), r = fig.getBoundingClientRect(), at = order.indexOf(id), n = 0;
+      if (!app.open || !r.width || at < 0) return false;
+      var over = order.slice(at + 1).filter(function (x) { return apps[x].open; }).map(function (x) { return apps[x].el.getBoundingClientRect(); });
+      for (var i = 0; i < 5; i++) for (var j = 0; j < 5; j++) {
+        var x = r.left + r.width * (i + 0.5) / 5, y = r.top + r.height * (j + 0.5) / 5;
+        if (over.some(function (o) { return x >= o.left && x <= o.right && y >= o.top && y <= o.bottom; })) n++;
+      }
+      return n > 12;
+    }
+    var looking = 0;
+    function look() {
+      looking = 0;
+      IDS.forEach(function (id) {
+        var fig = apps[id].el.querySelector(".ent"), f = fig && fig.querySelector("iframe");
+        if (!f) return;
+        var want = fig.classList.contains("is-live") && hidden(id);
+        if (!!fig.held === want) return;
+        fig.held = want;
+        try { f.contentWindow.postMessage({ onchfsHold: want }, location.origin); } catch (e) {}
+      });
+    }
+    function soon() { if (!looking && document.querySelector(".ent iframe")) looking = requestAnimationFrame(look); }
+    if (window.MutationObserver) new MutationObserver(soon).observe(deskEl, { subtree: true, attributes: true, attributeFilter: ["style", "class"] });
+    window.addEventListener("resize", soon);
     IDS.forEach(function (id, i) {
       var other = IDS[1 - i], fig = apps[id].el.querySelector(".ent");
       if (fig) fig.addEventListener("click", function () { if (apps[id].open) run(id); });
