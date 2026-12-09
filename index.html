@@ -694,10 +694,26 @@ html:not(.js) .slot figcaption { display: none; }
 /* The opening is a slide of its own: a line from a pioneer of computer art, in the middle of the room above the first
    piece. The script sets its height (`--hall-top`) so the top fifth of the first piece shows at the window's lower
    edge, and its top padding (`--hall-off`) so the line sits in the middle of what is seen above that piece. */
-.hall-head { display: grid; place-content: center; justify-items: center; min-height: var(--hall-top, var(--hall-h)); padding: var(--hall-off, 0) var(--s2) 0; text-align: center; }
-.hall-quote { max-width: 30rem; margin: 0; }
-.hall-quote p { font: 700 var(--display-size)/1.4 var(--ui); text-wrap: balance; }
-.hall-quote footer { margin-top: var(--s3); font: 400 var(--label-size)/1.4 var(--ui); color: var(--ink-soft); }
+.hall-head { container-type: inline-size; display: grid; place-content: center; justify-items: center; height: var(--hall-top, auto); min-height: var(--hall-top, var(--hall-h)); padding: var(--hall-off, 0) var(--s2) 0; }   /* a fixed height once the script has measured it, so a tall line spills evenly above and below its middle and never pushes the first piece down */
+/* The line is set as a headline of the 1980s, in type alone. Its first words are small italics. Its three nouns are
+   the headline: capitals in bold italics, each line a letter further in than the one before, coloured from the
+   page's blue down to a sunset pink and orange (each at least 3 to 1 against the white wall), with white rules cut through the lower half of each line of letters.
+   Paper Mono has no italic, so the browser slants it. `--x` is the headline's size: 14% of the opening's width,
+   but no more than fits the room seen above the first piece (`--hall-top` and `--hall-off` together, from the
+   script). The whole line is about 3.6 times `--x` tall. */
+.hall-quote { --x: clamp(2rem, min(14cqi, (var(--hall-top, 70vh) + var(--hall-off, 0px) - 4rem) * 0.25), 6.5rem); width: fit-content; max-width: 100%; margin: 0; }
+.hall-quote p { margin: 0; }
+.hall-lead { display: block; margin-bottom: calc(var(--x) * 0.2); font: italic 400 max(var(--body-size), calc(var(--x) * 0.28))/1.3 var(--ui); text-indent: -1ch; }   /* its opening mark hangs in the margin */
+.hall-big { display: block; font: italic 700 var(--x)/0.9 var(--ui); letter-spacing: -0.02em; text-transform: uppercase; white-space: nowrap; }
+.hall-big span { display: block; }
+.hall-big span:nth-child(2) { padding-left: 1ch; }
+.hall-big span:nth-child(3) { padding-left: 2ch; }
+/* The rules repeat once a line (0.9em): a capital stands from 0.095em to 0.805em of its line, and the rules cut its lower half, wider as they go down. */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .hall-big { padding-right: 0.12em; background: repeating-linear-gradient(180deg, transparent 0 0.45em, #fff 0.45em 0.475em, transparent 0.475em 0.535em, #fff 0.535em 0.57em, transparent 0.57em 0.625em, #fff 0.625em 0.67em, transparent 0.67em 0.72em, #fff 0.72em 0.775em, transparent 0.775em 0.9em), linear-gradient(180deg, #0019ff 4%, #7a35ff 40%, #f0249f 72%, #f2591f 98%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+}
+@media (forced-colors: active) { .hall-big { background: none; color: CanvasText; } }
+.hall-quote footer { margin-top: calc(var(--x) * 0.34); padding-left: calc(var(--x) * 1.19); font: 400 var(--label-size)/1.4 var(--ui); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); }   /* under the last line's first letter */
 .stage { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: var(--s3); min-height: var(--hall-h); padding: var(--s6) 0; }      /* the label sits close under its piece */
 .stage-art { display: grid; place-items: center; width: 100%; }
 /* the piece whole, in its own shape (`--r`), never cut to fit, as large as the stage allows with room for its label:
@@ -1537,7 +1553,7 @@ var skyDay = (function () {
     <div class="win-body">
       <div class="hall">
         <header class="hall-head">
-          <blockquote class="hall-quote"><p>“I have no regrets. My life is squares, triangles, lines.”</p><footer>Vera Molnár, 2018</footer></blockquote>
+          <blockquote class="hall-quote"><p><span class="hall-lead">“I have no regrets. My life is</span> <span class="hall-big"><span>squares,</span> <span>triangles,</span> <span>lines.”</span></span></p><footer>Vera Molnár, 2018</footer></blockquote>
         </header>
         <div class="hall-stages">
           <article class="stage" id="art-vanhoutte-ward-99" aria-labelledby="art-vanhoutte-ward-99-t">
