@@ -1843,7 +1843,7 @@ var skyDay = (function () {
   </section>
 
   <!-- Currently: what Chris does now, in a few lines. The id stays #homebase, so the old links still open it. -->
-  <section class="win" id="homebase" tabindex="-1" data-spot="bl" aria-labelledby="t-homebase" data-w="440" data-max="520">
+  <section class="win" id="homebase" tabindex="-1" data-spot="cc" aria-labelledby="t-homebase" data-w="440" data-max="520">
     <header class="win-bar"><button type="button" class="win-box win-close" aria-label="Close Currently"></button><span class="win-title" id="t-homebase">Currently</span><button type="button" class="win-box win-zoom" aria-label="Zoom Currently"></button></header>
     <div class="win-body">
       <div class="doc">
@@ -2387,7 +2387,8 @@ var skyDay = (function () {
     var spot = el.getAttribute("data-spot");
     if ((fresh || app.x === null) && spot && !big) {  // a small window with a place of its own opens in its corner of the desktop
       var h = el.offsetHeight, m = 24, clear = 150;   // `clear`: room on the right for the things on the desk
-      app.x = spot[0] === "c" ? dw / 2 + (spot[1] === "l" ? -w - 48 : 48) : spot[1] === "l" ? m : dw - w - (spot[0] === "t" ? clear : m);   // "cl" and "cr": either side of the middle
+      app.x = spot === "cc" ? (dw - w) / 2                // "cc": the very middle
+        : spot[0] === "c" ? dw / 2 + (spot[1] === "l" ? -w - 48 : 48) : spot[1] === "l" ? m : dw - w - (spot[0] === "t" ? clear : m);   // "cl" and "cr": either side of the middle
       app.y = spot[0] === "t" ? m : spot[0] === "c" ? (dh - h) / 2 : dh - h - m;
       if (spot[0] === "p") {                          // "pa" and "pb": a pair that overlaps in the lower right. "pb" sits in the corner and
         app.x = dw - w - m; app.y = dh - h - m;       // "pa" lies over its upper left, three quarters of a window across and half a window up
