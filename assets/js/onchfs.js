@@ -200,14 +200,19 @@
     var s = new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"));
     return new Response(s).arrayBuffer().then(function (a) { return new Uint8Array(a); });
   }
-  function read(chain, root) {
+  // `step`, if given, is called as the reading goes: with the number of chunks read and checked so far, and the number
+  // known of (which grows as each file's list of chunks is read).
+  function read(chain, root, step) {
     var inode = chain === "tezos" ? tzInode : ethInode, chunk = chain === "tezos" ? tzChunk : ethChunk;
-    var files = {}, count = 0;
+    var files = {}, count = 0, got = 0, all = 0;
+    function one(addr) { return chunk(addr).then(function (c) { got++; if (step) step(got, all); return c; }); }
     function walk(addr, path, depth) {
       if (depth > 8 || ++count > 256) throw new Error("onchfs: the tree is too large");
       return inode(addr).then(function (n) {
         if (n.dir) return Promise.all(n.dir.map(function (e) { return walk(e[1], path + e[0] + "/", depth + 1); }));
-        return Promise.all(n.chunks.map(chunk)).then(function (parts) {
+        all += n.chunks.length;
+        if (step) step(got, all);
+        return Promise.all(n.chunks.map(one)).then(function (parts) {
           var content = join(parts);
           // a file's address on Tezos: keccak(0x01, keccak(its content), keccak(its metadata))
           if (n.tezos) check(same(keccak(join([new Uint8Array([1]), keccak(content), keccak(n.meta)])), addr), "a file");
@@ -255,11 +260,11 @@
       });
     }).catch(function () {});
   }
-  function readKept(chain, root) {
+  function readKept(chain, root, step) {
     root = String(root).toLowerCase();
     return kept(chain, root).then(function (files) {
       if (files) return files;
-      return read(chain, root).then(function (fresh) { keep(chain, root, fresh); return fresh; });
+      return read(chain, root, step).then(function (fresh) { keep(chain, root, fresh); return fresh; });
     });
   }
 
