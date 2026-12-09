@@ -297,7 +297,7 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 /* a window with a dark page of its own */
 .win[data-tone="night"] .win-body { background: var(--night); color: var(--surface); scrollbar-color: var(--ink-soft) var(--night); }
 .win[data-tone="paper"] .win-body { --surface: var(--chrome-ink); --ink-soft: #464b5c; background: var(--paper); color: var(--surface); scrollbar-color: #8d97b3 var(--paper); }   /* a light page: dark ink */
-[data-tone="paper"] .gallery-rail a[aria-current], [data-tone="paper"] .doc a:active { color: var(--paper); }
+[data-tone="paper"] .doc a:active { color: var(--paper); }
 [data-tone="paper"] .btn { box-shadow: 4px 4px 0 rgb(21 23 61 / 0.3); }
 [data-tone="paper"] .btn:active { box-shadow: 1px 1px 0 rgb(21 23 61 / 0.3); }
 [data-tone="paper"] .btn--quiet { background: #fff; color: var(--chrome-ink); }
@@ -638,7 +638,7 @@ html:not(.js) .slot figcaption { display: none; }
 .key { min-height: 32px; padding: 0 var(--s3); border: var(--line) solid currentColor; background: none; color: inherit; font: 400 var(--label-size)/1 var(--ui); text-transform: uppercase; letter-spacing: 0.04em; }
 .key[aria-pressed="true"] { background: var(--surface); color: var(--paper); border-color: var(--surface); }
 .key:active { background: var(--live); color: var(--deep); border-color: var(--live); }
-html:not(.js) .gallery-keys, .gallery-rail { display: none; }
+html:not(.js) .gallery-keys { display: none; }
 .feed-year { margin-top: var(--s24); }
 .feed-when { font: 700 var(--display-size)/1.2 var(--ui); }
 .feed-intro { max-width: 38rem; margin-top: var(--s4); text-wrap: pretty; }
@@ -651,6 +651,12 @@ html:not(.js) .gallery-keys, .gallery-rail { display: none; }
 /* `--r` is the piece's own width over its height, so its place is kept before it loads */
 .post-art { --tall: min(34rem, 62vh); }
 .post-art > img, .post-art > video { display: block; width: min(100%, var(--wide, 100%), calc(var(--tall) * var(--r, 1))); height: auto; background: #000; }
+/* a set: every piece of a collection in one post, side by side, each whole and with its name under it */
+.post-art--set { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4); place-items: start stretch; }
+.post-art--set figure { margin: 0; }
+.post-art--set video { display: block; width: 100%; height: auto; aspect-ratio: var(--r, 1); background: #000; }
+.post-art--set figcaption { margin-top: var(--s2); font: 400 var(--label-size)/1.4 var(--ui); color: var(--ink-soft); text-align: center; text-wrap: balance; }
+@container (max-width: 30rem) { .post-art--set { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); } }
 .is-px { image-rendering: pixelated; }
 .post-title { margin-top: var(--s3); font: 700 var(--body-size)/var(--lead) var(--ui); }
 .post-cap { max-width: 38rem; margin-top: var(--s1); color: var(--ink-soft); text-wrap: pretty; }
@@ -663,34 +669,47 @@ html:not(.js) .gallery-keys, .gallery-rail { display: none; }
 .gallery-sheet a { position: relative; display: block; aspect-ratio: 1; background: rgb(255 255 255 / 0.05); outline: var(--line) solid rgb(255 255 255 / 0.16); }
 .gallery-sheet img { position: absolute; inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); object-fit: contain; }      /* the whole piece, small: never cut */
 .gallery.is-sheet .feed { display: none; }
-/* the showcase: the years down the left, and each piece larger */
+/* where the window is wide: one column in the middle of it, and each piece larger */
 @container (min-width: 48rem) {
-  .gallery { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 0 var(--s8); }
-  .gallery-head { grid-column: 1 / -1; margin-bottom: var(--s16); }
+  .gallery { max-width: 60rem; margin-inline: auto; }
+  .gallery-head { margin-bottom: var(--s16); }
   .gallery-head > * { max-width: 44rem; }
-  .gallery-rail { display: block; position: sticky; top: var(--s4); align-self: start; font: 400 var(--label-size)/1.4 var(--ui); }
-  .gallery-sheet { grid-column: 2; margin-top: 0; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); }
+  .gallery-sheet { margin-top: 0; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); }
   .feed-year:first-child { margin-top: 0; }
   .post-art { --tall: min(46rem, 70vh); }
 }
-.win[data-show].is-zoomed .gallery { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 0 var(--s12); max-width: 84rem; margin: 0 auto; padding: var(--s12) var(--s8) calc(var(--s12) * 2); }
-.win[data-show].is-zoomed .gallery-head { grid-column: 1 / -1; max-width: none; margin-bottom: var(--s16); }
+.win[data-show].is-zoomed .gallery { max-width: 64rem; margin: 0 auto; padding: var(--s12) var(--s8) calc(var(--s12) * 2); }
+.win[data-show].is-zoomed .gallery-head { max-width: none; margin-bottom: var(--s16); }
 .win[data-show].is-zoomed .gallery-head > * { max-width: 44rem; }
-.win[data-show].is-zoomed .gallery-rail { display: block; position: sticky; top: var(--s6); align-self: start; font: 400 var(--label-size)/1.4 var(--ui); }
-.win[data-show].is-zoomed .gallery-sheet { grid-column: 2; margin-top: 0; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); }
+.win[data-show].is-zoomed .gallery-sheet { margin-top: 0; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); }
 .win[data-show].is-zoomed .feed-year:first-child { margin-top: 0; }
 .win[data-show].is-zoomed .post-art { --tall: min(36rem, 62vh); --wide: 44rem; }   /* full screen, a piece stays a size to stand back from: Chris found it too large at the screen's full height */
-.gallery-rail li + li { margin-top: 2px; }
-.gallery-rail a { display: block; padding: var(--s1) var(--s2); text-decoration: none; }
-.gallery-rail a[aria-current] { background: var(--surface); color: var(--deep); }
 
 /* ---------- Collection: the art Chris collects, one piece to a stage ---------- */
 /* A feed, one piece at a time. Each piece has a stage as tall as the window (`--hall-h`, set by the script), with the
    piece whole in the middle of it and one small label under it. Nothing else is on the stage. There are no years and no
    counts: the pieces come in a new order each time the window opens, so the next one is a surprise. */
 .hall { --hall-h: 80vh; max-width: 48rem; margin: 0 auto; }
-.hall-head { display: grid; place-items: center; max-width: none; min-height: var(--hall-h); padding: var(--s6) 0; text-align: center; }   /* the opening line is a slide of its own */
-.hall-head > * { max-width: 30rem; margin: 0; }
+/* The opening is a slide of its own: a line from a pioneer of computer art and Chris's own line in the middle of it,
+   and along its foot the first pieces of the feed, small, peeking up from under the window's lower edge. */
+.hall-head { display: flex; flex-direction: column; min-height: var(--hall-h); padding-top: var(--s6); text-align: center; }
+.hall-say { flex: 1; display: grid; place-content: center; justify-items: center; gap: var(--s8); padding: 0 var(--s2) var(--s8); }
+.hall-quote { max-width: 30rem; margin: 0; }
+.hall-quote p { font: 700 var(--display-size)/1.4 var(--ui); text-wrap: balance; }
+.hall-quote footer { margin-top: var(--s3); font: 400 var(--label-size)/1.4 var(--ui); color: var(--ink-soft); }
+.hall-mine { max-width: 30rem; margin: 0; color: var(--ink-soft); text-wrap: balance; }
+/* the row is as tall as nine tenths of a piece's width and hides what falls under it; it reaches down through the
+   window's own padding (`--hall-foot`), so the pieces are cut by the window's edge */
+.hall-peek { --n: 5; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: var(--s3); align-items: start; aspect-ratio: calc(var(--n) / 0.9); margin-bottom: calc(var(--hall-foot, 0px) * -1); overflow: hidden; }
+.hall-peek:empty { display: none; }
+.peek { display: block; width: 100%; margin-top: var(--t, 0%); padding: 0; border: 0; background: none; translate: 0 130%; transition: translate 0.6s var(--ease-out) calc(var(--i, 0) * 70ms), transform var(--dur-base) var(--ease-out); }
+.hall-peek.is-in .peek { translate: 0 0; }
+.peek img { display: block; width: 100%; height: auto; aspect-ratio: var(--r, 1); box-shadow: 0 0 0 1px rgb(21 23 61 / 0.1); }     /* a faint edge, so a white piece shows on the white wall */
+.peek:nth-child(n+6) { display: none; }
+@container (min-width: 36rem) { .hall-peek { --n: 6; } .peek:nth-child(6) { display: block; } }
+@container (max-width: 36rem) { .hall-peek { --n: 4; margin-left: var(--s12); } .peek:nth-child(5) { display: none; } }     /* in a narrow window: four, clear of the two keys at the lower left */
+.win[data-show].is-zoomed .hall-peek { --n: 8; margin-inline: var(--s12); }     /* clear of the two keys at the lower left */
+.win[data-show].is-zoomed .peek:nth-child(n+6) { display: block; }
 .stage { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: var(--s3); min-height: var(--hall-h); padding: var(--s6) 0; }      /* the label sits close under its piece */
 .stage-art { display: grid; place-items: center; width: 100%; }
 /* the piece whole, in its own shape (`--r`), never cut to fit, as large as the stage allows with room for its label:
@@ -854,6 +873,7 @@ img.obj--pic { object-fit: contain; }
 .obj--collection { background-image: url(assets/images/dock/collection.svg); }
 .obj--mail { background-image: url(assets/images/dock/mail.svg); }
 .obj--entangled { background-image: url(assets/images/dock/entangled.svg); }
+.obj--linkedin { background-image: url(assets/images/dock/linkedin.svg); }     /* LinkedIn: its "in" in white on its blue, with the pixel corners and dark outline of an app icon */
 .obj--photo i:nth-child(1) { inset: 2% 12%; background: var(--surface); border: var(--line) solid var(--deep); }
 .obj--photo i:nth-child(2) { top: 2%; left: 12%; right: 12%; height: 70%; margin: 6px 6px 0; background: radial-gradient(circle at 36% 40%, #f08a3c 0 24%, transparent 25%), radial-gradient(circle at 66% 52%, #2bb3a3 0 22%, transparent 23%), radial-gradient(circle at 46% 72%, #f4d24a 0 15%, transparent 16%), #161631; }
 /* a 35 mm slide: a white mount with a small picture in its window */
@@ -869,12 +889,14 @@ img.obj--pic { object-fit: contain; }
 .desk-icon { position: absolute; top: var(--s6); right: var(--s6); z-index: 0; width: 5.25rem; }
 .desk-icon + .desk-icon { top: calc(var(--s6) + 5.25rem); }
 .desk-icon + .desk-icon + .desk-icon { top: calc(var(--s6) + 10.5rem); }
+.desk-icon + .desk-icon + .desk-icon + .desk-icon { top: calc(var(--s6) + 15.75rem); }
 html:not(.js) .desk-icon { display: none; }
 /* the zoom lines a window opens from and closes into */
 #zoom { position: fixed; inset: 0; z-index: 60; width: 100%; height: 100%; pointer-events: none; }
 
 /* a mouse: rows and keys answer the pointer */
 @media (hover: hover) and (pointer: fine) {
+  .peek:hover { transform: translateY(-8%); }     /* a peeking piece comes up a little under the pointer */
   .menu-list a:hover, .menu-list button:hover, .menu-list a:focus-visible, .menu-list button:focus-visible { background: var(--signal); color: var(--surface); }
   .doc a:hover { background: var(--signal); color: var(--surface); }
   .tile:hover .tile-arrow { transform: translate(6px, -6px); }
@@ -967,6 +989,7 @@ html:not(.js) .desk-icon { display: none; }
   .menu-list a, .menu-list button { padding-block: var(--s3); }
   .dock { top: var(--bar-h); bottom: var(--foot); align-items: center; padding: 0 var(--s4) 12vh; }
   .dock-phone { display: list-item; }
+  .dock-last { grid-column: 2; }      /* the tenth thing stands alone in the middle of the last row */
   .dock ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s8) 0; width: min(100%, 24rem); padding: 0; }
   .dock-item { width: auto; padding-bottom: 12px; }
   .has-app .dock { visibility: hidden; }            /* an app is open: it has the whole screen */
@@ -997,6 +1020,7 @@ html:not(.js) .win-bar { cursor: default; }
   }
   .flies i { animation: none !important; }
   .js .slot-frames li { transition: none; }
+  .peek { translate: none; transition: none; }
 }
 </style>
 </head>
@@ -1090,7 +1114,7 @@ var skyDay = (function () {
         <li><a href="#readme">About</a></li>
         <li><a href="#terminal">Terminal</a></li>
         <li><a href="#work">Work</a></li>
-        <li><a href="#art">Art</a></li>
+        <li><a href="#art">My Art</a></li>
         <li><a href="#collection">Collection</a></li>
         <li><a href="#interplay">Interplay</a></li>
         <li class="menu-wide"><a href="#entangled-eth">Entangled by Bjørn Staal</a></li>
@@ -1120,6 +1144,7 @@ var skyDay = (function () {
   <a class="dock-item desk-icon" href="#interplay"><span class="obj obj--photo" aria-hidden="true"><i></i><i></i><i></i></span><span class="dock-name">Interplay</span></a>
   <a class="dock-item desk-icon" href="#collection"><span class="obj obj--mark obj--collection" aria-hidden="true"></span><span class="dock-name">Collection</span></a>
   <a class="dock-item desk-icon" href="#entangled-eth"><span class="obj obj--mark obj--entangled" aria-hidden="true"></span><span class="dock-name">Entangled</span></a>
+  <a class="dock-item desk-icon" href="https://www.linkedin.com/in/chriswallace2" target="_blank" rel="noopener"><span class="obj obj--mark obj--linkedin" aria-hidden="true"></span><span class="dock-name">LinkedIn</span></a>
 
   <!-- The about: a few sentences, opened from the shelf or the mascot's menu, not at the start. -->
   <section class="win" id="readme" tabindex="-1" data-spot="tl" aria-labelledby="t-readme" data-w="480">
@@ -1410,9 +1435,9 @@ var skyDay = (function () {
 
   <!-- Art: the pieces that matter most, the ones Chris made and the ones he collected, in the order they were made.
        A feed: each post is one piece, whole, with a line about it. The keys under the opening line filter it, lay it
-       out as a contact sheet, or go to a piece at random. It opens large (`data-big`), with the years down the left. -->
+       out as a contact sheet, or go to a piece at random. It opens large (`data-big`), in one column in the middle of the window. -->
   <section class="win" id="art" tabindex="-1" aria-labelledby="t-art" data-tone="paper" data-show-tone="paper" data-big data-show>
-    <header class="win-bar"><button type="button" class="win-box win-close" aria-label="Close Art"></button><span class="win-title" id="t-art">Art</span><button type="button" class="win-box win-zoom" aria-label="Show Art on the whole screen" title="Full screen"></button></header>
+    <header class="win-bar"><button type="button" class="win-box win-close" aria-label="Close My Art"></button><span class="win-title" id="t-art">My Art</span><button type="button" class="win-box win-zoom" aria-label="Show My Art on the whole screen" title="Full screen"></button></header>
     <div class="win-body">
       <div class="gallery">
         <div class="gallery-head doc">
@@ -1423,13 +1448,6 @@ var skyDay = (function () {
             <button type="button" class="key gallery-shuffle">Shuffle</button>
           </div>
         </div>
-        <nav class="gallery-rail" aria-label="Art, by year">
-          <ul>
-            <li><a href="#art-2021">2021</a></li>
-            <li><a href="#art-2022">2022</a></li>
-            <li><a href="#art-2023">2023</a></li>
-          </ul>
-        </nav>
         <ul class="gallery-sheet" aria-label="Contact sheet" hidden>
             <li><a href="#art-retro-rarities" title="Retro Rarities"><img src="assets/images/art/wallace-retro-rarities-s.webp" alt="" loading="lazy" decoding="async"></a></li>
             <li><a href="#art-infinite-perspective" title="Infinite Perspective"><img src="assets/images/art/wallace-infinite-perspective-s.webp" alt="" loading="lazy" decoding="async"></a></li>
@@ -1458,9 +1476,16 @@ var skyDay = (function () {
             <p class="feed-intro">My first pieces were Retro Rarities, on Foundation in March 2021. Then I put my photographs on hic et nunc, a market on Tezos.</p>
             <article class="post" id="art-retro-rarities" aria-labelledby="art-retro-rarities-t">
               <p class="post-head"><span class="post-n">01 / 20</span></p>
-              <figure class="post-art"><video class="post-loop" src="assets/video/art/wallace-retro-rarities.mp4" data-poster="assets/images/art/wallace-retro-rarities.webp" muted loop playsinline preload="none" style="--r: 1" width="960" height="960" aria-label="A Sigma T-120 video tape box with stripes of yellow, orange and red, on black"></video></figure>
+              <div class="post-art post-art--set">
+                <figure><video class="post-loop" src="assets/video/art/wallace-retro-rarities.mp4" data-poster="assets/images/art/wallace-retro-rarities.webp" muted loop playsinline preload="none" style="--r: 1" width="960" height="960" aria-label="A Sigma T-120 video tape box with stripes of yellow, orange and red, on black"></video><figcaption>Sigma // No. 1</figcaption></figure>
+                <figure><video class="post-loop" src="assets/video/art/wallace-retro-rarities-tancam.mp4" data-poster="assets/images/art/wallace-retro-rarities-tancam.webp" muted loop playsinline preload="none" style="--r: 1" width="960" height="960" aria-label="A Tancam 120 video cassette box, dark with a grid and stripes of orange, yellow, red and teal, on black"></video><figcaption>Tancam // No. 2</figcaption></figure>
+                <figure><video class="post-loop" src="assets/video/art/wallace-retro-rarities-quasar.mp4" data-poster="assets/images/art/wallace-retro-rarities-quasar.webp" muted loop playsinline preload="none" style="--r: 1" width="960" height="960" aria-label="A Quasar Super GT T-120 video tape box in pink and orange squares, on black"></video><figcaption>Quasar // No. 3</figcaption></figure>
+                <figure><video class="post-loop" src="assets/video/art/wallace-retro-rarities-walkman.mp4" data-poster="assets/images/art/wallace-retro-rarities-walkman.webp" muted loop playsinline preload="none" style="--r: 1" width="960" height="960" aria-label="A red Sony Walkman WM-2 stereo cassette player, on light grey"></video><figcaption>Walkman WM-2 // No. 4</figcaption></figure>
+                <figure><video class="post-loop" src="assets/video/art/wallace-retro-rarities-walkman-black.mp4" data-poster="assets/images/art/wallace-retro-rarities-walkman-black.webp" muted loop playsinline preload="none" style="--r: 1" width="960" height="960" aria-label="A red Sony Walkman WM-2 stereo cassette player, on black"></video><figcaption>Walkman WM-2 // No. 4</figcaption></figure>
+                <figure><video class="post-loop" src="assets/video/art/wallace-retro-rarities-game-boy.mp4" data-poster="assets/images/art/wallace-retro-rarities-game-boy.webp" muted loop playsinline preload="none" style="--r: 1" width="960" height="960" aria-label="A Game Boy painted in swirls of deep blue with yellow lines, on black"></video><figcaption>Custom Painted Game Boy // No. 5</figcaption></figure>
+              </div>
               <h4 class="post-title" id="art-retro-rarities-t">Retro Rarities</h4>
-              <p class="post-cap">Sigma // No. 1, the first piece of my Retro Rarities collection. “The Message is the Medium.”</p>
+              <p class="post-cap">The six pieces of my Retro Rarities collection. “The Message is the Medium.”</p>
               <p class="post-foot"><a class="post-go" href="https://www.raster.art/artwork/retro-rarities-by-chris-wallace" target="_blank" rel="noopener">See it on raster</a></p>
             </article>
             <article class="post" id="art-infinite-perspective" aria-labelledby="art-infinite-perspective-t">
@@ -1613,7 +1638,13 @@ var skyDay = (function () {
     <header class="win-bar"><button type="button" class="win-box win-close" aria-label="Close Collection"></button><span class="win-title" id="t-collection">Collection</span><button type="button" class="win-box win-zoom" aria-label="Show Collection on the whole screen" title="Full screen"></button></header>
     <div class="win-body">
       <div class="hall">
-        <header class="hall-head doc"><h2 class="doc-lead">I collect art to avoid facing reality.</h2></header>
+        <header class="hall-head">
+          <div class="hall-say">
+            <blockquote class="hall-quote"><p>“I have no regrets. My life is squares, triangles, lines.”</p><footer>Vera Molnár, 2018</footer></blockquote>
+            <p class="hall-mine">I collect art to avoid facing reality.</p>
+          </div>
+          <div class="hall-peek"></div>
+        </header>
         <div class="hall-stages">
           <article class="stage" id="art-vanhoutte-ward-99" aria-labelledby="art-vanhoutte-ward-99-t">
               <figure class="stage-art"><img class="" src="assets/images/art/vanhoutte-ward-99.webp" alt="A tower of small white, purple and red blocks rises on a black ground" style="--r: 1" width="1400" height="1400" loading="lazy" decoding="async"></figure>
@@ -1922,7 +1953,6 @@ var skyDay = (function () {
         <h2>I’m a staff product designer at Homebase.</h2>
         <p>I work on <a href="https://joinhomebase.com" target="_blank" rel="noopener">Homebase Assistant</a>, an AI assistant for small business operators.</p>
         <p>I’m here to raise the quality of what Homebase makes. I bring years of brand, visual and UX design to our design language, the features we ship, and a vision of where Homebase goes next. The clearest result is Homebase Assistant, our first general-purpose AI assistant, now on iOS and the web. I also build research prototypes of the AI features that could follow. So everyone can design this way, I released agentic design tools and skills to product, engineering and design. Even our CEO prototypes with them.</p>
-        <p>My full résumé is on <a href="https://www.linkedin.com/in/chriswallace2" target="_blank" rel="noopener">LinkedIn</a>.</p>
       </div>
     </div>
   </section>
@@ -1997,12 +2027,13 @@ var skyDay = (function () {
     <li><a class="dock-item" href="#readme"><span class="obj obj--mark obj--about" aria-hidden="true"></span><span class="dock-name">About</span></a></li>
     <li><a class="dock-item" href="#terminal"><span class="obj obj--term" aria-hidden="true"><i></i><i></i><i></i></span><span class="dock-name">Terminal</span></a></li>
     <li><a class="dock-item" href="#work"><span class="obj obj--case" aria-hidden="true"><i></i><i></i><i></i></span><span class="dock-name">Work</span></a></li>
-    <li><a class="dock-item" href="#art"><span class="obj obj--easel" aria-hidden="true"><i></i><i></i><i></i></span><span class="dock-name">Art</span></a></li>
+    <li><a class="dock-item" href="#art"><span class="obj obj--easel" aria-hidden="true"><i></i><i></i><i></i></span><span class="dock-name">My Art</span></a></li>
     <li class="dock-phone"><a class="dock-item" href="#collection"><span class="obj obj--mark obj--collection" aria-hidden="true"></span><span class="dock-name">Collection</span></a></li>
     <li><a class="dock-item" href="#woodies"><span class="obj obj--mark obj--woodies" aria-hidden="true"></span><span class="dock-name">Woodies</span></a></li>
     <li><a class="dock-item" href="#homebase"><span class="obj obj--mark obj--homebase" aria-hidden="true"></span><span class="dock-name">Currently</span></a></li>
     <li><a class="dock-item" href="#pendium"><span class="obj obj--mark obj--pendium" aria-hidden="true"></span><span class="dock-name">Pendium</span></a></li>
     <li><a class="dock-item" href="#mail"><span class="obj obj--mark obj--mail" aria-hidden="true"></span><span class="dock-name">Mail</span></a></li>
+    <li class="dock-phone dock-last"><a class="dock-item" href="https://www.linkedin.com/in/chriswallace2" target="_blank" rel="noopener"><span class="obj obj--mark obj--linkedin" aria-hidden="true"></span><span class="dock-name">LinkedIn</span></a></li>
   </ul>
 </nav>
 <canvas id="zoom" aria-hidden="true"></canvas>
@@ -4244,13 +4275,12 @@ var skyDay = (function () {
   /* ---------- the Art feed ---------- */
   // The keys under its opening line lay the pieces out as a contact sheet, or go to one at random. Up and down arrows
   // (or j and k) step from post to post.
-  // A moving piece plays, silent, only while it is seen. Where Art is wide, a list of the years marks the one being read.
+  // A moving piece plays, silent, only while it is seen.
   (function () {
     var win = document.getElementById("art"), app = apps.art;
     if (!win || !app) return;
     var box = win.querySelector(".gallery"), sheet = win.querySelector(".gallery-sheet"), sheetKey = win.querySelector(".gallery-sheet-key");
     var posts = all(".post", win), lit = null, litTimer = 0;
-    var links = all(".gallery-rail a", win), years = links.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); }), marking = 0;
     function shown() { return posts.filter(function (p) { return p.offsetParent !== null; }); }
     function light(p) {
       if (lit) lit.classList.remove("is-lit");
@@ -4270,18 +4300,6 @@ var skyDay = (function () {
       sheet.hidden = !on;
       sheetKey.setAttribute("aria-pressed", String(on));
     }
-    // the list of years: a press leaves the contact sheet and jumps the feed to that year
-    links.forEach(function (a, i) {
-      a.addEventListener("click", function (e) {
-        e.preventDefault();
-        var y = years[i];
-        if (!y) return;
-        if (box.classList.contains("is-sheet")) setSheet(false);
-        var body = app.body;                             // a jump, not a glide: the feed is tens of thousands of pixels long
-        body.scrollTop += y.getBoundingClientRect().top - body.getBoundingClientRect().top - 12;
-        mark();
-      });
-    });
     sheetKey.addEventListener("click", function () { setSheet(sheetKey.getAttribute("aria-pressed") !== "true"); });
     win.querySelector(".gallery-shuffle").addEventListener("click", function () {
       var list = shown().filter(function (p) { return p !== lit; });
@@ -4302,19 +4320,9 @@ var skyDay = (function () {
       if (e.key === "ArrowDown" || e.key === "j") { e.preventDefault(); step(1); }
       else if (e.key === "ArrowUp" || e.key === "k") { e.preventDefault(); step(-1); }
     });
-    function mark() {
-      marking = 0;
-      if (!links.length || !links[0].offsetWidth) return;          // the list shows only where Art is wide
-      var top = app.body.getBoundingClientRect().top + 120, at = 0;
-      years.forEach(function (y, i) { if (y && y.offsetParent !== null && y.getBoundingClientRect().top < top) at = i; });
-      links.forEach(function (a, i) { if (i === at) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
-    }
-    app.body.addEventListener("scroll", function () { if (!marking) marking = requestAnimationFrame(mark); }, { passive: true });
-    hooks.open.art = function () { requestAnimationFrame(mark); };
     hooks.show.art = function (on) {
       var zb = win.querySelector(".win-zoom");
-      if (zb) { zb.setAttribute("aria-label", on ? "Put Art back in its window" : "Show Art on the whole screen"); zb.title = on ? "Leave full screen" : "Full screen"; }
-      requestAnimationFrame(mark);
+      if (zb) { zb.setAttribute("aria-label", on ? "Put My Art back in its window" : "Show My Art on the whole screen"); zb.title = on ? "Leave full screen" : "Full screen"; }
     };
     all(".post-loop", win).forEach(function (v) {
       watched.push({ el: v, enter: function () { if (!reduce.matches) quietPlay(v); }, leave: function () { v.pause(); } });
@@ -4333,7 +4341,36 @@ var skyDay = (function () {
     var hall = win.querySelector(".hall"), list = win.querySelector(".hall-stages"), body = app.body;
     function stages() { return all(".stage", list); }
     function pad(side) { return parseFloat(getComputedStyle(body)["padding" + side]) || 0; }
-    function size() { if (body.clientHeight) hall.style.setProperty("--hall-h", Math.max(320, body.clientHeight - pad("Top") - pad("Bottom")) + "px"); }
+    function size() {
+      if (!body.clientHeight) return;
+      hall.style.setProperty("--hall-h", Math.max(320, body.clientHeight - pad("Top") - pad("Bottom")) + "px");
+      hall.style.setProperty("--hall-foot", pad("Bottom") + "px");
+    }
+    // The opening's foot: the first eight pieces of the feed as it was dealt, small, each at its own height, peeking up
+    // from under the window's edge. They rise one after another as the window opens, and a press goes to the piece.
+    var peek = win.querySelector(".hall-peek");
+    function peeks() {
+      if (!peek) return;
+      peek.classList.remove("is-in");
+      peek.textContent = "";
+      stages().slice(0, 8).forEach(function (st, i) {
+        var v = st.querySelector("video"), im = st.querySelector("img"), src = v ? v.getAttribute("data-poster") || v.getAttribute("poster") : im && im.getAttribute("src");
+        if (!src) return;
+        var name = st.querySelector(".stage-title"), shaped = st.querySelector('[style*="--r"]'), b = document.createElement("button"), pic = new Image();
+        b.type = "button"; b.className = "peek";
+        b.setAttribute("aria-label", "Go to " + (name ? name.textContent : "this piece"));
+        b.style.setProperty("--i", i);
+        var r = parseFloat(shaped && shaped.style.getPropertyValue("--r")) || 1;
+        b.style.setProperty("--t", (Math.max(Math.random() * 38, 90 - 75 / r)).toFixed(1) + "%");     // a wide piece starts lower, so a quarter of it is always under the edge
+        pic.alt = ""; pic.decoding = "async";
+        pic.style.setProperty("--r", r);
+        pic.src = src.replace(/\.webp$/, "-s.webp");
+        b.appendChild(pic);
+        b.addEventListener("click", function () { go(st); });
+        peek.appendChild(b);
+      });
+      requestAnimationFrame(function () { requestAnimationFrame(function () { peek.classList.add("is-in"); }); });
+    }
     function deal() {
       var st = stages();
       for (var i = st.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = st[i]; st[i] = st[j]; st[j] = t; }
@@ -4404,7 +4441,7 @@ var skyDay = (function () {
     }
     if ("ResizeObserver" in window) new ResizeObserver(size).observe(body);
     window.addEventListener("resize", size);
-    hooks.open.collection = function () { deal(); size(); requestAnimationFrame(size); mark(); };
+    hooks.open.collection = function () { deal(); peeks(); size(); requestAnimationFrame(size); mark(); };
     hooks.show.collection = function (on) {
       var zb = win.querySelector(".win-zoom");
       if (zb) { zb.setAttribute("aria-label", on ? "Put Collection back in its window" : "Show Collection on the whole screen"); zb.title = on ? "Leave full screen" : "Full screen"; }
