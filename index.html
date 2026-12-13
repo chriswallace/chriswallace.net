@@ -333,7 +333,7 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 .win[data-tone="white"] .win-bar { color-scheme: light; --surface: #fff; --signal: var(--deep); --wash: #e6e9ff; }   /* its title bar is the wall's white with dark rules */
 .win[data-tone="crt"] .win-body { display: flex; flex-direction: column; background: var(--tube); padding: 0; overflow: hidden; }
 
-/* About: a stitched binding between the picture and the words. The controls stay in reach on short screens. */
+/* About: one illustrated page at a time. The controls stay in reach on short screens. */
 #readme .win-body {
   --leaf: #fffbf0;
   --print: #27233c;
@@ -349,26 +349,29 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
   flex-direction: column;
   overflow: hidden;
   container-type: size;
-  background: linear-gradient(90deg, transparent 45%, #805c3610 48%, #74523521 49.9%, #60442640 50%, #fff9 50.15%, #83522814 51%, transparent 55%), var(--leaf);
   box-shadow: inset 0 -1px #afa491, inset 0 -3px var(--leaf), inset 0 -4px #d7cdbc, inset 0 -6px var(--leaf), inset 0 -7px #e2daca;
 }
 .book-pages { flex: 1; overflow: hidden auto; overscroll-behavior: contain; touch-action: pan-y pinch-zoom; }
+/* Center the illustration and keep a comfortable line length even when zoomed. */
 .spread {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  min-height: 100%;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  font: clamp(1.125rem, 2.4cqw, 1.5rem)/1.38 Georgia, "Times New Roman", serif;
+  justify-content: center;
+  min-height: 100%;
+  padding: clamp(1rem, 3.25cqh, 2.25rem) 8%;
+  gap: clamp(1rem, 3.5cqh, 1.75rem);
+  font: clamp(1.125rem, 3.5cqw, 1.25rem)/1.45 Georgia, "Times New Roman", serif;
 }
 .js .spread:not(.current), .book-nav { display: none; }
-.spread > svg { width: min(82%, 23rem); justify-self: center; shape-rendering: crispEdges; }
-.spread > div { width: 100%; max-width: 34rem; padding: 1.25rem clamp(1.5rem, 4.8cqw, 4rem); overflow-wrap: anywhere; }
-.spread h1, .spread h2 { font: 400 1.98em/1.04 Georgia, "Times New Roman", serif; letter-spacing: -0.046em; text-wrap: balance; }
+.spread > svg { width: min(50%, 29cqh, 12rem); flex: none; shape-rendering: crispEdges; }
+.spread > div { width: 100%; max-width: 27rem; overflow-wrap: anywhere; }
+.spread h1, .spread h2 { font: 400 1.85em/1.08 Georgia, "Times New Roman", serif; letter-spacing: -0.046em; text-wrap: balance; }
 .spread p { margin-top: 0.72em; text-wrap: pretty; }
-.spread h1 + p, .spread h2 + p { margin-top: 1em; }
+.spread h1 + p, .spread h2 + p { margin-top: 0.85em; }
 .spread a { font-style: italic; text-decoration: underline var(--ribbon) 1px; text-underline-offset: 0.14em; }
 .spread a:hover { color: var(--ribbon); }
-.js .book-nav { display: flex; align-items: center; gap: 0.4rem; padding: 0 1.25rem 1rem; font: 400 0.875rem/1 var(--ui); }
+.js .book-nav { display: flex; align-items: center; gap: 0.4rem; width: min(100%, 31rem); margin-inline: auto; padding: 0 1rem 1rem; font: 400 0.875rem/1 var(--ui); }
 .book-index, .book-nav button { min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 0.6em; padding: 0 0.75em; }
 .book-index { position: relative; }
 .book-index select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 1rem; }
@@ -397,33 +400,25 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
   pointer-events: none;
   z-index: 1;
 }
-@container (max-width: 42rem) {
-  .book-pages, .book-nav { background: var(--leaf); }
-  .spread { display: flex; flex-direction: column; justify-content: center; padding: 1rem 0; gap: 1rem; }
-  .spread > svg { width: min(62%, 31cqh, 15rem); flex: none; }
-  .spread > div { padding: 0 7%; max-width: 30rem; }
-  .spread h1, .spread h2 { font-size: 1.85em; }
-  .js .book-nav { padding: 0 0.65rem max(0.6rem, env(safe-area-inset-bottom)); gap: 0; font-size: 0.8125rem; }
+@container (max-width: 29rem) {
+  .spread { padding-inline: 7%; }
+  .spread > svg { width: min(48%, 27cqh, 10.5rem); }
+  .js .book-nav { padding: 0 0.65rem max(0.75rem, env(safe-area-inset-bottom)); gap: 0; font-size: 0.8125rem; }
   .book-index, .book-nav button { padding: 0 0.5em; }
   .book-count { margin-left: 0.4em; }
 }
 @container (max-width: 22rem) {
-  .js .book-nav { padding-inline: 0.25rem; font-size: 0.8125rem; }
+  .js .book-nav { padding-inline: 0.25rem; }
   .book-index svg { display: none; }
 }
-@container (max-height: 25rem) {
-  .spread { font-size: 1rem; }
-  .spread > div { padding-block: 0.75rem; }
-  .js .book-nav { padding-bottom: 0.5rem; }
+@container (max-height: 36rem) {
+  .spread { font-size: 1.0625rem; line-height: 1.4; gap: 0.875rem; padding-block: 1rem; }
+  .spread > svg { width: min(44%, 25cqh, 9rem); }
 }
-@container (max-width: 42rem) and (max-height: 40rem) {
-  .spread { font-size: 1.0625rem; gap: 0.5rem; }
-  .spread > svg { width: min(50%, 26cqh); }
-}
-@container (max-width: 42rem) and (max-height: 32rem) {
-  .spread { font-size: 1rem; padding: 0.5rem 0; }
-  .spread > svg { width: min(44%, 23cqh); }
-  .spread > div { padding-block: 0; }
+@container (max-height: 32rem) {
+  .spread { font-size: 1rem; line-height: 1.36; padding-block: 0.625rem; gap: 0.625rem; }
+  .spread > svg { width: min(40%, 21cqh); }
+  .js .book-nav { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
 }
 
 /* ---------- Work: the jobs, the latest first ---------- */
@@ -1267,7 +1262,7 @@ var skyDay = (function () {
   <a class="dock-item desk-icon" href="#entangled-eth"><span class="obj obj--mark obj--entangled" aria-hidden="true"></span><span class="dock-name">Entangled</span></a>
 
   <!-- About is a little book. Keep the pages in reading order for the terminal's cat command and for readers without JS. -->
-  <section class="win" id="readme" tabindex="-1" data-spot="tl" aria-labelledby="t-readme" data-w="760" data-h="0.72" data-max="490">
+  <section class="win" id="readme" tabindex="-1" data-spot="tl" aria-labelledby="t-readme" data-w="540" data-h="0.84" data-max="640">
     <header class="win-bar"><button type="button" class="win-box win-close" aria-label="Close About"></button><span class="win-title" id="t-readme">About</span><button type="button" class="win-box win-zoom" aria-label="Zoom About"></button></header>
     <div class="win-body">
       <div class="book-pages">
