@@ -394,6 +394,8 @@ html:not(.js) .slide > img, html:not(.js) .slide > video { height: auto; }
 .reel-keys button { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
 .reel-keys svg { width: 12px; height: 12px; fill: currentColor; }
 .reel-count { min-width: 3.5em; text-align: center; opacity: 0.6; }
+.reel-play { margin-right: var(--s1); }
+@media (prefers-reduced-motion: reduce) { .reel-play { display: none !important; } }
 .win[data-show].is-zoomed .work { max-width: 88rem; padding: var(--s12) var(--s12) calc(var(--s12) * 2); }
 /* Info: a compact window about Chris and the site, from the mascot's menu. A pixel sunset of the 1980s across the
    top (drawn by the script), the name, a short list of a label and a value, and a line at the foot. */
@@ -4104,13 +4106,13 @@ var skyDay = (function () {
   // Each card's demo is a reel of slides: pictures and films. One slide is a demo that loops while it is seen. More
   // than one is a slideshow: while it is seen a picture holds for `HOLD` and a film plays through, then the next fades
   // in. The bars along its foot and the keys beside the card's name step through it, and so do a swipe and a press on
-  // the slide. The pointer resting on it holds it. With reduced motion nothing moves by itself: the keys step, and a
-  // press on a film plays it. The filters over the cards show those of one kind, and the count says how many show.
+  // the slide. A play and pause key beside the count, or a press on the slide, holds it on the slide showing. With
+  // reduced motion nothing moves by itself: the keys step, a press on a picture steps on, and a press on a film plays it. The filters over the cards show those of one kind, and the count says how many show.
   (function () {
     var win = document.getElementById("work"), app = apps.work;
     if (!win || !app) return;
     var HOLD = 4500;
-    var ARROW = { prev: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M8 1h2v2H8v2H6v2h2v2h2v2H8V9H6V7H4V5h2V3h2z"/></svg>', next: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1h2v2h2v2h2v2H6v2H4v2H2V9h2V7h2V5H4V3H2z"/></svg>' };
+    var ARROW = { prev: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M8 1h2v2H8v2H6v2h2v2h2v2H8V9H6V7H4V5h2V3h2z"/></svg>', next: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1h2v2h2v2h2v2H6v2H4v2H2V9h2V7h2V5H4V3H2z"/></svg>', pause: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1h3v10H2zM7 1h3v10H7z"/></svg>', play: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1h2v1h2v2h2v1h2v2H8v1H6v2H4v1H2z"/></svg>' };
     all(".reel", win).forEach(function (reel) {
       var card = reel.closest(".wcard"), slides = all(".slide", reel), n = slides.length;
       if (!n) return;
@@ -4140,11 +4142,26 @@ var skyDay = (function () {
         reel.appendChild(row);
         var keys = document.createElement("span");
         keys.className = "reel-keys";
-        keys.innerHTML = '<button type="button" class="reel-prev" aria-label="Previous slide">' + ARROW.prev + '</button><span class="reel-count"></span><button type="button" class="reel-next" aria-label="Next slide">' + ARROW.next + '</button>';
+        keys.innerHTML = '<button type="button" class="reel-play" aria-label="Pause slideshow" aria-pressed="false">' + ARROW.pause + '</button><button type="button" class="reel-prev" aria-label="Previous slide">' + ARROW.prev + '</button><span class="reel-count"></span><button type="button" class="reel-next" aria-label="Next slide">' + ARROW.next + '</button>';
         card.querySelector(".wcard-text h3").appendChild(keys);
         count = keys.querySelector(".reel-count");
         keys.querySelector(".reel-prev").addEventListener("click", function () { show(at - 1); });
         keys.querySelector(".reel-next").addEventListener("click", function () { show(at + 1); });
+        var play = keys.querySelector(".reel-play");
+        play.addEventListener("click", function () { pause(!held); });
+      }
+      // the key or a press on the slide holds the slideshow on the slide showing, and goes on from where it was
+      function pause(on) {
+        if (n < 2 || on === held) return;
+        held = on;
+        reel.classList.toggle("is-held", on);
+        play.setAttribute("aria-pressed", String(on));
+        play.setAttribute("aria-label", on ? "Play slideshow" : "Pause slideshow");
+        play.innerHTML = on ? ARROW.play : ARROW.pause;
+        var v = vids[at];
+        if (on) { left = Math.max(0, due - performance.now()); clearTimeout(timer); if (v) v.pause(); return; }
+        if (!seen || reduce.matches) return;
+        if (v) { quietPlay(v); arm(60000); } else arm(left || HOLD);
       }
       function wake(v) { if (v.preload === "none") { v.preload = reduce.matches ? "metadata" : "auto"; v.load(); } }
       function hold(ms) { reel.style.setProperty("--hold", ms + "ms"); }
@@ -4179,7 +4196,6 @@ var skyDay = (function () {
         if (count) count.textContent = (i + 1) + " / " + n;
         var next = slides[(i + 1) % n].querySelector("img");
         if (next && next.loading === "lazy") next.loading = "eager";        // the next picture is ready before its turn
-        if (!auto && held) held = false, reel.classList.remove("is-held");
         run();
       }
       vids.forEach(function (v, k) {
@@ -4189,21 +4205,7 @@ var skyDay = (function () {
       });
       slides[0].classList.add("is-on");
       show(0, true);
-      // the pointer resting on the demo holds it, and it goes on from where it was when the pointer leaves
-      reel.addEventListener("pointerenter", function (e) {
-        if (e.pointerType !== "mouse" || n < 2 || reduce.matches) return;
-        held = true; reel.classList.add("is-held");
-        left = Math.max(0, due - performance.now());
-        clearTimeout(timer);
-        if (vids[at]) vids[at].pause();
-      });
-      reel.addEventListener("pointerleave", function (e) {
-        if (!held) return;
-        held = false; reel.classList.remove("is-held");
-        if (!seen) return;
-        if (vids[at]) { quietPlay(vids[at]); arm(60000); } else arm(left || HOLD);
-      });
-      // a swipe steps; a press on a slide steps on (or plays a film, with reduced motion)
+      // a swipe steps; a press on a slide holds or goes on (with reduced motion, it steps on or plays a film)
       var x0 = null;
       stage.addEventListener("pointerdown", function (e) { x0 = e.clientX; });
       stage.addEventListener("pointerup", function (e) {
@@ -4214,7 +4216,8 @@ var skyDay = (function () {
         if (Math.abs(dx) > 40) { show(dx < 0 ? at + 1 : at - 1); return; }
         var v = vids[at];
         if (v && reduce.matches) { wake(v); if (v.paused) quietPlay(v); else v.pause(); return; }
-        if (n > 1) show(at + 1);
+        if (n > 1 && reduce.matches) show(at + 1);
+        else pause(!held);
       });
       watched.push({
         el: reel,
