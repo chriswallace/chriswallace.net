@@ -211,7 +211,7 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 .menu-key { display: flex; align-items: center; padding: 0 var(--s3); min-width: 40px; }
 .menu-key--pal { min-width: 0; padding: 0 3px; }
 /* The mascot's canvas is 22 columns wide so a mark can show beside its head, but the head takes columns 1 to 14.
-   The canvas gives back the six spare columns on its right (a column is 1.5 px here, 2 px on a phone), so the head
+   The canvas gives back the six spare columns on its right (a column is 1.5 px), so the head
    stands in the middle of its key with the same room on every side, and a mark draws past it when there is one. */
 .dock-phone { display: none; }      /* the Art Collection's place on the phone's home screen: on a wide screen it is an icon on the desktop */
 .menu-key[aria-expanded="true"] { background: var(--signal); color: var(--surface); }
@@ -330,6 +330,99 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 [data-tone="white"] .doc a:active { color: #fff; }
 .win[data-tone="white"] .win-bar { color-scheme: light; --surface: #fff; --signal: var(--deep); --wash: #e6e9ff; }   /* its title bar is the wall's white with dark rules */
 .win[data-tone="crt"] .win-body { display: flex; flex-direction: column; background: var(--tube); padding: 0; overflow: hidden; }
+
+/* About: a stitched binding between the picture and the words. The controls stay in reach on short screens. */
+#readme .win-body {
+  --leaf: #fffbf0;
+  --print: #27233c;
+  --ribbon: #bc4136;
+  padding: 0;
+  color: var(--print);
+  background: var(--leaf);
+  scrollbar-color: #b7ac9b var(--leaf);
+}
+.js #readme .win-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  container-type: size;
+  background: linear-gradient(90deg, transparent 45%, #805c3610 48%, #74523521 49.9%, #60442640 50%, #fff9 50.15%, #83522814 51%, transparent 55%), var(--leaf);
+  box-shadow: inset 0 -1px #afa491, inset 0 -3px var(--leaf), inset 0 -4px #d7cdbc, inset 0 -6px var(--leaf), inset 0 -7px #e2daca;
+}
+.book-pages { flex: 1; overflow: hidden auto; overscroll-behavior: contain; touch-action: pan-y pinch-zoom; }
+.spread {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100%;
+  align-items: center;
+  font: clamp(1.125rem, 2.4cqw, 1.5rem)/1.38 Georgia, "Times New Roman", serif;
+}
+.js .spread:not(.current), .book-nav { display: none; }
+.spread > svg { width: min(82%, 23rem); justify-self: center; shape-rendering: crispEdges; }
+.spread > div { width: 100%; max-width: 34rem; padding: 1.25rem clamp(1.5rem, 4.8cqw, 4rem); overflow-wrap: anywhere; }
+.spread h1, .spread h2 { font: 400 1.98em/1.04 Georgia, "Times New Roman", serif; letter-spacing: -0.046em; text-wrap: balance; }
+.spread p { margin-top: 0.72em; text-wrap: pretty; }
+.spread h1 + p, .spread h2 + p { margin-top: 1em; }
+.spread a { font-style: italic; text-decoration: underline var(--ribbon) 1px; text-underline-offset: 0.14em; }
+.spread a:hover { color: var(--ribbon); }
+.js .book-nav { display: flex; align-items: center; gap: 0.4rem; padding: 0 1.25rem 1rem; font: 400 0.875rem/1 var(--ui); }
+.book-index, .book-nav button { min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 0.6em; padding: 0 0.75em; }
+.book-index { position: relative; }
+.book-index select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 1rem; }
+.book-index:focus-within, .book-nav button:focus-visible { outline: 2px solid var(--ribbon); outline-offset: -2px; box-shadow: none; }
+.book-count { margin-right: auto; color: #746655; }
+.book-nav button { font-weight: bold; }
+.book-nav button:disabled { opacity: 0.32; cursor: default; }
+.book-nav button:enabled:hover, .book-index:hover { color: var(--ribbon); }
+.book-next::after, .book-back::before {
+  content: "";
+  width: 8px;
+  height: 14px;
+  background: currentColor;
+  clip-path: polygon(0 0,25% 0,25% 14%,50% 14%,50% 29%,75% 29%,75% 43%,100% 43%,100% 57%,75% 57%,75% 71%,50% 71%,50% 86%,25% 86%,25% 100%,0 100%,0 71%,25% 71%,25% 57%,50% 57%,50% 43%,25% 43%,25% 29%,0 29%);
+}
+.book-back::before { transform: scaleX(-1); }
+.js #readme .win-body::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 6%;
+  width: 1.4rem;
+  height: min(10%, 4rem);
+  background: linear-gradient(90deg, #b93436 9%, #ed594c 9% 90%, #b93436 90%);
+  clip-path: polygon(0 0,100% 0,100% 100%,50% 74%,0 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+@container (max-width: 42rem) {
+  .book-pages, .book-nav { background: var(--leaf); }
+  .spread { display: flex; flex-direction: column; justify-content: center; padding: 1rem 0; gap: 1rem; }
+  .spread > svg { width: min(62%, 31cqh, 15rem); flex: none; }
+  .spread > div { padding: 0 7%; max-width: 30rem; }
+  .spread h1, .spread h2 { font-size: 1.85em; }
+  .js .book-nav { padding: 0 0.65rem max(0.6rem, env(safe-area-inset-bottom)); gap: 0; font-size: 0.8125rem; }
+  .book-index, .book-nav button { padding: 0 0.5em; }
+  .book-count { margin-left: 0.4em; }
+}
+@container (max-width: 22rem) {
+  .js .book-nav { padding-inline: 0.25rem; font-size: 0.8125rem; }
+  .book-index svg { display: none; }
+}
+@container (max-height: 25rem) {
+  .spread { font-size: 1rem; }
+  .spread > div { padding-block: 0.75rem; }
+  .js .book-nav { padding-bottom: 0.5rem; }
+}
+@container (max-width: 42rem) and (max-height: 40rem) {
+  .spread { font-size: 1.0625rem; gap: 0.5rem; }
+  .spread > svg { width: min(50%, 26cqh); }
+}
+@container (max-width: 42rem) and (max-height: 32rem) {
+  .spread { font-size: 1rem; padding: 0.5rem 0; }
+  .spread > svg { width: min(44%, 23cqh); }
+  .spread > div { padding-block: 0; }
+}
 
 /* ---------- Work: the jobs, the latest first ---------- */
 .work-rail { display: none; }
@@ -968,7 +1061,7 @@ html:not(.js) .desk-icon { display: none; }
    from, or home. */
 @media (max-width: 899px), (max-height: 519px) {
   .desk-icon { display: none; }       /* on a phone Interplay opens from the Art feed, the Open menu or the terminal */
-  :root { --bar-h: 52px; --drop: 0px; --dock-h: 0px; --fit: 1; --display-size: 1.125rem; --title-size: 1rem; --body-size: 0.9375rem; --label-size: 0.8125rem; --small-size: 0.8125rem; --obj: 56px; }
+  :root { --bar-h: 40px; --drop: 0px; --dock-h: 0px; --fit: 1; --display-size: 1.125rem; --title-size: 1rem; --body-size: 0.9375rem; --label-size: 0.8125rem; --small-size: 0.8125rem; --obj: 56px; }
   .js .win:not(.is-front) { visibility: hidden; }   /* the windows behind are covered, so they are out of reach too */
   .js .win { inset: 0 !important; width: auto !important; height: auto !important; max-height: none !important; border-width: 0; box-shadow: none; }
   /* a card (Info) is small and stands in the middle, over the app before it or the home screen */
@@ -977,19 +1070,17 @@ html:not(.js) .desk-icon { display: none; }
   .has-card .desk { pointer-events: none; }                       /* and they still take a tap round it */
   .has-card .desk .win { pointer-events: auto; }
   .js .win[data-card] { inset: 50% auto auto 50% !important; width: min(20rem, 100% - 2 * var(--s4)) !important; transform: translate(-50%, -50%); border-width: 1px; box-shadow: var(--float); }
-  .bar { font-size: 1rem; }
-  .menu-key { min-width: 48px; }
-  #pal { width: 44px; margin-right: -12px; }
-  /* the mascot's key starts at the screen's left edge, with the same room on its left as above and below it (the
-     mascot is 30px tall in a 52px bar), so its dark key reaches the edge while its menu is open */
-  .bar { padding-left: env(safe-area-inset-left); }
-  .menu-key--pal { padding: 0 calc((var(--bar-h) - 30px) / 2); }
-  /* the title bar is the desktop's, taller: the same rules along it while the window is in front, and the same close
-     box, larger, with a 56 px place to press. There is no zoom on a phone, so its box is left out. */
-  .win-bar { height: 56px; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); padding: 0 var(--s4); font-size: var(--body-size); cursor: default; touch-action: auto; }
-  .win.is-front .win-bar { background: linear-gradient(var(--surface), var(--surface)) top / 100% 20px no-repeat, linear-gradient(var(--surface), var(--surface)) bottom / 100% 20px no-repeat, var(--dots), var(--surface); }
-  .js .win-close { justify-self: start; width: 22px; height: 22px; }
-  .js .win-close::before { inset: -17px; }
+  /* Compact phone chrome. Keep the mascot and close box centered in generous touch targets. */
+  .bar { font-size: 0.875rem; padding-left: env(safe-area-inset-left); }
+  .bar-right { padding-inline: var(--s1); }
+  .menu-key { min-width: 44px; padding-inline: var(--s2); }
+  .menu-key--pal { padding-inline: 10px; }
+  .menu-list { max-height: calc(100dvh - var(--bar-h) - env(safe-area-inset-bottom)); overflow-y: auto; }
+  .win-bar { height: 40px; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); padding: 0 13px; font-size: var(--label-size); cursor: default; touch-action: auto; }
+  .win.is-front .win-bar { background: linear-gradient(var(--surface), var(--surface)) top / 100% 14px no-repeat, linear-gradient(var(--surface), var(--surface)) bottom / 100% 14px no-repeat, var(--dots), var(--surface); }
+  .win-title { padding-inline: var(--s2); }
+  .js .win-close { justify-self: start; width: 18px; height: 18px; }
+  .js .win-close::before { inset: -13px -15px; }
   .win-zoom { visibility: hidden; }
   .menu-wide { display: none; }      /* the Entangled pair is not shown on a phone */
   .win-body { padding: var(--s6) var(--pad) calc(var(--s12) + env(safe-area-inset-bottom)); }
@@ -1011,7 +1102,7 @@ html:not(.js) .desk-icon { display: none; }
   .doc, .art { margin-inline: auto; }
   .art { max-width: 38rem; }
   .menu--wide { display: none; }
-  .menu-list a, .menu-list button { padding-block: var(--s3); }
+  .menu-list a, .menu-list button { padding-block: 0.6875rem; }
   .dock { top: var(--bar-h); bottom: var(--foot); align-items: center; padding: 0 var(--s4) 12vh; }
   .dock-phone { display: list-item; }
   .dock-last { grid-column: 2; }      /* the tenth thing stands alone in the middle of the last row */
@@ -1173,18 +1264,86 @@ var skyDay = (function () {
   <a class="dock-item desk-icon" href="#collection"><span class="obj obj--mark obj--collection" aria-hidden="true"></span><span class="dock-name">Art Collection</span></a>
   <a class="dock-item desk-icon" href="#entangled-eth"><span class="obj obj--mark obj--entangled" aria-hidden="true"></span><span class="dock-name">Entangled</span></a>
 
-  <!-- The about: a few sentences, opened from the shelf or the mascot's menu, not at the start. -->
-  <section class="win" id="readme" tabindex="-1" data-spot="tl" aria-labelledby="t-readme" data-w="480" data-h="0.5">
+  <!-- About is a little book. Keep the pages in reading order for the terminal's cat command and for readers without JS. -->
+  <section class="win" id="readme" tabindex="-1" data-spot="tl" aria-labelledby="t-readme" data-w="760" data-h="0.72" data-max="490">
     <header class="win-bar"><button type="button" class="win-box win-close" aria-label="Close About"></button><span class="win-title" id="t-readme">About</span><button type="button" class="win-box win-zoom" aria-label="Zoom About"></button></header>
     <div class="win-body">
-      <div class="doc">
-        <h1>I'm a crafty designer and creative technologist building AI products at scale.</h1>
-        <p>Hi, I’m Chris. I live in Kirkwood, Missouri and I've been making a living with design and product development for 20 years.</p>
-        <p>I’m most curious about a technology when it’s new and nobody has worked out the rules yet. Most of my work starts as a question, and I answer it by building something. I've learned a lot designing software for consumers and businesses, which has led me to create my own experimental, AI-assisted design approach focused on solving real problems for people and agents.</p>
-        <p>Along the way I have held the role of founder, engineer, designer and even executive. My cross-role experience gives me a unique perspective across business, experience, and technical concerns.</p>
-        <p>Today I design heavily in code, with AI agents. I start from an idea or customer problem, research it, build prototypes, design interactions, test flows and concepts, then build with AI. My years as an engineer tell me which of an agent’s choices to keep. I check every flow against what people need, and I ship features myself.</p>
-        <p>I'm also redesigning how product development works. Code is cheap. The real value lies in having a clear vision and focusing on what matters. That's why I'm exploring tools that help align teams on shipping the right product, not just what customers demand.</p>
+      <div class="book-pages">
+        <article class="spread">
+          <svg viewBox="0 0 112 96" aria-hidden="true"><use href="assets/images/about-book.svg#home"/></svg>
+          <div>
+            <h1>Hi, I’m <em>Chris.</em></h1>
+            <p>I’m a designer, a programmer and a dad of three in Kirkwood, Missouri.</p>
+            <p>I’ve spent twenty years making things for people to click on. Along the way, I ran a design agency, made a movie about trees and started building AI tools at <a href="#homebase">Homebase</a>.</p>
+            <p>It started with a baby on the way.</p>
+          </div>
+        </article>
+        <article class="spread">
+          <svg viewBox="0 0 112 96" aria-hidden="true"><use href="assets/images/about-book.svg#books"/></svg>
+          <div>
+            <h2>At <em>nineteen</em></h2>
+            <p>I grew up in St. Louis. At nineteen, I was about to be a dad. I left college early and turned to web design to make a living for my family.</p>
+            <p>One of my early projects was MyLibros, a site where I sold books in Spanish. When you’re the one building the store, you get to design the checkout and find out if it actually works.</p>
+            <p>I liked doing both.</p>
+          </div>
+        </article>
+        <article class="spread">
+          <svg viewBox="0 0 112 96" aria-hidden="true"><use href="assets/images/about-book.svg#tv"/></svg>
+          <div>
+            <h2>Pass the <em>remote.</em></h2>
+            <p>In 2009, I helped start <a href="#liftux">Lift UX</a>. A few years later, our team was figuring out what you could do on your couch while watching <i>The Walking Dead</i>.</p>
+            <p>We built an app that followed along with the show. For <i>Mad Men</i>, we let fans remake an episode, one scene at a time.</p>
+            <p>Two Emmy nominations. For stuff we made for the web.</p>
+          </div>
+        </article>
+        <article class="spread">
+          <svg viewBox="0 0 112 96" aria-hidden="true"><use href="assets/images/about-book.svg#car"/></svg>
+          <div>
+            <h2>Next stop, <em>the DMV.</em></h2>
+            <p>When <a href="#tenup">10up</a> acquired Lift in 2017, I grew the design team from five people to twenty-five. Getting other designers’ best ideas into the world became a big part of my job.</p>
+            <p>Then the pandemic hit. California’s DMV offices closed, and I led the team redesigning its website.</p>
+            <p>This time, the whole point was to let people <i>stay</i> on the couch.</p>
+          </div>
+        </article>
+        <article class="spread">
+          <svg viewBox="0 0 112 96" aria-hidden="true"><use href="assets/images/about-book.svg#forest"/></svg>
+          <div>
+            <h2>Into the <em>woods</em></h2>
+            <p>I missed experimenting. In 2021, I started making <a href="#art">digital art</a> and founded UltraDAO Studios. A group of us made 9,739 little wooden characters called <a href="#woodies">Woodies</a>.</p>
+            <p>Arden was the last tree left in his forest. We made a <a href="#woodies-film">short film</a> about his search for his friends.</p>
+            <p>The best part? We helped plant a million real trees.</p>
+          </div>
+        </article>
+        <article class="spread">
+          <svg viewBox="0 0 112 96" aria-hidden="true"><use href="assets/images/about-book.svg#studio"/></svg>
+          <div>
+            <h2>On the <em>other side</em></h2>
+            <p>After getting our own little wooden people into 3D, I went to <a href="#roblox">Roblox</a> to design tools for other people making avatars.</p>
+            <p>Imagine you’ve made a whole outfit. Now you have to publish the shirt, the pants and the shoes separately.</p>
+            <p>I designed a way to submit the lot in one go. More time to make weird shoes.</p>
+          </div>
+        </article>
+        <article class="spread">
+          <svg viewBox="0 0 112 96" aria-hidden="true"><use href="assets/images/about-book.svg#tower"/></svg>
+          <div>
+            <h2>Still <em>building.</em></h2>
+            <p>These days I design and ship <a href="#homebase">Homebase Assistant</a> for small business owners. I work in code with AI, so I can put an idea in someone’s hands while I’m still figuring it out.</p>
+            <p>I still like doing both halves of the job. I’m building a <a href="#pendium">tower game</a> after hours, and I tucked a tiny one into this site, too.</p>
+            <p>Type <b>tower</b> in the <a href="#terminal">Terminal</a>. <a href="#mail">Tell me</a> how high you get.</p>
+          </div>
+        </article>
       </div>
+      <nav class="book-nav" aria-label="Story navigation">
+        <label class="book-index">
+          <svg width="17" height="14" viewBox="0 0 17 14" fill="currentColor" aria-hidden="true"><path d="M0 1h3v2H0zm5 0h12v2H5zM0 6h3v2H0zm5 0h12v2H5zm-5 5h3v2H0zm5 0h12v2H5z"/></svg>
+          Chapters
+          <select aria-label="Chapters"></select>
+        </label>
+        <span class="book-count" aria-hidden="true"></span>
+        <span class="sr" role="status"></span>
+        <button type="button" class="book-back" aria-label="Previous chapter">Back</button>
+        <button type="button" class="book-next">Next</button>
+      </nav>
     </div>
   </section>
 
@@ -2420,7 +2579,7 @@ var skyDay = (function () {
     var big = el.hasAttribute("data-big");            // Work and Art: most of the desktop, whatever is in it
     var w = big ? Math.min(1200, dw - 48) : Math.min(+el.getAttribute("data-w") || 440, dw - 24);
     s.width = w + "px";
-    var part = +el.getAttribute("data-h");            // `data-h`: a share of the page's height (the About is half of it)
+    var part = +el.getAttribute("data-h");            // `data-h`: a share of the page's height
     s.height = big ? (dh - 24) + "px" : part ? Math.round(Math.min(window.innerHeight * part, dh - 24)) + "px" : "";
     s.maxHeight = Math.min(+el.getAttribute("data-max") || 9999, dh - 24) + "px";     // no taller than its words need, nor than the desktop
     var spot = el.getAttribute("data-spot");
@@ -2779,6 +2938,63 @@ var skyDay = (function () {
     if (small.matches) dismiss(frontId);
     else if (apps[frontId].zoomed && apps[frontId].el.hasAttribute("data-show")) setZoom(frontId, false);
   });
+
+  // About. Page turns belong to the book, leaving the desktop's URL and Back behavior alone.
+  (function () {
+    var win = apps.readme.el, pages = win.querySelector(".book-pages"), spreads = all(".spread", pages);
+    var nav = win.querySelector(".book-nav"), contents = nav.querySelector("select");
+    var back = nav.querySelector(".book-back"), next = nav.querySelector(".book-next");
+    var current = 0, last = spreads.length - 1, touch;
+    spreads.forEach(function (spread, i) {
+      contents.add(new Option((i + 1) + ". " + spread.querySelector("h1,h2").textContent, i));
+    });
+    function turn(i) {
+      if (i < 0 || i > last) return;
+      var old = spreads[current], page = spreads[i], direction = i < current ? -1 : 1;
+      var restoreFocus = old.contains(document.activeElement) || (!i && document.activeElement === back);
+      old.classList.remove("current");
+      page.classList.add("current");
+      current = i;
+      contents.selectedIndex = i;
+      back.disabled = !i;
+      next.textContent = i === last ? "Again" : "Next";
+      next.setAttribute("aria-label", i === last ? "Read again" : "Next chapter");
+      nav.querySelector(".book-count").textContent = (i + 1) + " / " + spreads.length;
+      nav.querySelector("[role=status]").textContent = "Chapter " + (i + 1) + " of " + spreads.length + ". " + page.querySelector("h1,h2").textContent;
+      pages.scrollTop = 0;
+      if (restoreFocus) next.focus({ preventScroll: true });
+      if (page !== old && !reduce.matches && page.animate) {
+        page.animate([
+          { opacity: 0.25, transform: "perspective(900px) scale(0.92) rotateY(" + direction * 9 + "deg) translateX(" + direction * 14 + "px)" },
+          { opacity: 1, transform: "none" }
+        ], { duration: 260, easing: "ease-out" });
+        page.querySelector("svg").animate([
+          { transform: "translateY(6px)" }, { transform: "translateY(-5px)" }, { transform: "none" }
+        ], { duration: 360, easing: "steps(5)" });
+      }
+    }
+    back.addEventListener("click", function () { turn(current - 1); });
+    next.addEventListener("click", function () { turn(current === last ? 0 : current + 1); });
+    contents.addEventListener("change", function () { turn(contents.selectedIndex); });
+    document.addEventListener("keydown", function (e) {
+      if (frontId !== "readme" || menuOpen || e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      if (e.target === contents || (e.target !== document.body && !win.contains(e.target))) return;
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      e.preventDefault();
+      turn(current + (e.key === "ArrowLeft" ? -1 : 1));
+    });
+    pages.addEventListener("touchstart", function (e) {
+      touch = e.touches.length === 1 ? e.touches[0] : null;
+    }, { passive: true });
+    pages.addEventListener("touchcancel", function () { touch = null; });
+    pages.addEventListener("touchend", function (e) {
+      if (!touch) return;
+      var dx = e.changedTouches[0].clientX - touch.clientX, dy = e.changedTouches[0].clientY - touch.clientY;
+      touch = null;
+      if (Math.abs(dx) > Math.max(48, Math.abs(dy) * 1.5)) turn(current + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+    turn(0);
+  })();
 
   // a phone's keyboard: the app in front ends where the keyboard begins
   if (window.visualViewport) {
