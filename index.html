@@ -363,7 +363,7 @@ html:not(.js) .work-filter, html:not(.js) .work-count { display: none; }
 .reel-stage { position: absolute; inset: 6% 6% 10%; container-type: size; }
 .wcard--wide .reel { width: 100%; aspect-ratio: 16 / 9; max-height: 62vh; }      /* a wide card's demo leaves room for its words in the window */
 @container (min-width: 46rem) { .wcard:not(.wcard--wide) .reel { aspect-ratio: 4 / 3; } }
-.slide { position: absolute; inset: 0; margin: auto !important; width: min(100cqw, 100cqh * var(--r, 1.7778)); height: auto; aspect-ratio: var(--r, 1.7778); opacity: 0; visibility: hidden; transition: opacity 500ms var(--ease-out), visibility 0s 500ms; clip-path: var(--pixel-corners); background: #000; }
+.slide { position: absolute; inset: 0; margin: auto !important; width: min(100cqw, 100cqh * var(--r, 1.7778)); height: auto; aspect-ratio: var(--r, 1.7778); opacity: 0; visibility: hidden; transition: opacity 500ms var(--ease-out), visibility 0s 500ms; background: #000; }
 .slide.is-on { opacity: 1; visibility: visible; transition: opacity 500ms var(--ease-out), visibility 0s; }
 .slide > img, .slide > video { display: block; width: 100%; height: 100%; object-fit: cover; }
 .slide .tile img { clip-path: none; }
@@ -505,7 +505,7 @@ html:not(.js) .win--ent .win-body { overflow: visible; }
    name and Chris's pixel arrow, pointing up and to the right, in the live yellow with a hard shade over its lower
    right corner. The arrow is as wide as the name's letters are tall, and stands on their baseline. */
 .tile { position: relative; display: block; container-type: inline-size; }
-.tile img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: #000; clip-path: var(--pixel-corners); }
+.tile img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: #000; }
 .tile-mark { position: absolute; right: 4%; bottom: 6%; display: flex; align-items: baseline; gap: 0.25em; font: 400 clamp(1.5rem, 6.5cqi, 5rem)/1 var(--ui); color: var(--live); text-shadow: round(0.07em, 1px) round(0.07em, 1px) 0 var(--deep); white-space: nowrap; }
 .tile-arrow { flex: none; width: 0.92em; height: auto; aspect-ratio: 1; transition: transform var(--dur-fast) var(--ease-out); }
 .tile-arrow-face { fill: var(--live); }
