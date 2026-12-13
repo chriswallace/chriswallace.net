@@ -168,6 +168,10 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
   transition: opacity 600ms var(--ease-out);
 }
 #sky.is-on { opacity: 1; }
+/* Starting up, the clouds wait under the boot loader and the wipe, which uncovers the flat desktop. Then they fade in
+   slowly (`.revealing`) while the things on the shelf hop up. */
+.boot #sky, .arriving #sky { opacity: 0; transition: none; }
+.revealing #sky { transition: opacity 2400ms cubic-bezier(0.3, 0, 0.2, 1); }
 #sky canvas { position: absolute; top: 0; left: 0; image-rendering: pixelated; }
 
 /* ---------- the chrome ---------- */
@@ -253,6 +257,26 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 }
 .win.is-open { display: flex; }
 .win.is-zoomed { inset: 0 !important; width: auto !important; height: auto !important; max-height: none !important; box-shadow: none; }
+/* Starting up (`.boot` on the root): the page opens on the terminal's loader as its boot loader. The desk covers the
+   whole screen and the terminal fills it to the edges, with no title bar. Its picture keeps a modest size in the
+   middle of the screen (`scene` lays it out in a box of at most 760 by 520). The menu bar, the shelf and the things
+   on the desk are not there yet. When the loader has loaded, it loads them (`launch`). */
+.boot .desk { top: 0; bottom: 0; z-index: 70; background: var(--tube, #16002f); }
+.boot .bar, .boot .dock { visibility: hidden; }
+.boot .desk-icon { display: none; }
+.boot .win:not(#terminal) { display: none !important; }
+.boot #terminal {
+  inset: 0 !important; width: auto !important; height: auto !important; max-height: none !important;
+  border: 0; box-shadow: none; background: var(--tube, #16002f);
+}
+.boot #terminal .win-bar { display: none; }
+/* Loading the desktop: a picture of the terminal's screen lies over everything (`.veil`) and is wiped away from the
+   top down in dithered squares. The things on the shelf and the desk wait under it (`.arriving`), then hop up one
+   after another (`.landing`). */
+.veil { position: fixed; inset: 0; z-index: 90; width: 100%; height: 100%; image-rendering: pixelated; }
+.arriving .dock li, .arriving .desk-icon { opacity: 0; }
+.landing .dock li, .landing .desk-icon { animation: hop 0.28s steps(4, end) both; animation-delay: calc(var(--n, 0) * 50ms); }
+@keyframes hop { 0% { opacity: 0; translate: 0 16px; } 1% { opacity: 1; translate: 0 16px; } 100% { opacity: 1; translate: 0 0; } }
 
 /* the title bar: six blue rules run its length while the window is in front, as on a desk accessory */
 .win-bar {
@@ -697,7 +721,7 @@ html:not(.js) .slot figcaption { display: none; }
 .hall-head { container-type: inline-size; display: grid; place-content: center; justify-items: center; height: var(--hall-top, auto); min-height: var(--hall-top, var(--hall-h)); padding: var(--hall-off, 0) var(--s2) 0; }   /* a fixed height once the script has measured it, so a tall line spills evenly above and below its middle and never pushes the first piece down */
 /* The line is set as a headline of the 1980s, in type alone. Its first words are small italics. Its three nouns are
    the headline: capitals in bold italics, each line a letter further in than the one before, coloured from the
-   page's blue down to a sunset pink and orange (each at least 3 to 1 against the white wall), with white rules cut through the lower half of each line of letters.
+   page's blue down to a sunset pink and orange (each at least 3 to 1 against the white wall).
    Paper Mono has no italic, so the browser slants it. `--x` is the headline's size: 14% of the opening's width,
    but no more than fits the room seen above the first piece (`--hall-top` and `--hall-off` together, from the
    script). The whole line is about 3.6 times `--x` tall. */
@@ -708,9 +732,9 @@ html:not(.js) .slot figcaption { display: none; }
 .hall-big span { display: block; }
 .hall-big span:nth-child(2) { padding-left: 1ch; }
 .hall-big span:nth-child(3) { padding-left: 2ch; }
-/* The rules repeat once a line (0.9em): a capital stands from 0.095em to 0.805em of its line, and the rules cut its lower half, wider as they go down. */
+/* The colour runs down the three lines, from the page's blue to orange. The white rules that cut the letters were taken out. */
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
-  .hall-big { padding-right: 0.12em; background: repeating-linear-gradient(180deg, transparent 0 0.45em, #fff 0.45em 0.475em, transparent 0.475em 0.535em, #fff 0.535em 0.57em, transparent 0.57em 0.625em, #fff 0.625em 0.67em, transparent 0.67em 0.72em, #fff 0.72em 0.775em, transparent 0.775em 0.9em), linear-gradient(180deg, #0019ff 4%, #7a35ff 40%, #f0249f 72%, #f2591f 98%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hall-big { padding-right: 0.12em; background: linear-gradient(180deg, #0019ff 4%, #7a35ff 40%, #f0249f 72%, #f2591f 98%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 }
 @media (forced-colors: active) { .hall-big { background: none; color: CanvasText; } }
 .hall-quote footer { margin-top: calc(var(--x) * 0.34); padding-left: calc(var(--x) * 1.19); font: 400 var(--label-size)/1.4 var(--ui); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); }   /* under the last line's first letter */
@@ -737,9 +761,11 @@ html:not(.js) .slot figcaption { display: none; }
 .stage-label { max-width: 40rem; text-align: center; text-wrap: balance; color: var(--ink-soft); }     /* one line: the name, who made it and its edition */
 .stage-title { font-size: var(--body-size); color: var(--surface); text-decoration-line: underline; text-decoration-thickness: 0.07em; text-underline-offset: 0.16em; }      /* the title links to the piece on raster.art */
 .win[data-show].is-zoomed .hall { max-width: 72rem; padding: 0 var(--s8); }
-/* two keys at the window's lower left step from piece to piece, as the arrow keys do */
+/* two keys at the window's lower left step from piece to piece, as the arrow keys do. They show only on a phone or
+   a touch screen, which has no arrow keys: on a wide screen with a mouse they are hidden. */
 .hall-keys { position: absolute; left: var(--s3); bottom: var(--s3); z-index: 1; display: flex; flex-direction: column; }
 html:not(.js) .hall-keys { display: none; }
+@media (min-width: 900px) and (min-height: 520px) and (hover: hover) and (pointer: fine) { .hall-keys { display: none; } }
 .hall-key { display: grid; place-items: center; width: 28px; height: 28px; background: #fff; border: var(--line) solid var(--deep); color: var(--deep); }
 .hall-key + .hall-key { margin-top: calc(var(--line) * -1); }
 .hall-key i { width: 10px; height: 6px; background: currentColor; clip-path: polygon(40% 0, 60% 0, 60% 33.3%, 80% 33.3%, 80% 66.6%, 100% 66.6%, 100% 100%, 0 100%, 0 66.6%, 20% 66.6%, 20% 33.3%, 40% 33.3%); }   /* an arrowhead in 2 px steps */
@@ -808,15 +834,15 @@ img.obj--pic { object-fit: contain; }
 .crt { position: relative; flex: 1 1 532px; min-height: 0; padding: var(--s6); background: var(--tube); overflow: hidden; cursor: text; }
 .crt canvas { max-width: none; image-rendering: pixelated; filter: drop-shadow(0 0 4px var(--glow)); }
 .crt.is-bell canvas { filter: brightness(1.5) drop-shadow(0 0 10px var(--glow)); }
-/* The fever tube: the screen splits into a cyan and a pink copy a pixel to either side, as a worn tape does, under
-   fine scan lines, a dark vignette and a bright band that rolls slowly down the glass. */
-.crt.is-split canvas { filter: drop-shadow(1px 0 0 rgb(62 240 255 / 0.6)) drop-shadow(-1px 0 0 rgb(255 63 191 / 0.6)) drop-shadow(0 0 6px var(--glow)); }
-.crt.is-split.is-bell canvas { filter: brightness(1.6) hue-rotate(60deg) drop-shadow(2px 0 0 rgb(62 240 255 / 0.8)) drop-shadow(-2px 0 0 rgb(255 63 191 / 0.8)); }
-.crt.is-split::before, .crt.is-split::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; }
-.crt.is-split::before { background: repeating-linear-gradient(180deg, transparent 0 2px, rgb(0 0 0 / 0.22) 2px 3px), radial-gradient(ellipse at 50% 45%, transparent 55%, rgb(6 0 20 / 0.7) 100%); }
-.crt.is-split::after { background: linear-gradient(180deg, transparent 0, rgb(255 220 255 / 0.06) 40%, rgb(120 255 255 / 0.08) 50%, transparent 60%) 0 0 / 100% 300% no-repeat; animation: tracking 9s linear infinite; }
+/* The fever tube: fine scan lines, a dark vignette and a bright band that rolls slowly down the glass (`.is-lined`).
+   The letters are sharp: the cyan and pink copies a pixel to either side were taken out. */
+.crt.is-lined canvas { filter: drop-shadow(0 0 6px var(--glow)); }
+.crt.is-lined.is-bell canvas { filter: brightness(1.6) hue-rotate(60deg) drop-shadow(0 0 10px var(--glow)); }
+.crt.is-lined::before, .crt.is-lined::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.crt.is-lined::before { background: repeating-linear-gradient(180deg, transparent 0 2px, rgb(0 0 0 / 0.22) 2px 3px), radial-gradient(ellipse at 50% 45%, transparent 55%, rgb(6 0 20 / 0.7) 100%); }
+.crt.is-lined::after { background: linear-gradient(180deg, transparent 0, rgb(255 220 255 / 0.06) 40%, rgb(120 255 255 / 0.08) 50%, transparent 60%) 0 0 / 100% 300% no-repeat; animation: tracking 9s linear infinite; }
 @keyframes tracking { from { background-position: 0 100%; } to { background-position: 0 0; } }
-@media (prefers-reduced-motion: reduce) { .crt.is-split::after { animation: none; display: none; } }
+@media (prefers-reduced-motion: reduce) { .crt.is-lined::after { animation: none; display: none; } }
 .term-in { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; color: transparent; caret-color: transparent; font: 16px/1 var(--ui); opacity: 0; cursor: text; }
 .term-in:focus-visible { outline: none; box-shadow: none; }       /* the cursor on the screen shows the focus: a block with it, an outline without */
 .term-foot { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s3); padding: var(--s2) var(--s3); border-top: 1px solid color-mix(in srgb, var(--tube-hot, #ff3fbf) 45%, transparent); background: color-mix(in srgb, var(--tube) 72%, #000); color: var(--tube-ink, #fff1fd); }
@@ -945,8 +971,6 @@ html:not(.js) .desk-icon { display: none; }
   :root { --bar-h: 52px; --drop: 0px; --dock-h: 0px; --fit: 1; --display-size: 1.125rem; --title-size: 1rem; --body-size: 0.9375rem; --label-size: 0.8125rem; --small-size: 0.8125rem; --obj: 56px; }
   .js .win:not(.is-front) { visibility: hidden; }   /* the windows behind are covered, so they are out of reach too */
   .js .win { inset: 0 !important; width: auto !important; height: auto !important; max-height: none !important; border-width: 0; box-shadow: none; }
-  /* the window that opens by itself on arrival stands a little in from every edge, so the desktop shows round it */
-  .js .win.is-first { inset: var(--s4) var(--s4) calc(var(--s4) + env(safe-area-inset-bottom)) !important; border-width: 1px; box-shadow: var(--float); }
   /* a card (Info) is small and stands in the middle, over the app before it or the home screen */
   .js .win.is-under { visibility: visible; }
   .has-card .dock { z-index: 5; }                                /* the home screen's things go under the desk, so the card is over them */
@@ -999,7 +1023,7 @@ html:not(.js) .desk-icon { display: none; }
      move with the view, so they stay where the reader sees them in place of sliding up and out of sight. */
   .bar, .desk, .dock { translate: 0 var(--vv-top, 0px); }
   .kb-up .desk { bottom: auto; height: calc(var(--vv-h) - var(--bar-h)); }   /* while the keyboard is up, the desk is exactly the room the reader can see under the bar */
-  .kb-up .win.is-first { inset: 0 !important; border-width: 0; box-shadow: none; }   /* with the keyboard up, the first window takes all the room left */
+  .boot.kb-up .desk { height: var(--vv-h); }      /* starting up there is no bar: the terminal has all the room the reader can see */
   .win[data-tone="crt"] .win-body { overflow: hidden; padding: 0; }
   .term-foot { padding-bottom: calc(var(--s2) + env(safe-area-inset-bottom)); }
   .crt { padding: var(--s4); }
@@ -1026,7 +1050,10 @@ html:not(.js) .win-bar { cursor: default; }
 </style>
 </head>
 <body>
-<script>document.documentElement.classList.add("js"); if (/\bTwitter\b/.test(navigator.userAgent) && /iPhone|iPad|iPod/.test(navigator.userAgent)) document.documentElement.classList.add("in-x");</script>
+<script>document.documentElement.classList.add("js"); if (/\bTwitter\b/.test(navigator.userAgent) && /iPhone|iPad|iPod/.test(navigator.userAgent)) document.documentElement.classList.add("in-x");
+// The page starts on its boot loader (`.boot`), set here so the first paint is the dark screen. An address that
+// names a window goes straight to the desktop, and so does a visit that has loaded the desktop once in this tab.
+(function () { var seen = false; try { seen = !!sessionStorage.getItem("cw-desk"); } catch (e) {} if (!seen && !/^#./.test(location.hash)) document.documentElement.classList.add("boot"); })();</script>
 <script>
 /* ---------- the time of day ---------- */
 // The sky changes with the day where Chris lives, Kirkwood, Missouri, whatever the reader's own clock says. The sun's
@@ -1147,7 +1174,7 @@ var skyDay = (function () {
   <a class="dock-item desk-icon" href="#entangled-eth"><span class="obj obj--mark obj--entangled" aria-hidden="true"></span><span class="dock-name">Entangled</span></a>
 
   <!-- The about: a few sentences, opened from the shelf or the mascot's menu, not at the start. -->
-  <section class="win" id="readme" tabindex="-1" data-spot="tl" aria-labelledby="t-readme" data-w="480">
+  <section class="win" id="readme" tabindex="-1" data-spot="tl" aria-labelledby="t-readme" data-w="480" data-h="0.5">
     <header class="win-bar"><button type="button" class="win-box win-close" aria-label="Close About"></button><span class="win-title" id="t-readme">About</span><button type="button" class="win-box win-zoom" aria-label="Zoom About"></button></header>
     <div class="win-body">
       <div class="doc">
@@ -2393,7 +2420,8 @@ var skyDay = (function () {
     var big = el.hasAttribute("data-big");            // Work and Art: most of the desktop, whatever is in it
     var w = big ? Math.min(1200, dw - 48) : Math.min(+el.getAttribute("data-w") || 440, dw - 24);
     s.width = w + "px";
-    s.height = big ? (dh - 24) + "px" : "";
+    var part = +el.getAttribute("data-h");            // `data-h`: a share of the page's height (the About is half of it)
+    s.height = big ? (dh - 24) + "px" : part ? Math.round(Math.min(window.innerHeight * part, dh - 24)) + "px" : "";
     s.maxHeight = Math.min(+el.getAttribute("data-max") || 9999, dh - 24) + "px";     // no taller than its words need, nor than the desktop
     var spot = el.getAttribute("data-spot");
     if ((fresh || app.x === null) && spot && !big) {  // a small window with a place of its own opens in its corner of the desktop
@@ -2514,7 +2542,7 @@ var skyDay = (function () {
     var from = rectOf(app.el), plain = o && o.plain;
     setZoom(id, false);
     app.open = false;
-    app.el.classList.remove("is-open", "is-first");
+    app.el.classList.remove("is-open");
     app.el.style.visibility = "";
     if (hooks.close[id]) hooks.close[id](app);
     order = order.filter(function (x) { return x !== id; });
@@ -2559,22 +2587,108 @@ var skyDay = (function () {
   function tidy() {
     order.forEach(function (id) { setZoom(id, false); fit(apps[id], true, true); });   // tidy puts each one back in its corner, or in the very middle
   }
-  // Starting up: the address's window if it names one; on a phone the terminal alone, which says hello; on a wide screen
-  // the About and the Entangled pair.
-  function start() {
-    var want = resolve(location.hash);
+  // Starting up. The page starts on the terminal's loader alone (`.boot`), which loads the desktop when it has loaded
+  // (`launch`). Once the desktop is loaded: the address's window if it names one (or `only`, a window a link asked for
+  // while the loader ran); on a phone the home screen; on a wide screen the About and the Entangled pair.
+  function start(only) {
+    if (root.classList.contains("boot")) { open("terminal", { quiet: true, plain: true }); return; }
+    try { sessionStorage.setItem("cw-desk", "1"); } catch (e) {}      // the desktop has been seen in this tab, however the reader got to it
+    var want = only ? { id: only } : resolve(location.hash);
     function done() { booted = true; }
-    if (want) open(want.id, { plain: true, quiet: true, at: want.at, then: done });
-    else if (small.matches) {                         // a phone opens on the terminal, standing in from the edges, over the desktop
-      apps.terminal.el.classList.add("is-first");
-      open("terminal", { quiet: true, plain: true, then: done });
-    } else {
+    if (want) open(want.id, { plain: !only, quiet: true, at: want.at, then: done });
+    else if (small.matches) done();                   // a phone is on its home screen
+    else {
       // a wide screen opens on the About, then the Entangled pair, each zooming out of its icon, as Chris asked; the
       // About stays in front
       open("readme", { quiet: true, then: function () {
         open("entangled-eth", { quiet: true, then: function () { setFront("readme"); done(); } });
       } });
     }
+  }
+
+  // Loading the desktop, when the boot loader has loaded or a key skips it. A picture of the loader is laid over
+  // everything, the desktop is put together under it, and the picture is wiped away from the top down in dithered
+  // squares with a lit edge, as a picture came off a disk. Then the things on the shelf and the desk hop up one after
+  // another, and the windows open as they do on any start. Reduced motion shows the desktop at once. The desktop is
+  // then remembered for this tab (`cw-desk`), so a reload goes straight to it; Restart forgets it.
+  var BAYER = [0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26, 12, 44, 4, 36, 14, 46, 6, 38, 60, 28, 52, 20, 62, 30, 54, 22,
+    3, 35, 11, 43, 1, 33, 9, 41, 51, 19, 59, 27, 49, 17, 57, 25, 15, 47, 7, 39, 13, 45, 5, 37, 63, 31, 55, 23, 61, 29, 53, 21];
+  function veilOf() {                // a picture of the terminal's screen as it is, over the whole page
+    var c = document.createElement("canvas"), g = c.getContext && c.getContext("2d");
+    if (!g) return null;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), w = window.innerWidth, h = window.innerHeight;
+    var win = apps.terminal.el, crt = win.querySelector(".crt"), scr = crt && crt.querySelector("canvas"), look = getComputedStyle(win);
+    c.className = "veil";
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    function box(n, ink) {           // a part of the page as a flat block of its colour
+      var r = n && n.getBoundingClientRect();
+      if (!r || !r.width) return;
+      g.fillStyle = ink || getComputedStyle(n).backgroundColor;
+      g.fillRect(Math.round(r.left * dpr), Math.round(r.top * dpr), Math.round(r.width * dpr), Math.round(r.height * dpr));
+    }
+    g.fillStyle = getComputedStyle(deskEl).backgroundColor || "#0b0019";       // the dark round the terminal
+    g.fillRect(0, 0, c.width, c.height);
+    box(win); box(crt); box(win.querySelector(".term-foot"));                   // the terminal, its screen, and the strip under it without its keys
+    if (scr && scr.width) {
+      var b = scr.getBoundingClientRect();
+      g.imageSmoothingEnabled = false;
+      try { g.drawImage(scr, Math.round(b.left * dpr), Math.round(b.top * dpr), Math.round(b.width * dpr), Math.round(b.height * dpr)); } catch (e) {}
+    }
+    c.hot = look.getPropertyValue("--tube-hot").trim() || "#ff3fbf";
+    c.cool = look.getPropertyValue("--tube-cool").trim() || "#3ef0ff";
+    document.body.appendChild(c);
+    return c;
+  }
+  function wipe(c, done) {
+    var g = c.getContext("2d"), dpr = c.width / window.innerWidth;
+    var cell = Math.round(between(Math.round(window.innerWidth / 360), 3, 6) * dpr);      // a square of the wipe, in the canvas's own pixels
+    var nx = Math.ceil(c.width / cell), ny = Math.ceil(c.height / cell), N = 44, rows = [], at = 0, t0 = 0, LONG = 1200;
+    for (var i = 0; i < N + 2; i++) rows.push([]);
+    // a square goes when the wipe passes it: sooner the higher it is, and sooner or later by the dither's own order
+    for (var y = 0; y < ny; y++) for (var x = 0; x < nx; x++) rows[Math.min(N - 1, Math.floor((0.62 * y / ny + 0.38 * BAYER[(y & 7) * 8 + (x & 7)] / 64) * N))].push(x, y);
+    function fill(r, ink) { g.fillStyle = ink; for (var k = 0; k < r.length; k += 2) g.fillRect(r[k] * cell, r[k + 1] * cell, cell, cell); }
+    function frame(now) {
+      if (!t0) t0 = now;
+      var to = Math.min(N, Math.floor((now - t0) / LONG * N) + 1);
+      for (; at < to; at++) {         // the squares about to go are lit pink, then cyan, then gone
+        fill(rows[at + 2], c.hot); fill(rows[at + 1], c.cool);
+        for (var r = rows[at], k = 0; k < r.length; k += 2) g.clearRect(r[k] * cell, r[k + 1] * cell, cell, cell);
+      }
+      if (at < N) requestAnimationFrame(frame); else { c.remove(); done(); }
+    }
+    requestAnimationFrame(frame);
+  }
+  function land(done) {              // the things on the shelf, then the things on the desk, hop up one after another
+    var things = all(".dock li").concat(all(".desk-icon")).filter(function (n) { return n.offsetWidth; });
+    things.forEach(function (n, i) { n.style.setProperty("--n", i); });
+    root.classList.remove("arriving");
+    root.classList.add("landing");
+    setTimeout(function () {
+      root.classList.remove("landing");
+      things.forEach(function (n) { n.style.removeProperty("--n"); });
+      done();
+    }, 300 + things.length * 50);
+  }
+  function launch(only) {
+    if (!root.classList.contains("boot")) { if (only) open(only); return; }
+    var veil = reduce.matches ? null : veilOf();
+    root.classList.remove("boot");
+    close("terminal", { plain: true });
+    if (!veil) { start(only); return; }
+    root.classList.add("arriving");
+    wipe(veil, function () {
+      root.classList.add("revealing");               // the clouds fade in over the flat desktop
+      setTimeout(function () { root.classList.remove("revealing"); }, 2600);
+      land(function () { start(only); });
+    });
+  }
+  // Restart, in the mascot's menu: the boot loader runs again.
+  function restart() {
+    closeAll();
+    booted = false;
+    try { sessionStorage.removeItem("cw-desk"); } catch (e) {}
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (err) {}
+    setTimeout(function () { root.classList.add("boot"); start(); }, 260);
   }
 
   // a press anywhere on a window brings it forward; a press on its title bar takes hold of it
@@ -2643,15 +2757,17 @@ var skyDay = (function () {
     var to = resolve(a.getAttribute("href"));
     if (!to) return;
     e.preventDefault();
+    if (root.classList.contains("boot") && to.id !== "terminal") { launch(to.id); return; }      // starting up, a link to another window loads the desktop for it
     open(to.id, { at: to.at });
   });
   window.addEventListener("hashchange", function () {
     var to = resolve(location.hash);
+    if (to && root.classList.contains("boot")) { if (to.id !== "terminal") launch(to.id); return; }      // an address that names a window loads the desktop for it
     if (to && (to.id !== frontId || to.at)) open(to.id, { at: to.at });
   });
   // The browser's Back and Forward on a small screen: back to the app named in the address, or home when it names none.
   window.addEventListener("popstate", function () {
-    if (!small.matches) return;
+    if (!small.matches || root.classList.contains("boot")) return;
     var to = resolve(location.hash), n = 0;
     if (!to) { order.slice().reverse().forEach(function (id, i) { close(id, { plain: i > 0 }); }); return; }
     if (!apps[to.id].open) { open(to.id, { at: to.at, pop: true }); return; }
@@ -2659,7 +2775,7 @@ var skyDay = (function () {
   });
   // Escape closes the app in front on a small screen, as its way back does. On a wide one it ends a showcase.
   document.addEventListener("keydown", function (e) {
-    if (e.key !== "Escape" || e.defaultPrevented || menuOpen || !frontId) return;
+    if (e.key !== "Escape" || e.defaultPrevented || menuOpen || !frontId || root.classList.contains("boot")) return;      // starting up, the terminal is the computer: it has no way back
     if (small.matches) dismiss(frontId);
     else if (apps[frontId].zoomed && apps[frontId].el.hasAttribute("data-show")) setZoom(frontId, false);
   });
@@ -2746,7 +2862,7 @@ var skyDay = (function () {
     closeMenus();
     if (what === "tidy") tidy();
     else if (what === "close-all") closeAll();
-    else if (what === "restart") { closeAll(); booted = false; try { history.replaceState(null, "", location.pathname + location.search); } catch (err) {} setTimeout(start, 260); }
+    else if (what === "restart") restart();
   });
 
   /* ---------- the shelf ---------- */
@@ -2848,9 +2964,9 @@ var skyDay = (function () {
     // The screen's colours. `ink` is the letters, `hot` the prompt, the cursor and the pictures.
     var TUBES = [
       // the default: an 80s fever dream. White on a deep violet night, a hot pink, a violet and a neon cyan, and a
-      // sunset of yellow, orange and pink for the banner's sun. `split` shifts a cyan and a pink copy of the screen to
-      // either side, as a worn tape does.
-      { name: "fever", bg: "#16002f", ink: "#fff1fd", dim: "#9b5cff", hot: "#ff3fbf", cool: "#3ef0ff", sun: ["#ffe45e", "#ff9447", "#ff3f8e"], glow: "rgb(255 80 220 / 0.45)", split: true },
+      // sunset of yellow, orange and pink for the loader's sun. `lines` lays scan lines, a vignette and a rolling
+      // band over the screen.
+      { name: "fever", bg: "#16002f", ink: "#fff1fd", dim: "#9b5cff", hot: "#ff3fbf", cool: "#3ef0ff", sun: ["#ffe45e", "#ff9447", "#ff3f8e"], glow: "rgb(255 80 220 / 0.45)", lines: true },
       { name: "dusk", bg: "#1b1645", ink: "#f5f1ff", dim: "#9c90e8", hot: "#ffcf6b", glow: "rgb(190 170 255 / 0.4)" },     // the default: warm white on a violet-blue night, with a soft gold
       { name: "paper", bg: "#ffffff", ink: SIGNAL, dim: "#7f8cff", hot: SIGNAL, glow: "rgb(0 25 255 / 0)" },            // a window's colours: blue on white
       { name: "amber", bg: "#140a00", ink: "#ffb000", dim: "#9c6b00", hot: "#ffd98a", glow: "rgb(255 176 0 / 0.4)" },
@@ -2870,7 +2986,7 @@ var skyDay = (function () {
       win.style.setProperty("--tube-hot", tube.hot);
       win.style.setProperty("--tube-cool", tube.cool || tube.ink);
       win.style.setProperty("--tube-ink", tube.ink);
-      el.classList.toggle("is-split", !!tube.split);
+      el.classList.toggle("is-lined", !!tube.lines);
     }
     var PW = 87, PH = 90;              // a picture from a disk, in dots
     var STICKERS = ["assets/images/woodies/sticker-1.webp", "assets/images/woodies/sticker-4.webp", "assets/images/woodies/sticker-2.webp"];   // the three that read as dots
@@ -3368,14 +3484,9 @@ var skyDay = (function () {
     // line says what is being read and a bar fills. When it is full they both go, and one line asks for a key.
     // The mascot rides up and down, blinks, looks toward the pointer and changes colour slowly; the lamp on its
     // antenna flashes. It is one flat colour. The sun's gaps rise through it and it lies broken on the water. The
-    // river's dashes slide by in colours that cycle, and rings spread from the mascot. A haze of dots thickens toward
-    // the horizon and sparkles come and go. It is drawn again ten times a second. Reduced motion draws it once,
+    // river's dashes slide by in colours that cycle, and rings spread from the mascot. The sky is empty: the haze
+    // along the horizon and the sparkles were taken out. It is drawn again ten times a second. Reduced motion draws it once,
     // loaded and standing still. Its sizes follow the screen: the mascot is about three tenths of its width.
-    var STARS = (function () {
-      var out = [], v = 11, a;
-      for (var i = 0; i < 34; i++) { v = v * 16807 % 2147483647; a = v / 2147483647; v = v * 16807 % 2147483647; out.push([a, v / 2147483647]); }
-      return out;
-    })();
     var LOAD = 3400;                   // how long the loader takes, in ms
     var READS = [[0, "64K OK"], [0.12, "LOADING RIVER"], [0.3, "LOADING SUN"], [0.52, "LOADING PAL"], [0.72, "LOADING DESIGNER"]];   // what it says it is reading, from how far along
     var coarse = window.matchMedia("(pointer: coarse)");
@@ -3384,51 +3495,34 @@ var skyDay = (function () {
       var age = still ? 1e7 : now - splash.born, f = Math.floor(age / 100), p = Math.min(1, age / LOAD), i, j, x, y, n, yy;
       function part(a, b) { return still ? 1 : Math.max(0, Math.min(1, (p - a) / (b - a))); }      // how far along one part of the picture is
       var river = part(0.12, 0.28), sun = part(0.3, 0.5), pal = part(0.52, 0.66), word = part(0.72, 0.94);
-      // Where the parts stand. On a screen of 14 lines or more the word is over the sun and the mascot, all in the
-      // middle. On a shorter one (a phone on its side) there is no room for that, so the word stands beside them.
-      var side = H < 150, foot = H - (side ? 3 : CH + 4), bottom = foot - 28;        // the loader's own strip, and the foot of the water above it
-      var S = Math.max(2, Math.min(8, side ? Math.floor((bottom - 10) * 0.6 / 13) : Math.round(Math.min(W * 0.3 / 16, H * 0.27 / 13)))), k = S - 1;   // the dots to a square of the mascot
-      var cx = side ? Math.max(8 * S + 6, Math.round(W * 0.26)) : W >> 1, kw, nx, ny, gy, sr;      // the middle of the mascot and the sun; the word's size and place; the far edge of the river; the sun's radius
+      // Where the parts stand. They are laid out in a box of at most 760 by 520 CSS pixels in the middle of the screen
+      // (`bw`, `bh`, `oy` in dots), so on a large screen the picture keeps a modest size with the dark round it; the
+      // river still runs to the screen's edges. On a box of 14 lines or more the word is over the sun and the mascot,
+      // all in the middle. On a shorter one (a phone on its side) there is no room for that, so the word stands beside them.
+      var css = (window.devicePixelRatio || 1) / dot, bw = Math.min(W, Math.round(760 * css)), bh = Math.min(H, Math.round(520 * css)), oy = (H - bh) >> 1;
+      var side = bh < 150, foot = oy + bh - (side ? 3 : CH + 4), bottom = foot - 28;        // the loader's own strip, and the foot of the water above it
+      var S = Math.max(2, Math.min(8, side ? Math.floor((bottom - oy - 10) * 0.6 / 13) : Math.round(Math.min(bw * 0.3 / 16, bh * 0.27 / 13)))), k = S - 1;   // the dots to a square of the mascot
+      var cx = side ? ((W - bw) >> 1) + Math.max(8 * S + 6, Math.round(bw * 0.26)) : W >> 1, kw, nx, ny, gy, sr;      // the middle of the mascot and the sun; the word's size and place; the far edge of the river; the sun's radius
       if (side) {
-        gy = Math.round(bottom * 0.6);
-        sr = Math.max(6, Math.min(10 * S + 2, Math.floor((gy - 3) / 1.25)));
-        var left = cx + Math.max(sr, 8 * S) + 8, room = W - 6 - left;
-        kw = Math.max(1, Math.min(Math.floor(room / 47), Math.floor((gy - 6) / 8)));
-        nx = left + Math.max(0, Math.floor((room - 47 * kw) / 2)); ny = Math.max(3, Math.round((gy - 8 * kw) / 2));
+        gy = oy + Math.round((bottom - oy) * 0.6);
+        sr = Math.max(6, Math.min(10 * S + 2, Math.floor((gy - oy - 3) / 1.25)));
+        var left = cx + Math.max(sr, 8 * S) + 8, room = ((W + bw) >> 1) - 6 - left;
+        kw = Math.max(1, Math.min(Math.floor(room / 47), Math.floor((gy - oy - 6) / 8)));
+        nx = left + Math.max(0, Math.floor((room - 47 * kw) / 2)); ny = oy + Math.max(3, Math.round((gy - oy - 8 * kw) / 2));
       } else {
-        kw = Math.max(1, Math.min(Math.floor((W - 20) / 47), Math.floor(H * 0.13 / 7)));
-        nx = Math.floor((W - 47 * kw) / 2); ny = Math.max(5, Math.round(H * 0.07));
-        gy = Math.min(bottom - 14, Math.max(Math.round(bottom * 0.6), ny + 8 * kw + 9 * S + 8));
+        kw = Math.max(1, Math.min(Math.floor((bw - 20) / 47), Math.floor(bh * 0.13 / 7)));
+        nx = Math.floor((W - 47 * kw) / 2); ny = oy + Math.max(5, Math.round(bh * 0.07));
+        gy = Math.min(bottom - 14, Math.max(oy + Math.round((bottom - oy) * 0.6), ny + 8 * kw + 9 * S + 8));
+        // on a tall screen (a phone, starting up) the word comes down to stand just over the sun, so the sky between them is not left empty
+        ny = Math.max(ny, gy - Math.round((10 * S + 2) * 1.25) - 8 * kw - (2 * kw + 4));
         sr = Math.max(6, Math.min(10 * S + 2, Math.floor((gy - ny - 8 * kw - 3) / 1.25)));
       }
       var wb = ny + 8 * kw;                                                  // the foot of the word's shadow
       var wy = Math.min(gy + 5 * k + 2, bottom - 3), mx = cx - 8 * S, my = wy - 13 * S - Math.ceil(S / 2);     // the water under the mascot, and the mascot, a little above it
       var COOL = tube.cool || tube.ink, SUN = tube.sun || [tube.hot, tube.hot, tube.ink];
-      var CYC = [COOL, tube.hot, SUN[0], tube.dim];                          // the colours the river and the sparkles cycle through
+      var CYC = [COOL, tube.hot, SUN[0], tube.dim];                          // the colours the river cycles through
       var sx = cx, sy = gy - Math.round(sr * 0.25);                          // the sun, in the river behind the mascot
       var slow = still ? 0 : f * 0.4;
-      // a haze of dots that thickens toward the horizon
-      var hz = Math.floor(gy * 0.62);
-      if (river) {
-        pen.fillStyle = tube.dim;
-        for (y = hz; y < gy; y++) {
-          var v = 0.13 + (y - hz) / (gy - hz) * 0.13 * river;
-          for (x = 0; x < W; x++) if (level(v, x, y) >= 1) lit(x, y, 1);
-        }
-      }
-      // sparkles: four-pointed, each its own colour, coming on one after another and then coming and going. None
-      // behind the word, the sun or the mascot.
-      STARS.forEach(function (st, at) {
-        if (!still && p < 0.04 + at / 34 * 0.6) return;
-        var px = 5 + Math.floor(st[0] * (W - 10)), py = 4 + Math.floor(st[1] * (gy - 12));
-        if (py > ny - 5 && py < wb + 5 && px > nx - 6 && px < nx + 47 * kw + 6) return;
-        if ((px - sx) * (px - sx) + (py - sy) * (py - sy) < (sr + 6) * (sr + 6)) return;
-        var ph = still ? 9 : (f + at * 5) % 29;
-        if (ph < 2) return;
-        pen.fillStyle = py > hz ? tube.ink : CYC[(at + (still ? 0 : Math.floor(f / 8))) % 4];
-        lit(px, py, 1);
-        if (ph < 6) { lit(px - 2, py, 5); for (j = 1; j < 3; j++) { lit(px, py - j, 1); lit(px, py + j, 1); } }
-      });
       // the sun: yellow at the top to pink at its foot, with gaps in its lower half that rise slowly through it.
       // As it loads it rises out of the river.
       var period = 4 + k, lift = still ? 0 : Math.floor(f / 3), tall = gy - (sy - sr), sunk = Math.round((1 - sun) * tall);
@@ -3532,6 +3626,10 @@ var skyDay = (function () {
         for (j = 1; j < 7; j++) { lit(bx, by + j, 1); lit(bx + bw - 1, by + j, 1); }
         pen.fillStyle = tube.hot;
         for (i = 0; i < Math.round(segs * p); i++) block(bx + 2 + i * 5, by + 2, 4, 4);
+      } else if (root.classList.contains("boot")) {       // starting up, the loader goes on to the desktop by itself
+        s = "READY";
+        pen.fillStyle = tube.ink;
+        words(s, Math.floor((W - wordsW(s)) / 2), foot - 15);
       } else if (still || f % 10 < 7) {
         s = coarse.matches ? "TAP TO START" : "PRESS ANY KEY";
         pen.fillStyle = tube.ink;
@@ -3807,7 +3905,13 @@ var skyDay = (function () {
       clearTimeout(timer); timer = 0;
       asking = false; typing = null; buf = []; scroll = 0; queue = []; inp.value = "";
       var still = reduce.matches;
-      splash = { born: performance.now(), t: setTimeout(function () { if (log) log.textContent = "Chris Wallace, designer. Press Enter to start."; }, still ? 0 : LOAD) };
+      // Starting up, the loader is the page's boot loader: when it has loaded it holds a moment, then loads the
+      // desktop (`launch`). In the terminal's window it waits for a key.
+      var starting = root.classList.contains("boot");
+      splash = { born: performance.now(), t: setTimeout(function () {
+        if (starting) { if (splash) launch(); return; }
+        if (log) log.textContent = "Chris Wallace, designer. Press Enter to start.";
+      }, (still ? 0 : LOAD) + (starting ? 900 : 0)) };
       if (log) log.textContent = "Starting up.";
       if (!still) busy(0, LOAD);
       padKeys(null);
@@ -3815,6 +3919,7 @@ var skyDay = (function () {
     }
     function begin() {                 // a key or a press on the loader: the screen clears and the shell says hello
       if (!splash || performance.now() - splash.born < 300) return;      // not the press that opened the window
+      if (root.classList.contains("boot")) { clearTimeout(splash.t); launch(); return; }      // starting up, a key skips to the desktop
       clearTimeout(splash.t);
       splash = null;
       buf = []; scroll = 0;
@@ -4901,7 +5006,7 @@ var skyDay = (function () {
 
   start();
   } catch (err) {
-    root.classList.remove("js");       // something this browser cannot do: the page falls back to every window open, one under the other
+    root.classList.remove("js", "boot");       // something this browser cannot do: the page falls back to every window open, one under the other
     Array.prototype.forEach.call(document.querySelectorAll("video[data-poster]"), function (v) { v.poster = v.getAttribute("data-poster"); });
     if (window.console && console.error) console.error(err);
   }
