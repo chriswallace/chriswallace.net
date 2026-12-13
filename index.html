@@ -331,83 +331,70 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 .win[data-tone="white"] .win-bar { color-scheme: light; --surface: #fff; --signal: var(--deep); --wash: #e6e9ff; }   /* its title bar is the wall's white with dark rules */
 .win[data-tone="crt"] .win-body { display: flex; flex-direction: column; background: var(--tube); padding: 0; overflow: hidden; }
 
-/* ---------- Work: the jobs, the latest first ---------- */
-.work-rail { display: none; }
-.work-jobs > .job:first-child > .doc > h3:first-child { margin-top: 0; }   /* the window opens on the first job's name */
-.job > .doc + .doc { margin-top: var(--s4); }
-.job-plates { margin-top: var(--s8); }
-.job-plates + .doc { margin-top: var(--s12); }
+/* ---------- Work: one card per project ---------- */
 .doc h4 { margin-top: var(--s8); font: 700 var(--title-size)/1.45 var(--ui); }
-/* The showcase: Work, zoomed, takes the whole screen under the menu bar, over the shelf, on its own paper (its
-   `data-show-tone` is empty). The jobs are listed down the left, and each frame is as wide as the column. */
 .has-show .desk { bottom: 0; z-index: 50; }             /* the showcase fills the screen under the menu bar */
 .has-show .bar { z-index: 60; }                          /* the menu bar and its menus stay over it */
 .has-show .dock { visibility: hidden; }
 .win[data-show].is-zoomed { border-width: 0; }
 .win[data-show].is-zoomed .win-body { padding: 0; scroll-padding-top: var(--s6); }
-.win[data-show].is-zoomed .work { max-width: 92rem; margin: 0 auto; padding: var(--s12) var(--s16) calc(var(--s12) * 2) var(--s8); }
-.work-rail li + li { margin-top: 2px; }
-.work-rail a { display: block; padding: var(--s1) var(--s2); text-decoration: none; }
-/* With the script the list is a column of ticks, as the old scrolling page had, the same on every screen: they stand
-   along the right edge of the window, over the work, with no strip behind them. A short line marks each job and a
-   shorter one each project; the tick of what is being read is long and in full ink. Each tick has a fine outline of
-   the window's paper, so it reads over a picture as well as on the page. A name shows beside a tick, on a label in
-   the mascot's colour, for a moment when it becomes the one being read, under the pointer, and while a press and
-   drag along the ticks jumps through the work. Without the script the list is plain words at the top. */
-html:not(.js) .work .work-rail { display: block; margin-bottom: var(--s12); }
-.js .work .work-rail { display: block; position: absolute; z-index: 3; right: 0; top: 50%; transform: translateY(-50%); --tick-row: 22px; font: 400 var(--label-size)/1.4 var(--ui); user-select: none; -webkit-user-select: none; touch-action: none; }
-.js .work .doc { padding-right: var(--s6); }
-.js .work-rail ul ul { margin: 0; }
-.js .work-rail li + li { margin-top: 0; }
-.js .work-rail .ticks { width: 28px; touch-action: none; cursor: ns-resize; }
-.js .work-rail a.tick { position: relative; height: var(--tick-row); padding: 0; background: none; color: inherit; }
-.js .work-rail a.tick::before { content: ""; position: absolute; right: 6px; top: 50%; width: 10px; height: var(--line); background: color-mix(in srgb, currentColor 45%, var(--win)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--win) 85%, transparent); transform: translateY(-50%); transition: width var(--dur-base) var(--ease-out), background-color var(--dur-base) var(--ease-out); }
-.js .work-rail ul ul a.tick::before { width: 6px; }
-.js .work-rail a.tick[aria-current]::before, .js .work-rail a.tick.is-named::before, .js .work-rail a.tick:focus-visible::before { width: 18px; background: currentColor; }
-.js .work-rail a.tick:focus-visible { outline: none; }
-.js .work-rail .tick-name { position: absolute; right: 34px; top: 50%; padding: 1px var(--s2); background: var(--pal, var(--signal)); color: #fff; white-space: nowrap; line-height: 1.4; opacity: 0; transform: translateY(-50%); pointer-events: none; transition: opacity var(--dur-base) var(--ease-out); }
-.js .work-rail a.tick.is-named .tick-name, .js .work-rail a.tick:focus-visible .tick-name { opacity: 1; }
-.work-rail a[aria-current] { background: var(--signal); color: var(--surface); }
-[data-tone] .work-rail a[aria-current] { background: var(--surface); color: var(--deep); }
-/* Where the window is wide (as it opens on a wide screen, and in the showcase) there is more room between the jobs,
-   and the pictures keep clear of the ticks on the right. */
-@container (min-width: 48rem) {
-  .js .work { padding-right: var(--s8); }
-  .work .job h3 { margin-top: 0; padding-top: 0; border-top: 0; }
-  .work .job + .job { margin-top: calc(var(--s24) + var(--s12)); }
-  .work .job-plates { margin-top: var(--s12); }
-  .work .job-plates .plate { max-width: 75rem; }
-  .work .job-plates .plate + .plate { margin-top: var(--s8) !important; }
-  .work .job-plates + .doc { margin-top: var(--s16); }
-  .work .proj { margin-top: var(--s24); }
+/* The head: "Selected work", the filters and the count of the cards shown, on one line where there is room. */
+.work { max-width: 72rem; margin: 0 auto; }
+.work-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s3) var(--s6); margin-bottom: var(--s12); }
+.work-head h2 { margin: 0; font: 700 var(--display-size)/1.35 var(--ui); }
+.work-filter { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); font: 400 var(--label-size)/1.4 var(--ui); }
+.work-filter button { padding: var(--s1) 0; border: 0; border-bottom: var(--line) solid transparent; background: none; color: inherit; opacity: 0.6; cursor: pointer; }
+.work-filter button[aria-pressed="true"] { opacity: 1; border-bottom-color: currentColor; }
+.work-count { margin: 0 0 0 auto; font: 400 var(--label-size)/1.4 var(--ui); font-variant-numeric: tabular-nums; opacity: 0.6; }
+html:not(.js) .work-filter, html:not(.js) .work-count { display: none; }
+/* The cards: one column, then two where the window is wide, with the main projects across both. */
+.work-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s16) var(--s8); }
+.work-list.is-filtered { grid-auto-flow: dense; }
+.wcard[hidden] { display: none; }
+.wcard { position: relative; min-width: 0; scroll-margin-top: var(--s6); }
+.wcard-at { position: absolute; top: 0; }
+@container (min-width: 46rem) {
+  .work-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wcard--wide { grid-column: 1 / -1; }
 }
-.win[data-show].is-zoomed .work .job + .job { margin-top: calc(var(--s24) * 2); }
-.win[data-show].is-zoomed .work .proj { margin-top: calc(var(--s24) + var(--s12)); }
-.win[data-show].is-zoomed .work .job-plates { margin-top: var(--s16); }
-.win[data-show].is-zoomed .work .job-plates .plate + .plate { margin-top: var(--s12) !important; }
-/* a project inside a job: its name, a paragraph or two about the work, then its pictures, one after another with
-   no words between them. The rail lists a job's projects under it, and inverts the one being read (or the job,
-   where it has no project). */
-.proj { margin-top: var(--s16); }
-.proj .doc h4 { margin-top: 0; }
-/* in Work, a job's name and a project's name stand out from the words under them: Chris found them too quiet at the body size */
-.work .job > .doc h3 { padding-top: 0; border-top: 0; font-size: var(--display-size); line-height: 1.35; }   /* no rule over a job's name or a project's: the space sets them apart */
-/* A project's words are one block: its name in bold, run in to its paragraph. A job's words flow straight into its
-   first project's words, with the room of a paragraph between them; only pictures end a block. */
-.work .proj .doc h4 { display: inline; font: 700 var(--body-size)/var(--lead) var(--ui); }
-.work .proj .doc h4::after { content: "."; }
-.work .proj .doc h4 + p { display: inline; }
-.work .job > .doc + .proj, .win[data-show].is-zoomed .work .job > .doc + .proj { margin-top: var(--s4); }
-/* a project's notes: what it asked of Chris, in short lines, each with its label set in the small size on the left */
-/* the notes on what a project asked of Chris are folded away under a small key, opened on a press */
-.proj-more summary { display: inline-flex; gap: var(--s2); font: 400 var(--label-size)/1.4 var(--ui); opacity: 0.7; cursor: pointer; list-style: none; }
-.proj-more summary::-webkit-details-marker { display: none; }
-.proj-more summary::before { content: "+"; }
-.proj-more[open] summary::before { content: "−"; }
-.proj-notes { display: grid; gap: var(--s3); margin-top: var(--s4); }
-.proj-notes > div { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: var(--s3); align-items: baseline; }
-.proj-notes dt { font: 400 var(--label-size)/1.4 var(--ui); text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.7; }
-.proj-notes dd { margin: 0; }
+/* A card's demo: a soft ground, 16 to 10, with the slide standing in its middle at its own shape and pixel corners.
+   A slideshow has a row of short bars along the ground's foot, one for each slide; the one showing fills as it plays. */
+.reel { position: relative; aspect-ratio: 16 / 10; background: color-mix(in srgb, var(--chrome-ink) 7%, var(--win)); overflow: hidden; }
+.reel-stage { position: absolute; inset: 6% 6% 10%; container-type: size; }
+.wcard--wide .reel { width: 100%; aspect-ratio: 16 / 9; max-height: 62vh; }      /* a wide card's demo leaves room for its words in the window */
+@container (min-width: 46rem) { .wcard:not(.wcard--wide) .reel { aspect-ratio: 4 / 3; } }
+.slide { position: absolute; inset: 0; margin: auto !important; width: min(100cqw, 100cqh * var(--r, 1.7778)); height: auto; aspect-ratio: var(--r, 1.7778); opacity: 0; visibility: hidden; transition: opacity 500ms var(--ease-out), visibility 0s 500ms; clip-path: var(--pixel-corners); background: #000; }
+.slide.is-on { opacity: 1; visibility: visible; transition: opacity 500ms var(--ease-out), visibility 0s; }
+.slide > img, .slide > video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.slide .tile img { clip-path: none; }
+.reel-bars { position: absolute; left: 6%; right: 6%; bottom: 4%; display: flex; gap: 4px; }
+.reel-bars button { position: relative; flex: 1 1 0; height: 12px; padding: 0; border: 0; background: none; cursor: pointer; }
+.reel-bars button::before, .reel-bars button::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: color-mix(in srgb, var(--chrome-ink) 18%, transparent); }
+.reel-bars button::after { right: auto; width: 0; background: var(--chrome-ink); }
+.reel-bars button.is-past::after { width: 100%; }
+.reel-bars button.is-on::after { animation: reel-fill var(--hold, 4500ms) linear forwards; }
+.reel.is-held .reel-bars button.is-on::after { animation-play-state: paused; }
+@keyframes reel-fill { from { width: 0; } to { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .reel-bars button.is-on::after { animation: none; width: 100%; } .slide, .slide.is-on { transition: none; } }
+/* Without the script a slideshow is its slides one under another, each on the ground. */
+html:not(.js) .reel { aspect-ratio: auto; display: grid; gap: var(--s4); padding: 6%; }
+html:not(.js) .reel-stage { position: static; container-type: normal; }
+html:not(.js) .slide { position: static; width: 100%; opacity: 1; visibility: visible; aspect-ratio: auto; }
+html:not(.js) .slide > img, html:not(.js) .slide > video { height: auto; }
+/* Three short lines under the demo: the name in bold and the client in the softer ink, with the slideshow's keys at the
+   right; one sentence, its key words in bold; the tags, small. */
+.wcard-text { margin-top: var(--s4); }
+.wcard-text h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s2); margin: 0; padding: 0; border: 0; font: 700 var(--body-size)/var(--lead) var(--ui); }
+.wcard-who { font-weight: 400; opacity: 0.6; }
+.wcard-who::before { content: "· "; }
+.wcard-text p { margin: var(--s2) 0 0; max-width: 44rem; }
+.wcard-text b { font-weight: 700; }
+.wcard-tags { font: 400 var(--label-size)/1.4 var(--ui); opacity: 0.6; }
+.reel-keys { display: flex; align-items: center; gap: var(--s1); margin-left: auto; font: 400 var(--label-size)/1 var(--ui); font-weight: 400; font-variant-numeric: tabular-nums; }
+.reel-keys button { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.reel-keys svg { width: 12px; height: 12px; fill: currentColor; }
+.reel-count { min-width: 3.5em; text-align: center; opacity: 0.6; }
+.win[data-show].is-zoomed .work { max-width: 88rem; padding: var(--s12) var(--s12) calc(var(--s12) * 2); }
 /* Info: a compact window about Chris and the site, from the mascot's menu. A pixel sunset of the 1980s across the
    top (drawn by the script), the name, a short list of a label and a value, and a line at the foot. */
 .doc .info-art { display: block; width: calc(100% + 2 * var(--s6)); max-width: none; height: auto; margin: calc(-1 * var(--s4)) calc(-1 * var(--s6)) var(--s4); image-rendering: pixelated; background: #1b1645; }
@@ -421,7 +408,6 @@ html:not(.js) .info-art { display: none; }
 .info-list dd { margin: 0; line-height: 1.5; }
 .doc .info-head + .info-list { margin-top: var(--s4); }
 .doc .info-foot { margin-top: var(--s4); font-size: var(--label-size); line-height: 1.5; opacity: 0.7; }
-.work-rail ul ul { margin: 2px 0 var(--s2) var(--s3); }
 
 /* ---------- what is read in a window ---------- */
 .doc { max-width: 38rem; }
@@ -514,15 +500,7 @@ html:not(.js) .win--ent .win-body { overflow: visible; }
 .plate--row { display: grid; grid-template-columns: repeat(6, 1fr); background: #000; }
 [data-tone] .plate { background: #000; }
 @container (max-width: 30rem) { .plate--row { grid-template-columns: repeat(3, 1fr); } }
-/* Work's pictures and films share one frame: 16 to 9, with pixel corners, and no caption: the words are above
-   them. `.plate--fit` shows the whole of a film of another shape, on black; `.plate--own` shows a whole capture at
-   its own shape, with square corners (Homebase).
-   New pictures for Work are made at 1920 by 1080, of the work alone: no words from a deck. */
-.job-plates .plate { margin: 0 !important; background: none; clip-path: none; }
-.job-plates .plate + .plate { margin-top: var(--s4) !important; }
-.job-plates .plate > img, .job-plates .plate > video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: #000; clip-path: var(--pixel-corners); }
 .film--still video { cursor: default; pointer-events: none; }
-/* a picture that opens a window: a key in the live yellow sits on its lower left (Woodies in Work) */
 /* a picture that opens a window (Woodies in Work): the same 16 to 9 frame as the other pictures, with the window's
    name and Chris's pixel arrow, pointing up and to the right, in the live yellow with a hard shade over its lower
    right corner. The arrow is as wide as the name's letters are tall, and stands on their baseline. */
@@ -532,8 +510,6 @@ html:not(.js) .win--ent .win-body { overflow: visible; }
 .tile-arrow { flex: none; width: 0.92em; height: auto; aspect-ratio: 1; transition: transform var(--dur-fast) var(--ease-out); }
 .tile-arrow-face { fill: var(--live); }
 .tile-arrow-shade { fill: var(--deep); }
-.job-plates .plate--fit > video { object-fit: contain; }
-.job-plates .plate--own > img, .job-plates .plate--own > video { aspect-ratio: auto 1920 / 1288; clip-path: none; }   /* a whole capture at its own shape, about 3 to 2: no crop, no black sides, square corners */
 
 /* a film's own controls, made by the script in place of the browser's: play, a groove to scrub along, the time, the sound */
 .film video { cursor: pointer; }
@@ -926,6 +902,8 @@ html:not(.js) .desk-icon { display: none; }
   .menu-list a:hover, .menu-list button:hover, .menu-list a:focus-visible, .menu-list button:focus-visible { background: var(--signal); color: var(--surface); }
   .doc a:hover { background: var(--signal); color: var(--surface); }
   .tile:hover .tile-arrow { transform: translate(6px, -6px); }
+  .work-filter button:hover { opacity: 1; }
+  .reel-keys button:hover { background: color-mix(in srgb, var(--chrome-ink) 8%, transparent); }
   [data-tone] .doc a:hover { background: var(--surface); color: var(--deep); }
   [data-tone="white"] .doc a:hover { color: #fff; }
   [data-tone="paper"] .doc a:hover { color: var(--paper); }
@@ -933,14 +911,9 @@ html:not(.js) .desk-icon { display: none; }
   .btn:hover, .doc .write:hover { background: var(--deep); color: var(--surface); }
   .win:not([data-tone]) .btn:hover, .win:not([data-tone]) .doc .write:hover { background: var(--surface); color: var(--signal); border-color: var(--signal); }   /* in a dark window the deep fill would hide the words */
   .btn--quiet:hover { background: var(--wash); color: var(--signal); }
-  html:not(.js) .work-rail a:hover { background: var(--signal); color: var(--surface); }
-  html:not(.js) [data-tone] .work-rail a:hover { background: var(--surface); color: var(--deep); }
-  .js .work-rail:not(.is-scrubbing) a.tick:hover::before { background: currentColor; }
-  .js .work-rail:not(.is-scrubbing) a.tick:hover .tick-name { opacity: 1; }
   .crowd li:hover { z-index: 3; --y: -10%; --r: 0deg; }
   .who:hover img { z-index: 3; transform: scale(2.6) rotate(0deg); }
   .place:hover { color: var(--sun); }
-  .js .work .work-rail { right: 14px; }   /* clear of the window's scroll bar, where a mouse has one */
   .folder-items { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2); }
   .folder-what { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .folder-foot { display: block; }
@@ -999,15 +972,10 @@ html:not(.js) .desk-icon { display: none; }
   .doc > h2:not(:first-child), .doc h3 { margin-top: var(--s16); }
   .model { max-width: 20rem; }
   .plate--tall { max-width: 20rem; }
-  /* Work on a phone: the ticks are the same as on a wide screen. Each job and project has its words, then its
-     pictures one under another, each whole and edge to edge (no sideways strip). A project's name carries its job's
-     name above it, small. */
-  .work .job + .job { margin-top: var(--s24); }
-  .job-plates { margin-top: var(--s6); margin-inline: calc(var(--pad) * -1); }
-  .job-plates .plate + .plate { margin-top: var(--s2) !important; }
-  .job-plates .plate > img, .job-plates .plate > video, .job-plates .tile img { clip-path: none; }   /* edge to edge, so square corners */
-  .job-plates .plate--fit > video { aspect-ratio: auto 560 / 604; background: none; }   /* the Assistant on a phone, at its own shape, with no black sides */
-  .proj .doc h4[data-job]::before { content: attr(data-job); display: block; margin-bottom: var(--s1); font: 400 var(--label-size)/1.4 var(--ui); text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.7; }
+  /* Work on a phone: the cards one under another, each demo edge to edge. */
+  .work-head { margin-bottom: var(--s8); }
+  .work-list { gap: var(--s12); }
+  .reel, .wcard--wide .reel { width: calc(100% + 2 * var(--pad)); margin-inline: calc(var(--pad) * -1); }
   .doc, .art { margin-inline: auto; }
   .art { max-width: 38rem; }
   .menu--wide { display: none; }
@@ -1209,252 +1177,209 @@ var skyDay = (function () {
     </div>
   </section>
 
-  <!-- Work: the jobs, the latest first. It opens large (`data-big`): most of the desktop, with a list of the jobs
-       down the left. Its zoom box makes it a showcase: the whole screen, on a dark page. -->
+  <!-- Work: one card per project, the latest first. Each card is a demo (one film, or a slideshow of the project's
+       screens and films) with three short lines under it: the name and the client, one sentence, and a line of tags.
+       It opens large (`data-big`). Its zoom box makes it a showcase over the whole screen. -->
   <section class="win" id="work" tabindex="-1" aria-labelledby="t-work" data-show-tone="" data-big data-show>
     <header class="win-bar"><button type="button" class="win-box win-close" aria-label="Close Work"></button><span class="win-title" id="t-work">Work</span><button type="button" class="win-box win-zoom" aria-label="Show Work on the whole screen" title="Full screen"></button></header>
     <div class="win-body">
-      <div class="work">
-        <nav class="work-rail" aria-label="Work, by company">
-          <ul class="ticks">
-            <li><a class="tick" href="#work-homebase"><span class="tick-name">Homebase</span></a>
-              <ul>
-                <li><a class="tick" href="#work-assistant"><span class="tick-name">Assistant</span></a></li>
-              </ul>
-            </li>
-            <li><a class="tick" href="#roblox"><span class="tick-name">Roblox</span></a>
-              <ul>
-                <li><a class="tick" href="#roblox-submit"><span class="tick-name">Item submission</span></a></li>
-              </ul>
-            </li>
-            <li><a class="tick" href="#plymouth"><span class="tick-name">Plymouth Street</span></a>
-              <ul>
-                <li><a class="tick" href="#plymouth-portal"><span class="tick-name">Visa portal</span></a></li>
-              </ul>
-            </li>
-            <li><a class="tick" href="#candy"><span class="tick-name">Candy Digital</span></a>
-              <ul>
-                <li><a class="tick" href="#candy-marketplace"><span class="tick-name">Marketplace</span></a></li>
-                <li><a class="tick" href="#candy-checkout"><span class="tick-name">Checkout</span></a></li>
-                <li><a class="tick" href="#candy-league"><span class="tick-name">Candy League</span></a></li>
-                <li><a class="tick" href="#candy-reader"><span class="tick-name">Comic reader</span></a></li>
-                <li><a class="tick" href="#candy-game"><span class="tick-name">MLB mobile game</span></a></li>
-                <li><a class="tick" href="#candy-palm-quest"><span class="tick-name">Palm Quest</span></a></li>
-              </ul>
-            </li>
-            <li><a class="tick" href="#ultradao"><span class="tick-name">UltraDAO Studios</span></a><ul><li><a class="tick" href="#ultradao-woodies"><span class="tick-name">Woodies</span></a></li><li><a class="tick" href="#ultradao-twelve-days"><span class="tick-name">Twelve Days</span></a></li></ul></li>
-            <li><a class="tick" href="#liftux"><span class="tick-name">Lift UX and 10up</span></a></li>
-          </ul>
-        </nav>
-        <div class="work-jobs">
-          <article class="job" id="work-homebase">
-            <div class="doc">
-              <h3>Homebase</h3>
-              <p>I’m a staff product designer on <a href="#homebase">Homebase Assistant</a>.</p>
-              <p id="work-web">I’m here to raise the quality of what Homebase makes. I bring years of brand, visual and UX design to our design language, the features we ship, and a vision of where Homebase goes next. The clearest result is Homebase Assistant, our first general-purpose AI assistant, now on iOS and the web. I also build research prototypes of the AI features that could follow. So everyone can design this way, I released agentic design tools and skills to product, engineering and design. Even our CEO prototypes with them.</p>
+        <div class="work">
+          <header class="work-head">
+            <h2>Selected work</h2>
+            <div class="work-filter" role="group" aria-label="Show the work about">
+              <button type="button" data-f="" aria-pressed="true">All</button>
+              <button type="button" data-f="ai" aria-pressed="false">AI</button>
+              <button type="button" data-f="web" aria-pressed="false">Web</button>
+              <button type="button" data-f="mobile" aria-pressed="false">Mobile</button>
+              <button type="button" data-f="games" aria-pressed="false">Games</button>
+              <button type="button" data-f="systems" aria-pressed="false">Design systems</button>
             </div>
-            <div class="job-plates">
-              <figure class="plate plate--own film" data-auto>
-                <video src="assets/video/homebase/time-clock.mp4" muted loop playsinline preload="none" controls width="1920" height="1286" aria-label="The time clock in the Homebase web app’s top bar: a manager picks a personal clock and clocks in, takes a rest break and ends it, takes a meal break and ends it, then clocks out, with a short note at each step"></video>
-              </figure>
+            <p class="work-count" aria-live="polite">01 — 14</p>
+          </header>
+          <div class="work-list">
+          <article class="wcard wcard--wide" id="work-assistant" data-f="ai web mobile"><i class="wcard-at" id="work-homebase"></i>
+            <div class="reel">
+              <figure class="slide"><video src="assets/video/homebase/ask.mp4" muted playsinline preload="none" width="1920" height="1286" aria-label="A manager asks Homebase Assistant who their top attendance performer is; it works through the team’s attendance and answers with the leader, two attendance cards and a note on the data"></video></figure>
+              <figure class="slide"><img src="assets/images/work/homebase/assistant-home.webp" alt="Homebase Assistant open on the web: a greeting, a box to ask anything, and three suggested questions, beside the app’s purple sidebar" width="1920" height="1290" loading="lazy" decoding="async"></figure>
+              <figure class="slide"><img src="assets/images/work/homebase/assistant-answer.webp" alt="Homebase Assistant answers who the most and least reliable employees are, with a table of recorded clock-ins, arrivals on time and late arrivals for five people" width="1920" height="1290" loading="lazy" decoding="async"></figure>
+              <figure class="slide"><video src="assets/video/homebase/assistant.mp4" muted playsinline preload="none" width="560" height="604" aria-label="Homebase Assistant finds three people who can cover a closing shift, messages them, and schedules the one who accepts"></video></figure>
             </div>
-            <section class="proj" id="work-assistant">
-              <div class="doc">
-                <h4>Homebase Assistant</h4>
-                <p>Homebase Assistant is an AI assistant for small business operators. The goal is a COO in every owner’s pocket. We shipped an alpha on the web in April 2026 and a beta on iPhone in November, and we keep learning and iterating.</p>
-              </div>
-              <div class="job-plates">
-                <figure class="plate plate--own"><img src="assets/images/work/homebase/assistant-home.webp" alt="Homebase Assistant open on the web: a greeting, a box to ask anything, and three suggested questions, beside the app’s purple sidebar" width="1920" height="1290" loading="lazy" decoding="async"></figure>
-                <figure class="plate plate--own film" data-auto>
-                  <video src="assets/video/homebase/ask.mp4" muted loop playsinline preload="none" controls width="1920" height="1286" aria-label="A manager asks Homebase Assistant who their top attendance performer is; it works through the team’s attendance and answers with the leader, two attendance cards and a note on the data"></video>
-                </figure>
-                <figure class="plate plate--own"><img src="assets/images/work/homebase/assistant-answer.webp" alt="Homebase Assistant answers who the most and least reliable employees are, with a table of recorded clock-ins, arrivals on time and late arrivals for five people" width="1920" height="1290" loading="lazy" decoding="async"></figure>
-                <figure class="plate plate--fit film" data-auto>
-                  <video src="assets/video/homebase/assistant.mp4" muted loop playsinline preload="none" controls width="560" height="604" aria-label="Homebase Assistant finds three people who can cover a closing shift, messages them, and schedules the one who accepts"></video>
-                </figure>
-              </div>
-            </section>
-          </article>
-
-          <article class="job" id="roblox">
-            <div class="doc">
-              <h3>Roblox</h3>
-              <p>At <a href="https://www.roblox.com" target="_blank" rel="noopener">Roblox</a>, I designed avatar tools for 3D creators.</p>
-            </div>
-            <section class="proj" id="roblox-submit">
-              <div class="doc">
-                <h4>One-click avatar bundle submission</h4>
-                <p>Saving items to Roblox took a creator many steps. I spent a few months finding the worst pain points, then designed and proposed a flow that saves every item at once, in one table, with the checks running behind it.</p>
-              </div>
-              <div class="job-plates">
-                <figure class="plate"><img src="assets/images/work/roblox/submit-table.webp" alt="A Save to Roblox window in Roblox Studio lists six clothing items in a table, each with its category, its type and the state of its checks" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/roblox/submit-details.webp" alt="One row of the table opened into a form: the item’s title, description, category and type, with the avatar beside it" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/roblox/submit-bundle.webp" alt="A second window makes an avatar bundle from the items: a name, a description and a body, hair, shoes, jacket and shirt picked from the list" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/roblox/submit-summary.webp" alt="A publishing summary lists each item with its fee in Robux and a total, beside the avatar wearing the items, with Back and Submit keys" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-              </div>
-            </section>
-          </article>
-
-          <article class="job" id="plymouth">
-            <div class="doc">
-              <h3>Plymouth Street</h3>
-              <p>As a consultant, I rebuilt how Plymouth Street onboards skilled workers and manages their US visa cases.</p>
-            </div>
-            <section class="proj" id="plymouth-portal">
-              <div class="doc">
-                <h4>A visa portal for two audiences</h4>
-                <p>Applicants sent the wrong documents and could not tell where their case stood. I audited the first portal, interviewed the team, and redesigned it for applicants, their sponsoring employers and Plymouth’s staff, on a design system I built for it.</p>
-                <details class="proj-more"><summary>What it asked of me</summary>
-                  <dl class="proj-notes">
-                    <div><dt>Flexed</dt><dd>Information design: legal requirements turned into plain, numbered steps.</dd></div>
-                    <div><dt>Deepened</dt><dd>Design systems: tokens for space, type and colour, with contrast checked for every pair.</dd></div>
-                  </dl>
-                </details>
-              </div>
-              <div class="job-plates">
-                <figure class="plate"><img src="assets/images/work/plymouth/dashboard.webp" alt="An applicant's dashboard: a petition tracker across the top, and a grid of onboarding tasks below, each with its state" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/plymouth/welcome.webp" alt="A welcome over the dashboard: a photograph of a city street corner beside a short note from Plymouth's founder and a key to start a tutorial" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/plymouth/documents.webp" alt="One document card in four states: a list of uploaded files, a request for proof, a drop zone, and a file being uploaded" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/plymouth/mission-control.webp" alt="Mission Control, the staff view: a table of every petition with its visa class, its stage, its dates and its last note, with filters by stage across the top" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-              </div>
-            </section>
-          </article>
-
-          <article class="job" id="candy">
-            <div class="doc">
-              <h3>Candy Digital</h3>
-              <p>At Candy Digital, I led product design for a marketplace of digital collectibles.</p>
-            </div>
-            <section class="proj" id="candy-marketplace">
-              <div class="doc">
-                <h4>The marketplace, redesigned</h4>
-                <p>People could not see what made a digital collectible worth owning. I led the redesign of the homepage, the drops and the marketplace to teach physical collectors about digital “cards”, with a design system to connect it all.</p>
-              </div>
-              <div class="job-plates">
-                <figure class="plate"><img src="assets/images/work/candy/home.webp" alt="The Candy homepage: comic covers and ballplayers over the line Join the world’s biggest and best community for licensed digital collectibles and games, then the partners’ logos" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/candy/drop.webp" alt="Two drop pages: the 2024 All-Star ICONs pack, and The Flash number 105 with its price, the number left and a Buy now button" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/candy/market.webp" alt="The marketplace: a grid of baseball cards, each with its tier, its player and its price, under a search field and filters" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/candy/mobile.webp" alt="Four phone screens: the homepage, the drops, the marketplace and a card’s edition details" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate film" data-auto>
-                  <video src="assets/video/candy/mobile-nav.mp4" muted loop playsinline preload="none" controls width="1920" height="1080" aria-label="A phone opens the new mobile navigation: the homepage, then a menu of Home, Drops, MLB, DC, More and Blog, then the drops"></video>
-                </figure>
-                <figure class="plate"><img src="assets/images/work/candy/onboarding.webp" alt="Three phone screens that ask a new collector to follow MLB teams and DC characters" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-              </div>
-            </section>
-            <section class="proj" id="candy-checkout">
-              <div class="doc">
-                <h4>A checkout for physical items</h4>
-                <p>Some collectibles came with a physical item. I designed a checkout that adds shipping one step at a time, and a badge that says whether the item is already claimed. It launched as a pilot.</p>
-              </div>
-              <div class="job-plates">
-                <figure class="plate"><img src="assets/images/work/candy/checkout.webp" alt="Phones lying at an angle show the checkout for Catwoman: The Legacy Cowl number 1, marked Digital + Physical: a shipping address, a payment method, and Congratulations, you’re the proud new owner" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate film" data-auto>
-                  <video src="assets/video/candy/checkout.mp4" muted loop playsinline preload="none" controls width="1920" height="1080" aria-label="A phone steps through the purchase of a digital and physical collectible: the order, the card, the billing address, the shipping address and the total"></video>
-                </figure>
-                <figure class="plate"><img src="assets/images/work/candy/claimed.webp" alt="Two pages for the same Catwoman comic: one marked Digital + Physical, one marked Digital Edition with a notice that the physical collectible is already claimed" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-              </div>
-            </section>
-            <section class="proj" id="candy-league">
-              <div class="doc">
-                <h4>Candy League</h4>
-                <p>Candy League is a season of challenges for MLB collectors, and too few of them took part. I led its redesign: a new logo, a landing page that leads with the crowd, and rewards for the top 50.</p>
-              </div>
-              <div class="job-plates">
-                <figure class="plate"><img src="assets/images/work/candy/league-logo.webp" alt="The Candy League 2024 logo: gold letters outlined in green on a gold home plate" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/candy/league-home.webp" alt="The Candy League landing page: the logo over a cheering crowd at a ballpark, with the line Grow your collection. Earn rewards." width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/candy/league-rewards.webp" alt="A panel named Leaderboard Legends lists what the top 50 collectors can win: Candy balance, custom highlights, Opening Day tickets, vaulted ICONs and signed items" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-              </div>
-            </section>
-            <section class="proj" id="candy-reader">
-              <div class="doc">
-                <h4>Overdrive, a comic reader for digital DC Comics collectors</h4>
-                <p>I designed Overdrive, an interactive comic reader made to feel like your own Batcomputer, and prototyped it with early AI tools. It had pop-up factoids and an x-ray mode for alternate pages.</p>
-              </div>
-              <div class="job-plates">
-                <figure class="plate"><img src="assets/images/work/candy/reader-hero.webp" alt="Three tablets in a row. The middle one reads Overdrive, interactive comic book reader, in green on a dark screen" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/candy/reader-comic.webp" alt="A Catwoman comic open across two pages, with the reader’s controls down the left edge" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/candy/reader-facts.webp" alt="A Batman comic spread across two pages. Green rings mark faces in a crowd of villains, and green notes say where a villain first appeared" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/candy/reader-xray.webp" alt="A Catwoman page with a green band across its top half. Inside the band the page shows as a line drawing" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/candy/reader-quests.webp" alt="A dark green screen named Puzzle #1, with an investigation briefing and four rows of puzzles" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/candy/reader-parts.webp" alt="Parts of the interface in green lines on black: tabs for puzzles, three notes about a villain, labels for puzzle, x-ray and factoid, and the rings that mark a face" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-              </div>
-            </section>
-            <section class="proj" id="candy-game">
-              <div class="doc">
-                <h4>MLB mobile game</h4>
-                <p>A game studio was to build an MLB game with collectibles as its game pieces. I made the mockups and the prototype that set its flows and visuals, and designed the website where fans could build a deck and pre-register.</p>
-              </div>
-              <div class="job-plates">
-                <figure class="plate film" data-auto>
-                  <video src="assets/video/candy/dynasty-teaser.mp4" muted loop playsinline preload="none" controls width="1280" height="720" aria-label="The MLB Dynasty teaser: baseballs and catcher’s masks in red and black, the word Legacy, and the line A new era is coming, 2024"></video>
-                </figure>
-                <figure class="plate"><img src="assets/images/work/candy/dynasty-home.webp" alt="The MLB Dynasty homepage: six ballplayers over a red DYNASTY wordmark, a play key, and Pre-download now" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/candy/dynasty-deck.webp" alt="Build your deck: a lineup of players by position, with one row lit in red, and a key to enter the deck builder" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/candy/dynasty-gm.webp" alt="Be the GM. Build a Dynasty.: a card of the six ballplayers beside the line Own your dream team" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/candy/dynasty-play.webp" alt="Two cards: José Ramírez swinging on red, and a catcher’s mask over the word Legacy in red, beside Play ball. Earn rewards. and The first official MLB web3 mobile game" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/candy/dynasty-drops.webp" alt="Drops: five card packs fanned out beside 10 pack types, 5 rarity tiers, and a View drop key" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/candy/dynasty-mobile.webp" alt="The whole website on a phone, cut into five strips side by side, from the homepage to the footer" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/candy/game.webp" alt="Five phones on bright green show the game: a batter over the modes League Play, The Minors, Arcade and Daily Challenges, a league’s members, a schedule and a lineup" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate film" data-auto>
-                  <video src="assets/video/candy/game.mp4" muted loop playsinline preload="none" controls width="1920" height="1080" aria-label="A phone moves through the game’s prototype: the home screen, joining a league, the league’s members, a lineup and the schedule"></video>
-                </figure>
-                <figure class="plate"><img src="assets/images/work/candy/game-screens.webp" alt="Screens of the game side by side: the home menu, League Play, a lineup laid out on a ballfield, a round’s matchup and a player’s card" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-              </div>
-            </section>
-            <section class="proj" id="candy-palm-quest">
-              <div class="doc">
-                <h4>Palm Quest</h4>
-                <p>Airdrops reward people for using a new blockchain, but most teach them nothing about it. For a new network on Ethereum, I designed Palm Quest: a game of quests that teach the network and pay out fronds, its points. I made the brand and the interface, and I built the prototype in SvelteKit.</p>
-              </div>
-              <div class="job-plates">
-                <figure class="plate"><img src="assets/images/work/palm-quest/home.webp" alt="The Palm Quest logo in yellow pixel letters over a temple overgrown by jungle" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/palm-quest/quests.webp" alt="The quests page, Complete quests. Collect $FROND.: three numbered quests, each with a key and its reward, and command-prompt boxes over a stone temple hall" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/palm-quest/leaderboard.webp" alt="The leaderboard: players ranked by score, in yellow over a carved stone floor lit by torches" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/palm-quest/terminal.webp" alt="An early exploration: an old computer whose green screen shows rows of glyphs and the line Press enter to start" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-              </div>
-            </section>
-          </article>
-
-          <article class="job" id="ultradao">
-            <div class="doc">
-              <h3>UltraDAO Studios</h3>
-              <p>I started UltraDAO Studios from scratch and grew it to $2.6M in revenue within six months. I’m prouder of how we worked: everyone brought their best ideas forward, and we shipped quality products.</p>
-            </div>
-            <section class="proj" id="ultradao-woodies">
-              <div class="job-plates">
-                <figure class="plate"><a class="tile" href="#woodies" aria-label="Open the Woodies window"><img src="assets/images/work/ultradao/woodies-tile.webp" alt="" width="1920" height="1080" loading="lazy" decoding="async"><span class="tile-mark" aria-hidden="true"><span class="tile-name">Woodies</span><svg class="tile-arrow" viewBox="0 0 172 172" aria-hidden="true" shape-rendering="crispEdges"><path class="tile-arrow-shade" transform="translate(12 12)" d="M40 160H0V120H40V160ZM160 160H120V80H80V40H0V0H160V160ZM80 120H40V80H80V120Z"/><path class="tile-arrow-face" d="M40 160H0V120H40V160ZM160 160H120V80H80V40H0V0H160V160ZM80 120H40V80H80V120Z"/></svg></span></a></figure>
-              </div>
-            </section>
-            <section class="proj" id="ultradao-twelve-days">
-              <div class="doc">
-                <h4>Twelve Days of CryptoArt</h4>
-                <p>Collectors often judge art by the artist’s name. As product owner, I designed a way to collect without it: one artwork minted a day for twelve days, with the artists revealed only at the end. A piece could be swapped for one from a later day, but never back, so each day was a choice. I built the smart contract behind it. Over two seasons it drew hundreds of collectors and more than two dozen artists.</p>
-              </div>
-              <div class="job-plates">
-                <figure class="plate"><img src="assets/images/work/ultradao/twelve-days-promo.webp" alt="Twelve Days of CryptoArt: twelve days, twelve artists and one blind mint" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/ultradao/twelve-days-pass.webp" alt="Three mint passes for the second season" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/ultradao/twelve-days-artworks.webp" alt="Three artwork pages on phones, each with the piece, its title and its details" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/ultradao/twelve-days-artists.webp" alt="The artists revealed: their names set over one of the artworks" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/ultradao/twelve-days-interview.webp" alt="An artist interview on the site, in its dark and its light theme: Virtual coffee with photographer Fernando Gallegos, with his photographs between the questions" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/ultradao/twelve-days-social.webp" alt="Two cards for sharing the interview: the artist’s portrait beside its title, and a quote from him" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-              </div>
-            </section>
-          </article>
-
-          <article class="job" id="liftux">
-            <div class="doc">
-              <h3>Lift UX and 10up</h3>
-              <p>In 2009, I founded Lift UX, a product design agency. Our Story Sync apps for The Walking Dead and Breaking Bad earned an Emmy nomination. Mad Men: The Fan Cut earned another.</p>
-              <p id="tenup">In 2017, <a href="https://10up.com" target="_blank" rel="noopener">10up</a> acquired Lift UX, and I grew its design team from 5 people to 25. In 2020, as the pandemic closed California’s DMV offices, I led the designers who redesigned the DMV’s website so people could do more online. It had more than 34 million page views in its first week.</p>
-            </div>
-            <div class="job-plates">
-                <figure class="plate"><img src="assets/images/work/twd-story-sync.webp" alt="Story Sync for The Walking Dead on a tablet, lying in cracked earth with chains running through it" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate"><img src="assets/images/work/mad-men-fan-cut.webp" alt="The Mad Men: The Fan Cut site: its opening page over a grey skyline, and the form a fan fills in to send a scene" width="1920" height="1080" loading="lazy" decoding="async"></figure>
-                <figure class="plate" id="dmv"><img src="assets/images/work/dmv/office.webp" alt="The California DMV site’s page for the Oakland field office: its hours for each day, a chart of how busy it is by the hour, wait times and the services it offers" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+            <div class="wcard-text">
+              <h3><span class="wcard-name">Homebase Assistant</span> <span class="wcard-who">Homebase</span></h3>
+              <p>An <b>AI assistant for small business operators</b>, with an alpha on the web in April 2026 and a beta on iPhone in November.</p>
+              <p class="wcard-tags">Staff product design · AI · Web and iOS</p>
             </div>
           </article>
+          <article class="wcard wcard--wide" id="work-web" data-f="ai web systems">
+            <div class="reel">
+              <figure class="slide"><video src="assets/video/homebase/time-clock.mp4" muted playsinline preload="none" width="1920" height="1286" aria-label="The time clock in the Homebase web app’s top bar: a manager picks a personal clock and clocks in, takes a rest break and ends it, takes a meal break and ends it, then clocks out, with a short note at each step"></video></figure>
+            </div>
+            <div class="wcard-text">
+              <h3><span class="wcard-name">Design language and tools</span> <span class="wcard-who">Homebase</span></h3>
+              <p>I raise the quality of what Homebase makes, from its <b>design language</b> to the features we ship, like the time clock, and I build the <b>agentic design tools</b> that product, engineering and design prototype with.</p>
+              <p class="wcard-tags">Design language · Agentic tools · Web</p>
+            </div>
+          </article>
+          <article class="wcard wcard--wide" id="roblox-submit" data-f=""><i class="wcard-at" id="roblox"></i>
+            <div class="reel">
+              <figure class="slide"><img src="assets/images/work/roblox/submit-table.webp" alt="A Save to Roblox window in Roblox Studio lists six clothing items in a table, each with its category, its type and the state of its checks" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+              <figure class="slide"><img src="assets/images/work/roblox/submit-details.webp" alt="One row of the table opened into a form: the item’s title, description, category and type, with the avatar beside it" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+              <figure class="slide"><img src="assets/images/work/roblox/submit-bundle.webp" alt="A second window makes an avatar bundle from the items: a name, a description and a body, hair, shoes, jacket and shirt picked from the list" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+              <figure class="slide"><img src="assets/images/work/roblox/submit-summary.webp" alt="A publishing summary lists each item with its fee in Robux and a total, beside the avatar wearing the items, with Back and Submit keys" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+            </div>
+            <div class="wcard-text">
+              <h3><span class="wcard-name">One-click avatar bundle submission</span> <span class="wcard-who">Roblox</span></h3>
+              <p>Saving items to Roblox took a creator many steps, so I designed a flow that <b>saves every item at once, in one table</b>, with the checks running behind it.</p>
+              <p class="wcard-tags">Product design · Research · 3D creator tools</p>
+            </div>
+          </article>
+          <article class="wcard wcard--wide" id="plymouth-portal" data-f="web systems"><i class="wcard-at" id="plymouth"></i>
+            <div class="reel">
+              <figure class="slide"><img src="assets/images/work/plymouth/dashboard.webp" alt="An applicant's dashboard: a petition tracker across the top, and a grid of onboarding tasks below, each with its state" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+              <figure class="slide"><img src="assets/images/work/plymouth/welcome.webp" alt="A welcome over the dashboard: a photograph of a city street corner beside a short note from Plymouth's founder and a key to start a tutorial" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+              <figure class="slide"><img src="assets/images/work/plymouth/documents.webp" alt="One document card in four states: a list of uploaded files, a request for proof, a drop zone, and a file being uploaded" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+              <figure class="slide"><img src="assets/images/work/plymouth/mission-control.webp" alt="Mission Control, the staff view: a table of every petition with its visa class, its stage, its dates and its last note, with filters by stage across the top" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+            </div>
+            <div class="wcard-text">
+              <h3><span class="wcard-name">A visa portal for two audiences</span> <span class="wcard-who">Plymouth Street</span></h3>
+              <p>I audited the first portal, interviewed the team, and redesigned it for <b>applicants, their employers and Plymouth’s staff</b>, on a <b>design system</b> I built for it.</p>
+              <p class="wcard-tags">Consulting · Product design · Design system</p>
+            </div>
+          </article>
+          <article class="wcard wcard--wide" id="candy-marketplace" data-f="web mobile systems"><i class="wcard-at" id="candy"></i>
+            <div class="reel">
+              <figure class="slide"><img src="assets/images/work/candy/home.webp" alt="The Candy homepage: comic covers and ballplayers over the line Join the world’s biggest and best community for licensed digital collectibles and games, then the partners’ logos" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+              <figure class="slide"><img src="assets/images/work/candy/drop.webp" alt="Two drop pages: the 2024 All-Star ICONs pack, and The Flash number 105 with its price, the number left and a Buy now button" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+              <figure class="slide"><img src="assets/images/work/candy/market.webp" alt="The marketplace: a grid of baseball cards, each with its tier, its player and its price, under a search field and filters" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+              <figure class="slide"><img src="assets/images/work/candy/mobile.webp" alt="Four phone screens: the homepage, the drops, the marketplace and a card’s edition details" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+              <figure class="slide"><video src="assets/video/candy/mobile-nav.mp4" muted playsinline preload="none" width="1920" height="1080" aria-label="A phone opens the new mobile navigation: the homepage, then a menu of Home, Drops, MLB, DC, More and Blog, then the drops"></video></figure>
+              <figure class="slide"><img src="assets/images/work/candy/onboarding.webp" alt="Three phone screens that ask a new collector to follow MLB teams and DC characters" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+            </div>
+            <div class="wcard-text">
+              <h3><span class="wcard-name">The marketplace, redesigned</span> <span class="wcard-who">Candy Digital</span></h3>
+              <p>I led the redesign of the <b>homepage, the drops and the marketplace</b> to teach physical collectors about digital cards, with a <b>design system</b> to connect it all.</p>
+              <p class="wcard-tags">Product design lead · Web and mobile · Design system</p>
+            </div>
+          </article>
+          <article class="wcard" id="candy-checkout" data-f="mobile">
+            <div class="reel">
+              <figure class="slide"><video src="assets/video/candy/checkout.mp4" muted playsinline preload="none" width="1920" height="1080" aria-label="A phone steps through the purchase of a digital and physical collectible: the order, the card, the billing address, the shipping address and the total"></video></figure>
+              <figure class="slide"><img src="assets/images/work/candy/checkout.webp" alt="Phones lying at an angle show the checkout for Catwoman: The Legacy Cowl number 1, marked Digital + Physical: a shipping address, a payment method, and Congratulations, you’re the proud new owner" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+              <figure class="slide"><img src="assets/images/work/candy/claimed.webp" alt="Two pages for the same Catwoman comic: one marked Digital + Physical, one marked Digital Edition with a notice that the physical collectible is already claimed" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+            </div>
+            <div class="wcard-text">
+              <h3><span class="wcard-name">A checkout for physical items</span> <span class="wcard-who">Candy Digital</span></h3>
+              <p>A checkout that <b>adds shipping one step at a time</b>, and a badge that says whether the item is already claimed. It launched as a pilot.</p>
+              <p class="wcard-tags">Product design · Mobile · Commerce</p>
+            </div>
+          </article>
+          <article class="wcard" id="candy-league" data-f="web games">
+            <div class="reel">
+              <figure class="slide"><img src="assets/images/work/candy/league-logo.webp" alt="The Candy League 2024 logo: gold letters outlined in green on a gold home plate" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+              <figure class="slide"><img src="assets/images/work/candy/league-home.webp" alt="The Candy League landing page: the logo over a cheering crowd at a ballpark, with the line Grow your collection. Earn rewards." width="1920" height="1080" loading="lazy" decoding="async"></figure>
+              <figure class="slide"><img src="assets/images/work/candy/league-rewards.webp" alt="A panel named Leaderboard Legends lists what the top 50 collectors can win: Candy balance, custom highlights, Opening Day tickets, vaulted ICONs and signed items" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+            </div>
+            <div class="wcard-text">
+              <h3><span class="wcard-name">Candy League</span> <span class="wcard-who">Candy Digital</span></h3>
+              <p>A season of challenges for MLB collectors, redesigned: <b>a new logo, a landing page that leads with the crowd, and rewards for the top 50</b>.</p>
+              <p class="wcard-tags">Brand · Product design · Games</p>
+            </div>
+          </article>
+          <article class="wcard wcard--wide" id="candy-game" data-f="mobile web games">
+            <div class="reel">
+              <figure class="slide"><video src="assets/video/candy/game.mp4" muted playsinline preload="none" width="1920" height="1080" aria-label="A phone moves through the game’s prototype: the home screen, joining a league, the league’s members, a lineup and the schedule"></video></figure>
+              <figure class="slide"><img src="assets/images/work/candy/game.webp" alt="Five phones on bright green show the game: a batter over the modes League Play, The Minors, Arcade and Daily Challenges, a league’s members, a schedule and a lineup" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+              <figure class="slide"><img src="assets/images/work/candy/game-screens.webp" alt="Screens of the game side by side: the home menu, League Play, a lineup laid out on a ballfield, a round’s matchup and a player’s card" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+              <figure class="slide"><video src="assets/video/candy/dynasty-teaser.mp4" muted playsinline preload="none" width="1280" height="720" aria-label="The MLB Dynasty teaser: baseballs and catcher’s masks in red and black, the word Legacy, and the line A new era is coming, 2024"></video></figure>
+              <figure class="slide"><img src="assets/images/work/candy/dynasty-home.webp" alt="The MLB Dynasty homepage: six ballplayers over a red DYNASTY wordmark, a play key, and Pre-download now" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+              <figure class="slide"><img src="assets/images/work/candy/dynasty-deck.webp" alt="Build your deck: a lineup of players by position, with one row lit in red, and a key to enter the deck builder" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+              <figure class="slide"><img src="assets/images/work/candy/dynasty-gm.webp" alt="Be the GM. Build a Dynasty.: a card of the six ballplayers beside the line Own your dream team" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+              <figure class="slide"><img src="assets/images/work/candy/dynasty-play.webp" alt="Two cards: José Ramírez swinging on red, and a catcher’s mask over the word Legacy in red, beside Play ball. Earn rewards. and The first official MLB web3 mobile game" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+              <figure class="slide"><img src="assets/images/work/candy/dynasty-drops.webp" alt="Drops: five card packs fanned out beside 10 pack types, 5 rarity tiers, and a View drop key" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+              <figure class="slide"><img src="assets/images/work/candy/dynasty-mobile.webp" alt="The whole website on a phone, cut into five strips side by side, from the homepage to the footer" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+            </div>
+            <div class="wcard-text">
+              <h3><span class="wcard-name">MLB mobile game</span> <span class="wcard-who">Candy Digital</span></h3>
+              <p>I made the <b>mockups and the prototype that set the game’s flows and visuals</b>, and designed the website where fans could build a deck and pre-register.</p>
+              <p class="wcard-tags">Game UI · Prototyping · Web</p>
+            </div>
+          </article>
+          <article class="wcard" id="candy-reader" data-f="ai">
+            <div class="reel">
+              <figure class="slide"><img src="assets/images/work/candy/reader-hero.webp" alt="Three tablets in a row. The middle one reads Overdrive, interactive comic book reader, in green on a dark screen" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+              <figure class="slide"><img src="assets/images/work/candy/reader-comic.webp" alt="A Catwoman comic open across two pages, with the reader’s controls down the left edge" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+              <figure class="slide"><img src="assets/images/work/candy/reader-facts.webp" alt="A Batman comic spread across two pages. Green rings mark faces in a crowd of villains, and green notes say where a villain first appeared" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+              <figure class="slide"><img src="assets/images/work/candy/reader-xray.webp" alt="A Catwoman page with a green band across its top half. Inside the band the page shows as a line drawing" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+              <figure class="slide"><img src="assets/images/work/candy/reader-quests.webp" alt="A dark green screen named Puzzle #1, with an investigation briefing and four rows of puzzles" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+              <figure class="slide"><img src="assets/images/work/candy/reader-parts.webp" alt="Parts of the interface in green lines on black: tabs for puzzles, three notes about a villain, labels for puzzle, x-ray and factoid, and the rings that mark a face" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+            </div>
+            <div class="wcard-text">
+              <h3><span class="wcard-name">Overdrive</span> <span class="wcard-who">Candy Digital</span></h3>
+              <p>An <b>interactive comic reader</b> for digital DC Comics collectors, made to feel like your own Batcomputer and <b>prototyped with early AI tools</b>.</p>
+              <p class="wcard-tags">Product design · AI prototyping · Tablet</p>
+            </div>
+          </article>
+          <article class="wcard" id="candy-palm-quest" data-f="web games">
+            <div class="reel">
+              <figure class="slide"><img src="assets/images/work/palm-quest/home.webp" alt="The Palm Quest logo in yellow pixel letters over a temple overgrown by jungle" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+              <figure class="slide"><img src="assets/images/work/palm-quest/quests.webp" alt="The quests page, Complete quests. Collect $FROND.: three numbered quests, each with a key and its reward, and command-prompt boxes over a stone temple hall" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+              <figure class="slide"><img src="assets/images/work/palm-quest/leaderboard.webp" alt="The leaderboard: players ranked by score, in yellow over a carved stone floor lit by torches" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+              <figure class="slide"><img src="assets/images/work/palm-quest/terminal.webp" alt="An early exploration: an old computer whose green screen shows rows of glyphs and the line Press enter to start" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+            </div>
+            <div class="wcard-text">
+              <h3><span class="wcard-name">Palm Quest</span> <span class="wcard-who">Candy Digital</span></h3>
+              <p>A <b>game of quests that teach a new network on Ethereum</b> and pay out its points. I made the brand and the interface, and <b>built the prototype in SvelteKit</b>.</p>
+              <p class="wcard-tags">Brand · Game design · SvelteKit</p>
+            </div>
+          </article>
+          <article class="wcard" id="ultradao-woodies" data-f=""><i class="wcard-at" id="ultradao"></i>
+            <div class="reel">
+              <figure class="slide"><a class="tile" href="#woodies" aria-label="Open the Woodies window"><img src="assets/images/work/ultradao/woodies-tile.webp" alt="" width="1920" height="1080" loading="lazy" decoding="async"><span class="tile-mark" aria-hidden="true"><span class="tile-name">Woodies</span><svg class="tile-arrow" viewBox="0 0 172 172" aria-hidden="true" shape-rendering="crispEdges"><path class="tile-arrow-shade" transform="translate(12 12)" d="M40 160H0V120H40V160ZM160 160H120V80H80V40H0V0H160V160ZM80 120H40V80H80V120Z"/><path class="tile-arrow-face" d="M40 160H0V120H40V160ZM160 160H120V80H80V40H0V0H160V160ZM80 120H40V80H80V120Z"/></svg></span></a></figure>
+            </div>
+            <div class="wcard-text">
+              <h3><span class="wcard-name">Woodies</span> <span class="wcard-who">UltraDAO Studios</span></h3>
+              <p>I started UltraDAO Studios from scratch and grew it to <b>$2.6M in revenue within six months</b>. Woodies, its storytelling world, has a window of its own.</p>
+              <p class="wcard-tags">Founder · Brand · Storytelling</p>
+            </div>
+          </article>
+          <article class="wcard" id="ultradao-twelve-days" data-f="web mobile">
+            <div class="reel">
+              <figure class="slide"><img src="assets/images/work/ultradao/twelve-days-promo.webp" alt="Twelve Days of CryptoArt: twelve days, twelve artists and one blind mint" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+              <figure class="slide"><img src="assets/images/work/ultradao/twelve-days-pass.webp" alt="Three mint passes for the second season" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+              <figure class="slide"><img src="assets/images/work/ultradao/twelve-days-artworks.webp" alt="Three artwork pages on phones, each with the piece, its title and its details" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+              <figure class="slide"><img src="assets/images/work/ultradao/twelve-days-artists.webp" alt="The artists revealed: their names set over one of the artworks" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+              <figure class="slide"><img src="assets/images/work/ultradao/twelve-days-interview.webp" alt="An artist interview on the site, in its dark and its light theme: Virtual coffee with photographer Fernando Gallegos, with his photographs between the questions" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+              <figure class="slide"><img src="assets/images/work/ultradao/twelve-days-social.webp" alt="Two cards for sharing the interview: the artist’s portrait beside its title, and a quote from him" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+            </div>
+            <div class="wcard-text">
+              <h3><span class="wcard-name">Twelve Days of CryptoArt</span> <span class="wcard-who">UltraDAO Studios</span></h3>
+              <p><b>One artwork minted a day for twelve days</b>, with the artists revealed only at the end. I designed it as product owner and built its smart contract.</p>
+              <p class="wcard-tags">Product owner · Smart contract · Two seasons</p>
+            </div>
+          </article>
+          <article class="wcard" id="liftux" data-f="web mobile">
+            <div class="reel">
+              <figure class="slide"><img src="assets/images/work/twd-story-sync.webp" alt="Story Sync for The Walking Dead on a tablet, lying in cracked earth with chains running through it" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+              <figure class="slide"><img src="assets/images/work/mad-men-fan-cut.webp" alt="The Mad Men: The Fan Cut site: its opening page over a grey skyline, and the form a fan fills in to send a scene" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+            </div>
+            <div class="wcard-text">
+              <h3><span class="wcard-name">Lift UX</span> <span class="wcard-who">Founder</span></h3>
+              <p>The product design agency I founded in 2009. Our <b>Story Sync apps</b> for The Walking Dead and Breaking Bad earned an Emmy nomination, and <b>Mad Men: The Fan Cut</b> earned another.</p>
+              <p class="wcard-tags">Founder · Second-screen apps · 2009 to 2017</p>
+            </div>
+          </article>
+          <article class="wcard" id="tenup" data-f="web"><i class="wcard-at" id="dmv"></i>
+            <div class="reel">
+              <figure class="slide"><img src="assets/images/work/dmv/office.webp" alt="The California DMV site’s page for the Oakland field office: its hours for each day, a chart of how busy it is by the hour, wait times and the services it offers" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+            </div>
+            <div class="wcard-text">
+              <h3><span class="wcard-name">California DMV</span> <span class="wcard-who">10up</span></h3>
+              <p>As the pandemic closed the DMV’s offices in 2020, I led the designers who <b>redesigned its website</b> so people could do more online. It had <b>34 million page views</b> in its first week.</p>
+              <p class="wcard-tags">Design lead · Grew the team from 5 to 25 · Web</p>
+            </div>
+          </article>
+          </div>
         </div>
-      </div>
     </div>
   </section>
 
@@ -2566,7 +2491,7 @@ var skyDay = (function () {
     if (!!app.zoomed === on) return;
     var keep = null, body = app.body;
     // (the Art Collection keeps its own place: its stages change height with the window, so it puts the piece back itself)
-    if (show && app.open) all(".job, .tale-part, .post", el).some(function (j) { if (j.getBoundingClientRect().bottom > body.getBoundingClientRect().top + 40) { keep = j; return true; } });
+    if (show && app.open) all(".wcard, .tale-part, .post", el).some(function (j) { if (j.getBoundingClientRect().bottom > body.getBoundingClientRect().top + 40) { keep = j; return true; } });
     app.zoomed = on;
     el.classList.toggle("is-zoomed", on);
     if (!show) return;
@@ -4175,94 +4100,149 @@ var skyDay = (function () {
     return v;
   });
 
-  /* ---------- Work's showcase ---------- */
-  // The key under Work's opening line does what its zoom box does. In the showcase a film marked `data-large` plays
-  // its larger file, and the list down the left marks the job being read and, where a job lists them, the project.
+  /* ---------- Work: the cards ---------- */
+  // Each card's demo is a reel of slides: pictures and films. One slide is a demo that loops while it is seen. More
+  // than one is a slideshow: while it is seen a picture holds for `HOLD` and a film plays through, then the next fades
+  // in. The bars along its foot and the keys beside the card's name step through it, and so do a swipe and a press on
+  // the slide. The pointer resting on it holds it. With reduced motion nothing moves by itself: the keys step, and a
+  // press on a film plays it. The filters over the cards show those of one kind, and the count says how many show.
   (function () {
-    var win = document.getElementById("work"), rail = win && win.querySelector(".work-rail"), app = apps.work;
+    var win = document.getElementById("work"), app = apps.work;
     if (!win || !app) return;
-    var links = all(".work-rail a", win), jobs = links.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); }), marking = 0;
-    var ticks = rail && rail.querySelector(".ticks"), on = -1, nameTimer = 0, scrubbing = false, under = -1;
-    function shown() { return rail && rail.getClientRects().length > 0; }
-    function nameOnly(i) { links.forEach(function (a, k) { a.classList.toggle("is-named", k === i); }); }
-    function nameFor(i, ms) {            // name one tick for a moment
-      nameOnly(i);
-      clearTimeout(nameTimer);
-      nameTimer = setTimeout(function () { if (!scrubbing) nameOnly(-1); }, ms);
-    }
-    // the tick of the job or project being read is the long one
-    function mark() {
-      marking = 0;
-      if (!shown()) return;
-      var top = app.body.getBoundingClientRect().top + 120, at = 0;
-      jobs.forEach(function (j, i) { if (j && j.getBoundingClientRect().top < top) at = i; });
-      if (at === on) return;
-      var first = on < 0;
-      on = at;
-      links.forEach(function (a, i) { if (i === at) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
-      if (!first && !scrubbing) nameFor(at, 1400);
-    }
-    function jump(i) {                   // bring a job or project to the top of the window
-      var el = jobs[i];
-      if (!el) return;
-      app.body.scrollTop += el.getBoundingClientRect().top - app.body.getBoundingClientRect().top - 16;
-    }
-    function tickAt(y) {                 // the tick nearest a point on the screen
-      var best = 0, d = Infinity;
-      links.forEach(function (a, i) { var b = a.getBoundingClientRect(), dd = Math.abs(b.top + b.height / 2 - y); if (dd < d) { d = dd; best = i; } });
-      return best;
-    }
-    function scrubTo(y) {
-      var i = tickAt(y);
-      if (i === under) return;
-      under = i;
-      nameOnly(i);
-      jump(i);
-      if (navigator.vibrate) navigator.vibrate(4);
-    }
-    if (ticks) {
-      // a press on a tick, or a press and drag along them, jumps through the work
-      ticks.addEventListener("pointerdown", function (e) {
-        if (e.button) return;
-        e.preventDefault();
-        ticks.setPointerCapture(e.pointerId);
-        scrubbing = true; under = -1;
-        rail.classList.add("is-scrubbing");
-        clearTimeout(nameTimer);
-        scrubTo(e.clientY);
+    var HOLD = 4500;
+    var ARROW = { prev: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M8 1h2v2H8v2H6v2h2v2h2v2H8V9H6V7H4V5h2V3h2z"/></svg>', next: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1h2v2h2v2h2v2H6v2H4v2H2V9h2V7h2V5H4V3H2z"/></svg>' };
+    all(".reel", win).forEach(function (reel) {
+      var card = reel.closest(".wcard"), slides = all(".slide", reel), n = slides.length;
+      if (!n) return;
+      var stage = document.createElement("div");
+      stage.className = "reel-stage";
+      slides.forEach(function (s) {
+        var m = s.querySelector("img, video");
+        var w = m && +m.getAttribute("width"), h = m && +m.getAttribute("height");
+        if (w && h) s.style.setProperty("--r", (w / h).toFixed(4));
+        stage.appendChild(s);
       });
-      ticks.addEventListener("pointermove", function (e) { if (scrubbing) scrubTo(e.clientY); });
-      var scrubEnd = function () {
-        if (!scrubbing) return;
-        scrubbing = false;
-        rail.classList.remove("is-scrubbing");
-        nameFor(under, 900);
-        requestAnimationFrame(mark);
-      };
-      ticks.addEventListener("pointerup", scrubEnd);
-      ticks.addEventListener("pointercancel", scrubEnd);
-      // the pointer did the jump; a key (Enter on a focused tick) does it here, without the window manager
-      rail.addEventListener("click", function (e) {
-        var a = e.target.closest("a.tick");
-        if (!a) return;
-        e.preventDefault();
-        if (e.detail === 0) jump(links.indexOf(a));
+      reel.appendChild(stage);
+      var vids = slides.map(function (s) { return s.querySelector("video"); });
+      vids.forEach(function (v) { if (v) { v.muted = true; v.loop = n === 1; } });
+      var at = 0, seen = false, held = false, timer = 0, due = 0, left = 0, bars = [], count = null;
+      if (n > 1) {
+        var row = document.createElement("div");
+        row.className = "reel-bars";
+        slides.forEach(function (s, i) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.setAttribute("aria-label", "Show slide " + (i + 1) + " of " + n);
+          b.addEventListener("click", function () { show(i); });
+          row.appendChild(b);
+          bars.push(b);
+        });
+        reel.appendChild(row);
+        var keys = document.createElement("span");
+        keys.className = "reel-keys";
+        keys.innerHTML = '<button type="button" class="reel-prev" aria-label="Previous slide">' + ARROW.prev + '</button><span class="reel-count"></span><button type="button" class="reel-next" aria-label="Next slide">' + ARROW.next + '</button>';
+        card.querySelector(".wcard-text h3").appendChild(keys);
+        count = keys.querySelector(".reel-count");
+        keys.querySelector(".reel-prev").addEventListener("click", function () { show(at - 1); });
+        keys.querySelector(".reel-next").addEventListener("click", function () { show(at + 1); });
+      }
+      function wake(v) { if (v.preload === "none") { v.preload = reduce.matches ? "metadata" : "auto"; v.load(); } }
+      function hold(ms) { reel.style.setProperty("--hold", ms + "ms"); }
+      function arm(ms) {                 // the next slide comes after `ms`
+        clearTimeout(timer);
+        due = performance.now() + ms;
+        timer = setTimeout(function () { show(at + 1, true); }, ms);
+      }
+      function run() {                   // the slide showing starts its turn, if the reel is seen and nothing holds it
+        clearTimeout(timer);
+        var v = vids[at];
+        if (!seen || reduce.matches) return;
+        if (v) {
+          wake(v);
+          if (n > 1) { v.currentTime = 0; hold(isFinite(v.duration) && v.duration ? Math.round(v.duration * 1000) : 8000); }
+          if (!held) quietPlay(v);
+          if (n > 1) arm(60000);         // in case it never says it has ended
+        } else if (n > 1) { hold(HOLD); if (!held) arm(HOLD); else left = HOLD; }
+      }
+      function show(i, auto) {
+        if (n < 2) return;
+        i = (i + n) % n;
+        if (vids[at] && i !== at) vids[at].pause();
+        at = i;
+        slides.forEach(function (s, k) { s.classList.toggle("is-on", k === i); s.setAttribute("aria-hidden", String(k !== i)); });
+        bars.forEach(function (b, k) {
+          b.classList.remove("is-on");
+          b.classList.toggle("is-past", k < i);
+          if (k === i) { void b.offsetWidth; b.classList.add("is-on"); }    // the bar fills again from empty
+          if (k === i) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
+        });
+        if (count) count.textContent = (i + 1) + " / " + n;
+        var next = slides[(i + 1) % n].querySelector("img");
+        if (next && next.loading === "lazy") next.loading = "eager";        // the next picture is ready before its turn
+        if (!auto && held) held = false, reel.classList.remove("is-held");
+        run();
+      }
+      vids.forEach(function (v, k) {
+        if (!v) return;
+        v.addEventListener("loadedmetadata", function () { if (k === at && n > 1 && seen) hold(Math.round(v.duration * 1000)); });
+        v.addEventListener("ended", function () { if (k === at && n > 1 && seen && !reduce.matches) show(at + 1, true); });
       });
+      slides[0].classList.add("is-on");
+      show(0, true);
+      // the pointer resting on the demo holds it, and it goes on from where it was when the pointer leaves
+      reel.addEventListener("pointerenter", function (e) {
+        if (e.pointerType !== "mouse" || n < 2 || reduce.matches) return;
+        held = true; reel.classList.add("is-held");
+        left = Math.max(0, due - performance.now());
+        clearTimeout(timer);
+        if (vids[at]) vids[at].pause();
+      });
+      reel.addEventListener("pointerleave", function (e) {
+        if (!held) return;
+        held = false; reel.classList.remove("is-held");
+        if (!seen) return;
+        if (vids[at]) { quietPlay(vids[at]); arm(60000); } else arm(left || HOLD);
+      });
+      // a swipe steps; a press on a slide steps on (or plays a film, with reduced motion)
+      var x0 = null;
+      stage.addEventListener("pointerdown", function (e) { x0 = e.clientX; });
+      stage.addEventListener("pointerup", function (e) {
+        if (x0 === null) return;
+        var dx = e.clientX - x0;
+        x0 = null;
+        if (e.target.closest("a")) return;
+        if (Math.abs(dx) > 40) { show(dx < 0 ? at + 1 : at - 1); return; }
+        var v = vids[at];
+        if (v && reduce.matches) { wake(v); if (v.paused) quietPlay(v); else v.pause(); return; }
+        if (n > 1) show(at + 1);
+      });
+      watched.push({
+        el: reel,
+        enter: function () { seen = true; if (n === 1 && vids[0]) { if (reduce.matches) wake(vids[0]); else { wake(vids[0]); quietPlay(vids[0]); } } else run(); },
+        leave: function () { seen = false; clearTimeout(timer); if (vids[at]) vids[at].pause(); }
+      });
+    });
+    // the filters, and the count of the cards that show
+    var cards = all(".wcard", win), list = win.querySelector(".work-list"), countEl = win.querySelector(".work-count"), keysF = all(".work-filter button", win);
+    function pad(k) { return (k < 10 ? "0" : "") + k; }
+    function filter(f) {
+      var shown = 0;
+      cards.forEach(function (c) {
+        var on = !f || (" " + c.getAttribute("data-f") + " ").indexOf(" " + f + " ") >= 0;
+        c.hidden = !on;
+        if (on) shown++;
+      });
+      keysF.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-f") === f)); });
+      list.classList.toggle("is-filtered", !!f);
+      if (countEl) countEl.textContent = "01 — " + pad(shown);
+      app.body.scrollTop = 0;
     }
-    app.body.addEventListener("scroll", function () { if (!marking) marking = requestAnimationFrame(mark); }, { passive: true });
-    hooks.open.work = function () { requestAnimationFrame(mark); };
+    keysF.forEach(function (b) { b.addEventListener("click", function () { filter(b.getAttribute("data-f")); }); });
+    // an address or link that names a card shows it, whatever the filter
+    hooks.open.work = function () { var h = location.hash.slice(1), el = h && document.getElementById(h); if (el && win.contains(el) && el.closest(".wcard[hidden]")) filter(""); };
     hooks.show.work = function (on) {
       var box = win.querySelector(".win-zoom");
       if (box) { box.setAttribute("aria-label", on ? "Put Work back in its window" : "Show Work on the whole screen"); box.title = on ? "Leave full screen" : "Full screen"; }
-      all("video[data-large]", win).forEach(function (v) {
-        if (!v.getAttribute("data-small")) v.setAttribute("data-small", v.getAttribute("src"));
-        var want = v.getAttribute(on ? "data-large" : "data-small"), was = !v.paused;
-        if (v.getAttribute("src") === want) return;
-        v.setAttribute("src", want);
-        v.load();
-        if (was) quietPlay(v);
-      });
-      requestAnimationFrame(mark);
     };
   })();
 
@@ -4697,11 +4677,6 @@ var skyDay = (function () {
     if (again) again.addEventListener("click", fresh);
   })();
 
-  // each project in Work knows its job's name: on a phone the CSS shows it, small, over the project's name
-  all("#work .proj").forEach(function (p) {
-    var job = p.closest(".job"), h = job && job.querySelector(".doc > h3"), h4 = p.querySelector("h4");
-    if (h && h4) h4.setAttribute("data-job", h.textContent.trim());
-  });
 
   // ---- the sunset in Info ----
   // A sunset of the 1980s across the top of the Info window: a striped sun going down behind two ranges of hills, a few
