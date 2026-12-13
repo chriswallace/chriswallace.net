@@ -367,15 +367,15 @@ html:not(.js) .work-filter, html:not(.js) .work-count { display: none; }
 .slide.is-on { opacity: 1; visibility: visible; transition: opacity 500ms var(--ease-out), visibility 0s; }
 .slide > img, .slide > video { display: block; width: 100%; height: 100%; object-fit: cover; }
 .slide .tile img { clip-path: none; }
-.reel-bars { position: absolute; left: 6%; right: 6%; bottom: 4%; display: flex; gap: 4px; }
-.reel-bars button { position: relative; flex: 1 1 0; height: 12px; padding: 0; border: 0; background: none; cursor: pointer; }
-.reel-bars button::before, .reel-bars button::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: color-mix(in srgb, var(--chrome-ink) 18%, transparent); }
-.reel-bars button::after { right: auto; width: 0; background: var(--chrome-ink); }
-.reel-bars button.is-past::after { width: 100%; }
-.reel-bars button.is-on::after { animation: reel-fill var(--hold, 4500ms) linear forwards; }
-.reel.is-held .reel-bars button.is-on::after { animation-play-state: paused; }
+.reel-bars { position: absolute; left: 6%; right: 6%; bottom: 4%; display: flex; align-items: center; gap: 4px; }
+.reel-bar { position: relative; flex: 1 1 0; height: 12px; padding: 0; border: 0; background: none; cursor: pointer; }
+.reel-bar::before, .reel-bar::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: color-mix(in srgb, var(--chrome-ink) 18%, transparent); }
+.reel-bar::after { right: auto; width: 0; background: var(--chrome-ink); }
+.reel-bar.is-past::after { width: 100%; }
+.reel-bar.is-on::after { animation: reel-fill var(--hold, 4500ms) linear forwards; }
+.reel.is-held .reel-bar.is-on::after { animation-play-state: paused; }
 @keyframes reel-fill { from { width: 0; } to { width: 100%; } }
-@media (prefers-reduced-motion: reduce) { .reel-bars button.is-on::after { animation: none; width: 100%; } .slide, .slide.is-on { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .reel-bar.is-on::after { animation: none; width: 100%; } .slide, .slide.is-on { transition: none; } }
 /* Without the script a slideshow is its slides one under another, each on the ground. */
 html:not(.js) .reel { aspect-ratio: auto; display: grid; gap: var(--s4); padding: 6%; }
 html:not(.js) .reel-stage { position: static; container-type: normal; }
@@ -394,7 +394,8 @@ html:not(.js) .slide > img, html:not(.js) .slide > video { height: auto; }
 .reel-keys button { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
 .reel-keys svg { width: 12px; height: 12px; fill: currentColor; }
 .reel-count { min-width: 3.5em; text-align: center; opacity: 0.6; }
-.reel-play { margin-right: var(--s1); }
+.reel-play { display: grid; place-items: center; flex: none; width: 24px; height: 24px; margin: -6px var(--s1) -6px -6px; padding: 0; border: 0; background: none; color: var(--chrome-ink); cursor: pointer; }
+.reel-play svg { width: 10px; height: 10px; fill: currentColor; }
 @media (prefers-reduced-motion: reduce) { .reel-play { display: none !important; } }
 .win[data-show].is-zoomed .work { max-width: 88rem; padding: var(--s12) var(--s12) calc(var(--s12) * 2); }
 /* Info: a compact window about Chris and the site, from the mascot's menu. A pixel sunset of the 1980s across the
@@ -905,7 +906,7 @@ html:not(.js) .desk-icon { display: none; }
   .doc a:hover { background: var(--signal); color: var(--surface); }
   .tile:hover .tile-arrow { transform: translate(6px, -6px); }
   .work-filter button:hover { opacity: 1; }
-  .reel-keys button:hover { background: color-mix(in srgb, var(--chrome-ink) 8%, transparent); }
+  .reel-keys button:hover, .reel-play:hover { background: color-mix(in srgb, var(--chrome-ink) 8%, transparent); }
   [data-tone] .doc a:hover { background: var(--surface); color: var(--deep); }
   [data-tone="white"] .doc a:hover { color: #fff; }
   [data-tone="paper"] .doc a:hover { color: var(--paper); }
@@ -4106,7 +4107,7 @@ var skyDay = (function () {
   // Each card's demo is a reel of slides: pictures and films. One slide is a demo that loops while it is seen. More
   // than one is a slideshow: while it is seen a picture holds for `HOLD` and a film plays through, then the next fades
   // in. The bars along its foot and the keys beside the card's name step through it, and so do a swipe and a press on
-  // the slide. A play and pause key beside the count, or a press on the slide, holds it on the slide showing. With
+  // the slide. A play and pause key before the bars, or a press on the slide, holds it on the slide showing. With
   // reduced motion nothing moves by itself: the keys step, a press on a picture steps on, and a press on a film plays it. The filters over the cards show those of one kind, and the count says how many show.
   (function () {
     var win = document.getElementById("work"), app = apps.work;
@@ -4131,9 +4132,18 @@ var skyDay = (function () {
       if (n > 1) {
         var row = document.createElement("div");
         row.className = "reel-bars";
+        var play = document.createElement("button");
+        play.type = "button";
+        play.className = "reel-play";
+        play.setAttribute("aria-label", "Pause slideshow");
+        play.setAttribute("aria-pressed", "false");
+        play.innerHTML = ARROW.pause;
+        play.addEventListener("click", function () { pause(!held); });
+        row.appendChild(play);
         slides.forEach(function (s, i) {
           var b = document.createElement("button");
           b.type = "button";
+          b.className = "reel-bar";
           b.setAttribute("aria-label", "Show slide " + (i + 1) + " of " + n);
           b.addEventListener("click", function () { show(i); });
           row.appendChild(b);
@@ -4142,13 +4152,11 @@ var skyDay = (function () {
         reel.appendChild(row);
         var keys = document.createElement("span");
         keys.className = "reel-keys";
-        keys.innerHTML = '<button type="button" class="reel-play" aria-label="Pause slideshow" aria-pressed="false">' + ARROW.pause + '</button><button type="button" class="reel-prev" aria-label="Previous slide">' + ARROW.prev + '</button><span class="reel-count"></span><button type="button" class="reel-next" aria-label="Next slide">' + ARROW.next + '</button>';
+        keys.innerHTML = '<button type="button" class="reel-prev" aria-label="Previous slide">' + ARROW.prev + '</button><span class="reel-count"></span><button type="button" class="reel-next" aria-label="Next slide">' + ARROW.next + '</button>';
         card.querySelector(".wcard-text h3").appendChild(keys);
         count = keys.querySelector(".reel-count");
         keys.querySelector(".reel-prev").addEventListener("click", function () { show(at - 1); });
         keys.querySelector(".reel-next").addEventListener("click", function () { show(at + 1); });
-        var play = keys.querySelector(".reel-play");
-        play.addEventListener("click", function () { pause(!held); });
       }
       // the key or a press on the slide holds the slideshow on the slide showing, and goes on from where it was
       function pause(on) {
