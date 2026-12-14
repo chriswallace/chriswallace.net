@@ -65,7 +65,7 @@
   --card: clamp(22rem, 64svh, 38rem);         /* every card's height on a wide screen */
   --inset: clamp(1.5rem, 3.5vw, 3rem);        /* room round the work inside its card */
   --card-bg: #efefeb;
-  --between: clamp(3.5rem, 9vh, 6rem);        /* between one work and the next */
+  --between: 8px;                             /* between one card and the next, as Chris asked */
   --ease: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
@@ -98,15 +98,15 @@ button { font: inherit; color: inherit; letter-spacing: inherit; }
 .top, .lot { width: min(100%, var(--page)); margin-inline: auto; }
 .lot { padding: 0 var(--gap); }
 .lot + .lot { margin-top: var(--between); }
-main { padding: clamp(2rem, 6vh, 3.5rem) 0 var(--between); }
-.piece { display: grid; grid-template-columns: minmax(0, 1fr) var(--words); grid-template-rows: auto auto auto auto 1fr; column-gap: clamp(2rem, 4vw, 3.5rem); }
+main { padding: clamp(2rem, 6vh, 3.5rem) 0 clamp(3.5rem, 9vh, 6rem); }
+.piece { display: grid; grid-template-columns: minmax(0, 1fr) var(--words); grid-template-rows: 1fr auto auto auto auto 1fr; column-gap: clamp(2rem, 4vw, 3.5rem); }   /* the words stand in the middle of the card's height */
 .card { grid-row: 1 / -1; height: var(--card); padding: var(--inset); display: grid; place-items: center; background: var(--card-bg); border-radius: 6px; }
 .art { position: relative; margin: 0; max-width: 100%; }
 .art video, .art img { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(var(--card) - var(--inset) * 2); background: #e3e3df; }
 
-.cap { grid-column: 2; }   /* the name, and the auction's state under it */
+.cap { grid-column: 2; grid-row: 2; }   /* the name, and the auction's state under it */
 .name { font-weight: 500; }
-.act { grid-column: 2; margin-top: 1.25rem; }   /* the one key, under the description */
+.act { grid-column: 2; grid-row: 4; margin-top: 1.25rem; }   /* the one key, under the description */
 .act:has([data-go][hidden]) { display: none; }
 .st { color: var(--mute); font-variant-numeric: tabular-nums; }
 .st b { color: var(--ink); font-weight: 500; }
@@ -120,7 +120,7 @@ main { padding: clamp(2rem, 6vh, 3.5rem) 0 var(--between); }
 .js .more:not(.is-open) .more-in { visibility: hidden; transition: visibility 0s 280ms; }
 html:not(.js) .more { grid-template-rows: 1fr; }
 
-.about { grid-column: 2; max-width: 34rem; margin-top: 0.75rem; color: var(--mute); }
+.about { grid-column: 2; grid-row: 3; max-width: 34rem; margin-top: 0.75rem; color: var(--mute); }
 .about p + p { margin-top: 0.6rem; }
 .about .facts a { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 0.2em; }
 
@@ -159,7 +159,7 @@ html:not(.js) .more { grid-template-rows: 1fr; }
 .note .pill { width: 100%; }
 .note-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
-[data-panel] { grid-column: 2; }
+[data-panel] { grid-column: 2; grid-row: 5; }
 /* narrower: the card on top, as wide as the page, and the words under it */
 @media (max-width: 899px) {
   .piece { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
@@ -167,9 +167,10 @@ html:not(.js) .more { grid-template-rows: 1fr; }
   .card { height: auto; }
   .art video, .art img { max-height: 64svh; }
   .cap { margin-top: 1.1rem; }
+  .lot + .lot { margin-top: 3.5rem; }   /* the words are under each card here, so the next card needs room */
 }
 @media (max-width: 599px) {
-  :root { --inset: 1rem; --between: 3.5rem; }
+  :root { --inset: 1rem; }
   .top { flex-wrap: wrap; row-gap: 1.25rem; }
   .top h1 { flex: 1 1 100%; }
   .top-end { margin-left: 0; width: 100%; justify-content: space-between; }
