@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Three works by Yatreda, from the collection of Chris Wallace</title>
+<title>Three works by Yatreda at auction, from the collection of Chris Wallace</title>
 <meta name="description" content="Chris Wallace is selling three works by Yatreda from his collection, at auction on Ethereum, from a $1 reserve.">
 <link rel="canonical" href="https://chriswallace.net/yatreda/">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://chriswallace.net/yatreda/">
-<meta property="og:title" content="Three works by Yatreda, from the collection of Chris Wallace">
+<meta property="og:title" content="Three works by Yatreda at auction, from the collection of Chris Wallace">
 <meta property="og:description" content="Selling three works by Yatreda from my collection, at auction on Ethereum, from a $1 reserve.">
 <meta property="og:image" content="https://chriswallace.net/assets/images/art/yatreda-warriors-daughter.webp">
 <meta property="og:image:alt" content="Warrior’s Daughter by Yatreda: a girl in a beaded crown and a coat of silver coins looks out, in black and white.">
@@ -58,7 +58,7 @@ button { font: inherit; color: inherit; letter-spacing: inherit; }
 .top { display: flex; align-items: flex-start; gap: var(--gap); padding: var(--gap) var(--gap) 0; }
 .top h1 { max-width: 20em; font: 400 clamp(1.875rem, 3.6vw, 3rem)/1.06 var(--serif); letter-spacing: -0.01em; }
 .top h1 span { display: block; font-style: italic; color: var(--mute); }
-.top h1 a { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--line); text-underline-offset: 0.12em; }
+.top h1 a { white-space: nowrap; color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--line); text-underline-offset: 0.12em; }
 .top-end { margin-left: auto; display: flex; align-items: center; gap: 1.25rem; }
 .link { padding: 0; border: 0; background: none; color: var(--mute); cursor: pointer; }
 
@@ -165,7 +165,7 @@ html:not(.js) .more { grid-template-rows: 1fr; }
 <body>
 
 <header class="top">
-  <h1>Three works by Yatreda <span>from the collection of <a href="/">Chris Wallace</a></span></h1>
+  <h1>Three works by Yatreda at auction <span>from the collection of <a href="/">Chris Wallace</a></span></h1>
   <div class="top-end">
     <button type="button" class="link" id="how" hidden>How it works</button>
     <button type="button" class="pill pill--line" id="connect" hidden>Connect</button>
@@ -225,7 +225,7 @@ html:not(.js) .more { grid-template-rows: 1fr; }
 <footer class="foot"><a href="/">chriswallace.net</a></footer>
 
 <dialog class="sheet" id="notify" aria-labelledby="t-notify">
-  <h2 id="t-notify">Get an email when it opens</h2>
+  <h2 id="t-notify">Get an email when the auction opens</h2>
   <p>I’ll email you once, when bidding begins.</p>
   <!-- Sent through Formspree, which emails it to Chris, as the desktop's Mail window does. `_gotcha` is Formspree's
        trap for robots: it is hidden, and a note that fills it in is dropped. -->
@@ -501,11 +501,11 @@ html:not(.js) .more { grid-template-rows: 1fr; }
     var mine = account && a && same(a.bidder, account);
     if (p === "loading") st = "";
     else if (p === "failed") st = "Offline";
-    else if (p === "unlisted") st = "Opens soon";
-    else if (p === "closed") st = lot.cfg.sold || "Closed";
-    else if (p === "open") { st = "Reserve <b>" + usd(a.reservePrice) + "</b>"; go = "Bid"; }
-    else if (p === "running") { st = "<b>" + usd(a.amount) + "</b>" + (mine ? ' <span class="lead">· You lead</span>' : "") + ' · <span data-left>' + left(a) + "</span>"; go = "Bid"; }
-    else if (p === "ended") { st = (mine ? '<span class="lead">You won</span> · ' : "Sold · ") + "<b>" + usd(a.amount) + "</b>"; go = "Settle"; }
+    else if (p === "unlisted") st = "Auction opens soon";
+    else if (p === "closed") st = lot.cfg.sold || "Auction closed";
+    else if (p === "open") { st = "Auction open · reserve <b>" + usd(a.reservePrice) + "</b>"; go = "Bid"; }
+    else if (p === "running") { st = "Top bid <b>" + usd(a.amount) + "</b>" + (mine ? ' <span class="lead">· You lead</span>' : "") + ' · <span data-left>' + left(a) + "</span> left"; go = "Bid"; }
+    else if (p === "ended") { st = "Auction ended · " + (mine ? '<span class="lead">You won</span> · ' : "sold for ") + "<b>" + usd(a.amount) + "</b>"; go = "Settle"; }
     if (seller(lot) === "list") go = "List";
     else if (p === "unlisted") go = "Notify me";
     lot.go.classList.toggle("pill--line", go === "Notify me");
