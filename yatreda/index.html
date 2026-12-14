@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Three works by Yatreda, from the collection of Chris Wallace</title>
+<title>Three works by Yatreda at auction, from the collection of Chris Wallace</title>
 <meta name="description" content="Chris Wallace is selling three works by Yatreda from his collection, at auction on Ethereum, from a $1 reserve.">
 <link rel="canonical" href="https://chriswallace.net/yatreda/">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -11,11 +11,31 @@
 <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://chriswallace.net/yatreda/">
-<meta property="og:title" content="Three works by Yatreda, from the collection of Chris Wallace">
+<meta property="og:title" content="Three works by Yatreda at auction, from the collection of Chris Wallace">
 <meta property="og:description" content="Selling three works by Yatreda from my collection, at auction on Ethereum, from a $1 reserve.">
-<meta property="og:image" content="https://chriswallace.net/assets/images/art/yatreda-warriors-daughter.webp">
-<meta property="og:image:alt" content="Warrior’s Daughter by Yatreda: a girl in a beaded crown and a coat of silver coins looks out, in black and white.">
-<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://chriswallace.net/assets/images/share-yatreda.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Three works by Yatreda at auction, from the collection of Chris Wallace, over three black and white works: a girl in a beaded crown and a coat of silver coins, a man playing a bamboo flute, and two Turkana women in deep collars of beads.">
+<!-- A moving copy of the share card, for the sites that play og:video. Every other site shows og:image. -->
+<meta property="og:video" content="https://chriswallace.net/assets/video/share-yatreda.mp4">
+<meta property="og:video:secure_url" content="https://chriswallace.net/assets/video/share-yatreda.mp4">
+<meta property="og:video:type" content="video/mp4">
+<meta property="og:video:width" content="1200">
+<meta property="og:video:height" content="630">
+<!-- X plays the same film in a player card: it frames player.html. X reads its own tags and does not take og:video. -->
+<meta name="twitter:card" content="player">
+<meta name="twitter:site" content="@chriswallace">
+<meta name="twitter:creator" content="@chriswallace">
+<meta name="twitter:title" content="Three works by Yatreda at auction, from the collection of Chris Wallace">
+<meta name="twitter:description" content="Selling three works by Yatreda from my collection, at auction on Ethereum, from a $1 reserve.">
+<meta name="twitter:image" content="https://chriswallace.net/assets/images/share-yatreda.jpg">
+<meta name="twitter:image:alt" content="Three works by Yatreda at auction, from the collection of Chris Wallace, over three black and white works: a girl in a beaded crown and a coat of silver coins, a man playing a bamboo flute, and two Turkana women in deep collars of beads.">
+<meta name="twitter:player" content="https://chriswallace.net/yatreda/player.html">
+<meta name="twitter:player:width" content="1200">
+<meta name="twitter:player:height" content="630">
+<meta name="twitter:player:stream" content="https://chriswallace.net/assets/video/share-yatreda.mp4">
+<meta name="twitter:player:stream:content_type" content="video/mp4">
 <meta name="theme-color" content="#fafaf8">
 <link rel="preload" href="/assets/fonts/allo-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/instrument-serif-regular.woff2" as="font" type="font/woff2" crossorigin>
@@ -41,7 +61,7 @@
   --font: "Allo", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
   --gap: clamp(1rem, 3vw, 2rem);
-  --tall: 76svh;
+  --tall: 61svh;   /* a piece's height on a wide screen; Chris asked for the pieces 20% smaller than 76svh */
   --ease: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
@@ -58,7 +78,7 @@ button { font: inherit; color: inherit; letter-spacing: inherit; }
 .top { display: flex; align-items: flex-start; gap: var(--gap); padding: var(--gap) var(--gap) 0; }
 .top h1 { max-width: 20em; font: 400 clamp(1.875rem, 3.6vw, 3rem)/1.06 var(--serif); letter-spacing: -0.01em; }
 .top h1 span { display: block; font-style: italic; color: var(--mute); }
-.top h1 a { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--line); text-underline-offset: 0.12em; }
+.top h1 a { white-space: nowrap; color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--line); text-underline-offset: 0.12em; }
 .top-end { margin-left: auto; display: flex; align-items: center; gap: 1.25rem; }
 .link { padding: 0; border: 0; background: none; color: var(--mute); cursor: pointer; }
 
@@ -72,7 +92,7 @@ button { font: inherit; color: inherit; letter-spacing: inherit; }
 .lot { min-height: 100svh; display: grid; place-items: center; padding: calc(var(--gap) * 3.5) var(--gap) calc(var(--gap) * 2.5); }
 .piece { width: min(100%, calc(var(--tall) * var(--r, 1))); }
 .lot:first-of-type { min-height: 0; padding-top: clamp(1.5rem, 5vh, 3.5rem); }   /* the first piece stands under the title, and with it fills the first screen */
-.lot:first-of-type .piece { width: min(100%, calc(min(var(--tall), 100svh - 16rem) * var(--r, 1))); }
+.lot:first-of-type .piece { width: min(100%, calc(min(var(--tall), (100svh - 16rem) * 0.8) * var(--r, 1))); }
 .art { position: relative; margin: 0; }
 .art video, .art img { display: block; width: 100%; height: auto; background: #e9e9e6; }
 
@@ -133,7 +153,7 @@ html:not(.js) .more { grid-template-rows: 1fr; }
 
 /* a portrait piece on a wide screen: its words stand beside it, at its foot, in place of under it */
 @media (min-width: 900px) {
-  .lot .piece.piece--tall { --h: min(var(--tall), 100svh - 13rem); width: auto; display: grid; grid-template-columns: calc(var(--h) * var(--r)) minmax(15rem, 21rem); grid-template-rows: 1fr auto auto auto auto; column-gap: clamp(2rem, 4vw, 3.5rem); }
+  .lot .piece.piece--tall { --h: min(var(--tall), (100svh - 13rem) * 0.8); width: auto; display: grid; grid-template-columns: calc(var(--h) * var(--r)) minmax(15rem, 21rem); grid-template-rows: 1fr auto auto auto auto; column-gap: clamp(2rem, 4vw, 3.5rem); }
   .piece--tall .art { grid-row: 1 / -1; }
   .piece--tall .cap { grid-column: 2; grid-row: 2; margin-top: 0; }
   .piece--tall .about { grid-column: 2; grid-row: 3; }
@@ -165,7 +185,7 @@ html:not(.js) .more { grid-template-rows: 1fr; }
 <body>
 
 <header class="top">
-  <h1>Three works by Yatreda <span>from the collection of <a href="/">Chris Wallace</a></span></h1>
+  <h1>Three works by Yatreda at auction <span>from the collection of <a href="/">Chris Wallace</a></span></h1>
   <div class="top-end">
     <button type="button" class="link" id="how" hidden>How it works</button>
     <button type="button" class="pill pill--line" id="connect" hidden>Connect</button>
@@ -225,7 +245,7 @@ html:not(.js) .more { grid-template-rows: 1fr; }
 <footer class="foot"><a href="/">chriswallace.net</a></footer>
 
 <dialog class="sheet" id="notify" aria-labelledby="t-notify">
-  <h2 id="t-notify">Get an email when it opens</h2>
+  <h2 id="t-notify">Get an email when the auction opens</h2>
   <p>I’ll email you once, when bidding begins.</p>
   <!-- Sent through Formspree, which emails it to Chris, as the desktop's Mail window does. `_gotcha` is Formspree's
        trap for robots: it is hidden, and a note that fills it in is dropped. -->
@@ -501,11 +521,11 @@ html:not(.js) .more { grid-template-rows: 1fr; }
     var mine = account && a && same(a.bidder, account);
     if (p === "loading") st = "";
     else if (p === "failed") st = "Offline";
-    else if (p === "unlisted") st = "Opens soon";
-    else if (p === "closed") st = lot.cfg.sold || "Closed";
-    else if (p === "open") { st = "Reserve <b>" + usd(a.reservePrice) + "</b>"; go = "Bid"; }
-    else if (p === "running") { st = "<b>" + usd(a.amount) + "</b>" + (mine ? ' <span class="lead">· You lead</span>' : "") + ' · <span data-left>' + left(a) + "</span>"; go = "Bid"; }
-    else if (p === "ended") { st = (mine ? '<span class="lead">You won</span> · ' : "Sold · ") + "<b>" + usd(a.amount) + "</b>"; go = "Settle"; }
+    else if (p === "unlisted") st = "Auction opens soon";
+    else if (p === "closed") st = lot.cfg.sold || "Auction closed";
+    else if (p === "open") { st = "Auction open · reserve <b>" + usd(a.reservePrice) + "</b>"; go = "Bid"; }
+    else if (p === "running") { st = "Top bid <b>" + usd(a.amount) + "</b>" + (mine ? ' <span class="lead">· You lead</span>' : "") + ' · <span data-left>' + left(a) + "</span> left"; go = "Bid"; }
+    else if (p === "ended") { st = "Auction ended · " + (mine ? '<span class="lead">You won</span> · ' : "sold for ") + "<b>" + usd(a.amount) + "</b>"; go = "Settle"; }
     if (seller(lot) === "list") go = "List";
     else if (p === "unlisted") go = "Notify me";
     lot.go.classList.toggle("pill--line", go === "Notify me");
