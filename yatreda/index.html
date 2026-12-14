@@ -41,8 +41,7 @@
 <link rel="preload" href="/assets/fonts/instrument-serif-regular.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* The auction page for three works by Yatreda. It does not follow the desktop's design: Chris asked for it to be
-   minimal and clean, with as few words as possible and the art first. Each piece has a screen of its own; under it is
-   one line (its name, the auction's state and one key), and everything else opens on request.
+   minimal and clean, with as few words as possible and the art first. Each work is a card, with its words beside it.
    Type: Allo by Josh Puckett (SIL OFL), Regular and Medium. */
 @font-face { font-family: "Allo"; font-style: normal; font-display: swap; font-weight: 400; src: url(/assets/fonts/allo-regular.woff2) format("woff2"); }
 @font-face { font-family: "Allo"; font-style: normal; font-display: swap; font-weight: 500; src: url(/assets/fonts/allo-medium.woff2) format("woff2"); }
@@ -61,7 +60,12 @@
   --font: "Allo", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
   --gap: clamp(1rem, 3vw, 2rem);
-  --tall: 61svh;   /* a piece's height on a wide screen; Chris asked for the pieces 20% smaller than 76svh */
+  --page: 76rem;                              /* the width of the title and the cards */
+  --words: 20rem;                             /* the column of words beside each card */
+  --card: clamp(22rem, 64svh, 38rem);         /* every card's height on a wide screen */
+  --inset: clamp(1.5rem, 3.5vw, 3rem);        /* room round the work inside its card */
+  --card-bg: #efefeb;
+  --between: clamp(3.5rem, 9vh, 6rem);        /* between one work and the next */
   --ease: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
@@ -88,17 +92,21 @@ button { font: inherit; color: inherit; letter-spacing: inherit; }
 .pill--line { background: transparent; color: var(--ink); }
 .pill[hidden] { display: none; }
 
-/* one piece to a screen */
-.lot { min-height: 100svh; display: grid; place-items: center; padding: calc(var(--gap) * 3.5) var(--gap) calc(var(--gap) * 2.5); }
-.piece { width: min(100%, calc(var(--tall) * var(--r, 1))); }
-.lot:first-of-type { min-height: 0; padding-top: clamp(1.5rem, 5vh, 3.5rem); }   /* the first piece stands under the title, and with it fills the first screen */
-.lot:first-of-type .piece { width: min(100%, calc(min(var(--tall), (100svh - 16rem) * 0.8) * var(--r, 1))); }
-.art { position: relative; margin: 0; }
-.art video, .art img { display: block; width: 100%; height: auto; background: #e9e9e6; }
+/* Each work is a card on the left, the same size for all three, with the work whole in its middle. Its words stand
+   in the same place beside every card: a column on the right, from the card's top. Chris asked for this in place of
+   a screen to each piece with the words under it, whose spacing changed from piece to piece. */
+.top, .lot { width: min(100%, var(--page)); margin-inline: auto; }
+.lot { padding: 0 var(--gap); }
+.lot + .lot { margin-top: var(--between); }
+main { padding: clamp(2rem, 6vh, 3.5rem) 0 var(--between); }
+.piece { display: grid; grid-template-columns: minmax(0, 1fr) var(--words); grid-template-rows: auto auto auto auto 1fr; column-gap: clamp(2rem, 4vw, 3.5rem); }
+.card { grid-row: 1 / -1; height: var(--card); padding: var(--inset); display: grid; place-items: center; background: var(--card-bg); border-radius: 6px; }
+.art { position: relative; margin: 0; max-width: 100%; }
+.art video, .art img { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(var(--card) - var(--inset) * 2); background: #e3e3df; }
 
-.cap { margin-top: 1.1rem; }   /* the name, and the auction's state under it */
+.cap { grid-column: 2; }   /* the name, and the auction's state under it */
 .name { font-weight: 500; }
-.act { margin-top: 1.1rem; }   /* the one key, under the description */
+.act { grid-column: 2; margin-top: 1.25rem; }   /* the one key, under the description */
 .act:has([data-go][hidden]) { display: none; }
 .st { color: var(--mute); font-variant-numeric: tabular-nums; }
 .st b { color: var(--ink); font-weight: 500; }
@@ -112,7 +120,7 @@ button { font: inherit; color: inherit; letter-spacing: inherit; }
 .js .more:not(.is-open) .more-in { visibility: hidden; transition: visibility 0s 280ms; }
 html:not(.js) .more { grid-template-rows: 1fr; }
 
-.about { max-width: 34rem; margin-top: 0.75rem; color: var(--mute); }
+.about { grid-column: 2; max-width: 34rem; margin-top: 0.75rem; color: var(--mute); }
 .about p + p { margin-top: 0.6rem; }
 .about .facts a { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 0.2em; }
 
@@ -151,20 +159,17 @@ html:not(.js) .more { grid-template-rows: 1fr; }
 .note .pill { width: 100%; }
 .note-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
-/* a portrait piece on a wide screen: its words stand beside it, at its foot, in place of under it */
-@media (min-width: 900px) {
-  .lot .piece.piece--tall { --h: min(var(--tall), (100svh - 13rem) * 0.8); width: auto; display: grid; grid-template-columns: calc(var(--h) * var(--r)) minmax(15rem, 21rem); grid-template-rows: 1fr auto auto auto auto; column-gap: clamp(2rem, 4vw, 3.5rem); }
-  .piece--tall .art { grid-row: 1 / -1; }
-  .piece--tall .cap { grid-column: 2; grid-row: 2; margin-top: 0; }
-  .piece--tall .about { grid-column: 2; grid-row: 3; }
-  .piece--tall .act { grid-column: 2; grid-row: 4; }
-  .piece--tall [data-panel] { grid-column: 2; grid-row: 5; }
+[data-panel] { grid-column: 2; }
+/* narrower: the card on top, as wide as the page, and the words under it */
+@media (max-width: 899px) {
+  .piece { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .card, .cap, .about, .act, [data-panel] { grid-column: 1; grid-row: auto; }
+  .card { height: auto; }
+  .art video, .art img { max-height: 64svh; }
+  .cap { margin-top: 1.1rem; }
 }
 @media (max-width: 599px) {
-  :root { --tall: 64svh; }
-  .lot { min-height: 0; padding: 2.5rem var(--gap); }
-  .lot:first-of-type { padding-top: 1.75rem; }
-  .lot:first-of-type .piece { width: min(100%, calc(var(--tall) * var(--r, 1))); }
+  :root { --inset: 1rem; --between: 3.5rem; }
   .top { flex-wrap: wrap; row-gap: 1.25rem; }
   .top h1 { flex: 1 1 100%; }
   .top-end { margin-left: 0; width: 100%; justify-content: space-between; }
@@ -194,8 +199,8 @@ html:not(.js) .more { grid-template-rows: 1fr; }
 
 <main>
   <section class="lot" id="warriors-daughter" aria-labelledby="n-wd">
-    <div class="piece piece--tall" style="--r: 0.6657">
-      <figure class="art"><video src="/assets/video/art/yatreda-warriors-daughter.mp4" poster="/assets/images/art/yatreda-warriors-daughter.webp" muted loop playsinline preload="none" width="932" height="1400" aria-label="A girl in a beaded crown and a coat of silver coins looks out, in black and white"></video></figure>
+    <div class="piece" style="--r: 0.6657">
+      <div class="card"><figure class="art"><video src="/assets/video/art/yatreda-warriors-daughter.mp4" poster="/assets/images/art/yatreda-warriors-daughter.webp" muted loop playsinline preload="none" width="932" height="1400" aria-label="A girl in a beaded crown and a coat of silver coins looks out, in black and white"></video></figure></div>
       <div class="cap">
         <h2 class="name" id="n-wd">Warrior’s Daughter</h2>
         <p class="st"></p>
@@ -211,7 +216,7 @@ html:not(.js) .more { grid-template-rows: 1fr; }
 
   <section class="lot" id="washint-folktale" aria-labelledby="n-wf">
     <div class="piece" style="--r: 1.3333">
-      <figure class="art"><video data-sound src="/assets/video/art/yatreda-washint-folktale-sound.mp4" poster="/assets/images/art/yatreda-washint-folktale.webp" muted loop playsinline preload="none" width="1400" height="1050" aria-label="A man in white sits and plays a washint, a bamboo flute, in black and white"></video></figure>
+      <div class="card"><figure class="art"><video data-sound src="/assets/video/art/yatreda-washint-folktale-sound.mp4" poster="/assets/images/art/yatreda-washint-folktale.webp" muted loop playsinline preload="none" width="1400" height="1050" aria-label="A man in white sits and plays a washint, a bamboo flute, in black and white"></video></figure></div>
       <div class="cap">
         <h2 class="name" id="n-wf">Washint Folktale</h2>
         <p class="st"></p>
@@ -227,7 +232,7 @@ html:not(.js) .more { grid-template-rows: 1fr; }
 
   <section class="lot" id="strong-hair-64" aria-labelledby="n-sh">
     <div class="piece" style="--r: 1.3333">
-      <figure class="art"><video src="/assets/video/art/yatreda-strong-hair-064.mp4" poster="/assets/images/art/yatreda-strong-hair-064.webp" muted loop playsinline preload="none" width="1400" height="1050" aria-label="Two Turkana women in deep collars of beads turn slowly, in black and white"></video></figure>
+      <div class="card"><figure class="art"><video src="/assets/video/art/yatreda-strong-hair-064.mp4" poster="/assets/images/art/yatreda-strong-hair-064.webp" muted loop playsinline preload="none" width="1400" height="1050" aria-label="Two Turkana women in deep collars of beads turn slowly, in black and white"></video></figure></div>
       <div class="cap">
         <h2 class="name" id="n-sh">STRONG HAIR 064</h2>
         <p class="st"></p>
