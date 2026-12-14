@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three works by Yatreda at auction, from the collection of Chris Wallace</title>
+<meta name="description" content="Chris Wallace is selling three works by Yatreda from his collection, at auction on Ethereum, from a $1 reserve.">
+<link rel="canonical" href="https://chriswallace.net/yatreda/">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg">
+<link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://chriswallace.net/yatreda/">
+<meta property="og:title" content="Three works by Yatreda at auction, from the collection of Chris Wallace">
+<meta property="og:description" content="Selling three works by Yatreda from my collection, at auction on Ethereum, from a $1 reserve.">
+<meta property="og:image" content="https://chriswallace.net/assets/images/share-yatreda.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Three works by Yatreda at auction, from the collection of Chris Wallace, over three black and white works: a girl in a beaded crown and a coat of silver coins, a man playing a bamboo flute, and two Turkana women in deep collars of beads.">
+<!-- A moving copy of the share card, for the sites that play og:video. Every other site shows og:image. -->
+<meta property="og:video" content="https://chriswallace.net/assets/video/share-yatreda.mp4">
+<meta property="og:video:secure_url" content="https://chriswallace.net/assets/video/share-yatreda.mp4">
+<meta property="og:video:type" content="video/mp4">
+<meta property="og:video:width" content="1200">
+<meta property="og:video:height" content="630">
+<!-- X plays the same film in a player card: it frames player.html. X reads its own tags and does not take og:video. -->
+<meta name="twitter:card" content="player">
+<meta name="twitter:site" content="@chriswallace">
+<meta name="twitter:creator" content="@chriswallace">
+<meta name="twitter:title" content="Three works by Yatreda at auction, from the collection of Chris Wallace">
+<meta name="twitter:description" content="Selling three works by Yatreda from my collection, at auction on Ethereum, from a $1 reserve.">
+<meta name="twitter:image" content="https://chriswallace.net/assets/images/share-yatreda.jpg">
+<meta name="twitter:image:alt" content="Three works by Yatreda at auction, from the collection of Chris Wallace, over three black and white works: a girl in a beaded crown and a coat of silver coins, a man playing a bamboo flute, and two Turkana women in deep collars of beads.">
+<meta name="twitter:player" content="https://chriswallace.net/yatreda/player.html">
+<meta name="twitter:player:width" content="1200">
+<meta name="twitter:player:height" content="630">
+<meta name="twitter:player:stream" content="https://chriswallace.net/assets/video/share-yatreda.mp4">
+<meta name="twitter:player:stream:content_type" content="video/mp4">
+<meta name="theme-color" content="#fafaf8">
+<link rel="preload" href="/assets/fonts/allo-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/instrument-serif-regular.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* The auction page for three works by Yatreda. It does not follow the desktop's design: Chris asked for it to be
+   minimal and clean, with as few words as possible and the art first. Each work is a card, with its words beside it.
+   Type: Allo by Josh Puckett (SIL OFL), Regular and Medium. */
+@font-face { font-family: "Allo"; font-style: normal; font-display: swap; font-weight: 400; src: url(/assets/fonts/allo-regular.woff2) format("woff2"); }
+@font-face { font-family: "Allo"; font-style: normal; font-display: swap; font-weight: 500; src: url(/assets/fonts/allo-medium.woff2) format("woff2"); }
+/* the title alone is in a serif: Instrument Serif (SIL OFL), regular and italic */
+@font-face { font-family: "Instrument Serif"; font-style: normal; font-display: swap; font-weight: 400; src: url(/assets/fonts/instrument-serif-regular.woff2) format("woff2"); }
+@font-face { font-family: "Instrument Serif"; font-style: italic; font-display: swap; font-weight: 400; src: url(/assets/fonts/instrument-serif-italic.woff2) format("woff2"); }
+
+:root {
+  --bg: #fafaf8;
+  --ink: #121212;
+  --mute: #8a8a86;
+  --line: #e4e4e0;
+  --field: #ffffff;
+  --good: #1f7a3a;
+  --bad: #b3261e;
+  --font: "Allo", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --gap: clamp(1rem, 3vw, 2rem);
+  --page: 76rem;                              /* the width of the title and the cards */
+  --words: 24rem;                             /* the most the column of words beside each card takes */
+  --card: clamp(22rem, 64svh, 38rem);         /* every card's side on a wide screen: the cards are square */
+  --inset: clamp(1.5rem, 3.5vw, 3rem);        /* room round the work inside its card */
+  --card-bg: #efefeb;
+  --between: 8px;                             /* between one card and the next, as Chris asked */
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 15px/1.45 var(--font); letter-spacing: -0.005em; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+p { margin: 0; }
+h1, h2 { margin: 0; font: inherit; }
+button { font: inherit; color: inherit; letter-spacing: inherit; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* the top: whose sale this is, in a large serif line, then how it works and the wallet. It scrolls away with the page. */
+.top { display: flex; align-items: flex-start; gap: var(--gap); padding: var(--gap) var(--gap) 0; }
+.top h1 { max-width: 20em; font: 400 clamp(1.875rem, 3.6vw, 3rem)/1.06 var(--serif); letter-spacing: -0.01em; }
+.top h1 span { display: block; font-style: italic; color: var(--mute); }
+.top h1 a { white-space: nowrap; color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--line); text-underline-offset: 0.12em; }
+.top-end { margin-left: auto; display: flex; align-items: center; gap: 1.25rem; }
+.link { padding: 0; border: 0; background: none; color: var(--mute); cursor: pointer; }
+
+.pill { display: inline-flex; align-items: center; justify-content: center; gap: 0.4em; min-height: 40px; padding: 0 1.15rem; border: 1px solid var(--ink); border-radius: 999px; background: var(--ink); color: var(--bg); font-weight: 500; white-space: nowrap; cursor: pointer; transition: transform 160ms var(--ease), opacity 160ms var(--ease); }
+.pill:active { transform: scale(0.97); }
+.pill:disabled { opacity: 0.4; cursor: default; transform: none; }
+.pill--line { background: transparent; color: var(--ink); }
+.pill[hidden] { display: none; }
+
+/* Each work is a card on the left, the same size for all three, with the work whole in its middle. Its words stand
+   in the same place beside every card: a column on the right, from the card's top. Chris asked for this in place of
+   a screen to each piece with the words under it, whose spacing changed from piece to piece. */
+.top, .lot { width: min(100%, var(--page)); margin-inline: auto; }
+.lot { padding: 0 var(--gap); }
+.lot + .lot { margin-top: var(--between); }
+main { padding: clamp(2rem, 6vh, 3.5rem) 0 clamp(3.5rem, 9vh, 6rem); }
+.piece { display: grid; grid-template-columns: var(--card) minmax(0, var(--words)); grid-template-rows: 1fr auto auto auto auto 1fr; column-gap: clamp(2rem, 4vw, 3.5rem); }   /* the words stand in the middle of the card's height */
+.card { grid-row: 1 / -1; width: var(--card); aspect-ratio: 1; padding: var(--inset); display: grid; place-items: center; background: var(--card-bg); border-radius: 4px; }   /* square, with 4px corners, as Chris asked */
+.art { position: relative; margin: 0; max-width: 100%; }
+.art video, .art img { display: block; width: auto; height: auto; max-width: calc(var(--card) - var(--inset) * 2); max-height: calc(var(--card) - var(--inset) * 2); background: #e3e3df; }
+
+.cap { grid-column: 2; grid-row: 2; }   /* the name, and the auction's state under it */
+.name { font-weight: 500; }
+.act { grid-column: 2; grid-row: 4; margin-top: 1.25rem; }   /* the one key, under the description */
+.act:has([data-go][hidden]) { display: none; }
+.st { color: var(--mute); font-variant-numeric: tabular-nums; }
+.st b { color: var(--ink); font-weight: 500; }
+.st .lead { color: var(--good); }
+
+/* what opens under the line: the details, and the bid */
+.more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 280ms var(--ease); }
+.more.is-open { grid-template-rows: 1fr; }
+.more-in { min-height: 0; overflow: hidden; }
+.more-in > div { padding-top: 1rem; }
+.js .more:not(.is-open) .more-in { visibility: hidden; transition: visibility 0s 280ms; }
+html:not(.js) .more { grid-template-rows: 1fr; }
+
+.about { grid-column: 2; grid-row: 3; max-width: 34rem; margin-top: 0.75rem; color: var(--mute); }
+.about p + p { margin-top: 0.6rem; }
+.about .facts a { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 0.2em; }
+
+.bid { display: flex; gap: 0.6rem; }
+.field { position: relative; flex: 1; min-width: 0; }
+.field span { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--mute); pointer-events: none; }
+.field input { width: 100%; height: 40px; padding: 0 1rem 0 1.8rem; border: 1px solid var(--line); border-radius: 999px; background: var(--field); color: var(--ink); font: inherit; font-variant-numeric: tabular-nums; }
+.field input:focus-visible { outline: none; border-color: var(--ink); }
+.hint { margin-top: 0.6rem; color: var(--mute); font-size: 13px; }
+.say { margin-top: 0.6rem; font-size: 13px; }
+.say:empty { display: none; }
+.say.is-bad { color: var(--bad); }
+.sell p { color: var(--mute); margin-bottom: 0.8rem; max-width: 30rem; }
+.quiet { margin-top: 0.8rem; padding: 0; border: 0; background: none; color: var(--mute); font-size: 13px; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+
+/* the sound key: the icon alone, white with a soft shade */
+.av-key { position: absolute; right: 0.6rem; bottom: 0.6rem; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; background: none; color: #fff; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.5)); cursor: pointer; }
+.av-key svg { width: 22px; height: 22px; fill: currentColor; }
+.av-key .i-on, .av-key[aria-pressed="true"] .i-off { display: none; }
+.av-key[aria-pressed="true"] .i-on { display: block; }
+
+.foot { padding: 0 var(--gap) var(--gap); display: flex; justify-content: center; color: var(--mute); font-size: 13px; }
+
+/* how it works: a sheet over the page */
+.sheet { width: min(26rem, calc(100% - 2rem)); padding: 1.75rem; border: 0; border-radius: 18px; background: var(--bg); color: var(--ink); box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.35); }
+.sheet::backdrop { background: rgb(18 18 18 / 0.28); backdrop-filter: blur(6px); }
+.sheet h2 { font-weight: 500; margin-bottom: 0.4rem; }
+.sheet > p { color: var(--mute); }
+.sheet dl { margin: 1.25rem 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 0.55rem 1.25rem; }
+.sheet dt { color: var(--mute); }
+.sheet dd { margin: 0; }
+.sheet-foot { margin-top: 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; color: var(--mute); font-size: 13px; }
+.sheet-foot a { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 0.2em; }
+.note { margin-top: 1.25rem; display: grid; gap: 0.6rem; }
+.note .field input { padding-left: 1rem; }
+.note .pill { width: 100%; }
+.note-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+[data-panel] { grid-column: 2; grid-row: 5; }
+/* narrower: the card on top, as wide as the page, and the words under it */
+@media (max-width: 899px) {
+  .piece { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .card, .cap, .about, .act, [data-panel] { grid-column: 1; grid-row: auto; }
+  :root { --card: min(100vw - var(--gap) * 2, 36rem); }   /* still square, as wide as the page, 36rem at most */
+  .cap { margin-top: 1.1rem; }
+  .lot + .lot { margin-top: 3.5rem; }   /* the words are under each card here, so the next card needs room */
+}
+@media (max-width: 599px) {
+  :root { --inset: 1rem; }
+  .top { flex-wrap: wrap; row-gap: 1.25rem; }
+  .top h1 { flex: 1 1 100%; }
+  .top-end { margin-left: 0; width: 100%; justify-content: space-between; }
+  .top-end { gap: 1rem; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .top h1 a:hover { text-decoration-color: var(--ink); }
+  .link:hover, .quiet:hover { color: var(--ink); }
+  .about .facts a:hover { color: var(--ink); }
+  .pill--line:hover { background: var(--ink); color: var(--bg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .more, .pill { transition: none; }
+}
+</style>
+<script>document.documentElement.className = "js";</script>
+</head>
+<body>
+
+<header class="top">
+  <h1>Three works by Yatreda at auction <span>from the collection of <a href="/">Chris Wallace</a></span></h1>
+  <div class="top-end">
+    <button type="button" class="link" id="how" hidden>How it works</button>
+    <button type="button" class="pill pill--line" id="connect" hidden>Connect</button>
+  </div>
+</header>
+
+<main>
+  <section class="lot" id="warriors-daughter" aria-labelledby="n-wd">
+    <div class="piece" style="--r: 0.6657">
+      <div class="card"><figure class="art"><video src="/assets/video/art/yatreda-warriors-daughter.mp4" poster="/assets/images/art/yatreda-warriors-daughter.webp" muted loop playsinline preload="none" width="932" height="1400" aria-label="A girl in a beaded crown and a coat of silver coins looks out, in black and white"></video></figure></div>
+      <div class="cap">
+        <h2 class="name" id="n-wd">Warrior’s Daughter</h2>
+        <p class="st"></p>
+      </div>
+      <div class="about">
+        <p>From <i>Kingdoms of Ethiopia</i>, Yatreda’s series of motion portraits of historical Ethiopian heroes and heroines. Set in ancient Abyssinia, it loops every 21 seconds.</p>
+        <p class="facts">1/1 · Minted on Foundation in 2021 · <a href="https://etherscan.io/nft/0x3b3ee1931dc30c1957379fac9aba94d1c48a5405/31399" target="_blank" rel="noopener">Token 31399</a></p>
+      </div>
+      <div class="act"><button type="button" class="pill" data-go hidden></button></div>
+      <div class="more" data-panel><div class="more-in"><div data-panel-in></div></div></div>
+    </div>
+  </section>
+
+  <section class="lot" id="washint-folktale" aria-labelledby="n-wf">
+    <div class="piece" style="--r: 1.3333">
+      <div class="card"><figure class="art"><video data-sound src="/assets/video/art/yatreda-washint-folktale-sound.mp4" poster="/assets/images/art/yatreda-washint-folktale.webp" muted loop playsinline preload="none" width="1400" height="1050" aria-label="A man in white sits and plays a washint, a bamboo flute, in black and white"></video></figure></div>
+      <div class="cap">
+        <h2 class="name" id="n-wf">Washint Folktale</h2>
+        <p class="st"></p>
+      </div>
+      <div class="about">
+        <p>From <i>Movement of the Ancestors</i>, Yatreda’s series of looping performances of traditional Ethiopian dance and music. A man plays the washint, a bamboo flute, in a one-minute loop with sound.</p>
+        <p class="facts">1/1 · Minted on Foundation · <a href="https://etherscan.io/nft/0x3b3ee1931dc30c1957379fac9aba94d1c48a5405/70679" target="_blank" rel="noopener">Token 70679</a></p>
+      </div>
+      <div class="act"><button type="button" class="pill" data-go hidden></button></div>
+      <div class="more" data-panel><div class="more-in"><div data-panel-in></div></div></div>
+    </div>
+  </section>
+
+  <section class="lot" id="strong-hair-64" aria-labelledby="n-sh">
+    <div class="piece" style="--r: 1.3333">
+      <div class="card"><figure class="art"><video src="/assets/video/art/yatreda-strong-hair-064.mp4" poster="/assets/images/art/yatreda-strong-hair-064.webp" muted loop playsinline preload="none" width="1400" height="1050" aria-label="Two Turkana women in deep collars of beads turn slowly, in black and white"></video></figure></div>
+      <div class="cap">
+        <h2 class="name" id="n-sh">STRONG HAIR 064</h2>
+        <p class="st"></p>
+      </div>
+      <div class="about">
+        <p>A Turkana hairstyle, from <i>STRONG HAIR</i>, Yatreda’s collection of 100 hairstyles from across Ethiopia, each a 1/1. A 360° motion portrait that loops.</p>
+        <p class="facts">1/1 · No. 64 of 100 · 2022 · <a href="https://etherscan.io/nft/0xfe30433e45f10cb9210dc5f3f12f7ba15a65fd18/64" target="_blank" rel="noopener">Token 64</a></p>
+      </div>
+      <div class="act"><button type="button" class="pill" data-go hidden></button></div>
+      <div class="more" data-panel><div class="more-in"><div data-panel-in></div></div></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot"><a href="/">chriswallace.net</a></footer>
+
+<dialog class="sheet" id="notify" aria-labelledby="t-notify">
+  <h2 id="t-notify">Get an email when the auction opens</h2>
+  <p>I’ll email you once, when bidding begins.</p>
+  <!-- Sent through Formspree, which emails it to Chris, as the desktop's Mail window does. `_gotcha` is Formspree's
+       trap for robots: it is hidden, and a note that fills it in is dropped. -->
+  <form class="note" action="https://formspree.io/f/mgayvygq" method="POST" novalidate>
+    <input type="hidden" name="_subject" value="Yatreda auction: notify me">
+    <input type="hidden" name="message" value="Email me when the Yatreda auction begins.">
+    <input type="hidden" name="piece" value="">
+    <label class="field"><input type="email" name="email" autocomplete="email" inputmode="email" placeholder="you@example.com" aria-label="Your email" required></label>
+    <div class="note-trap" aria-hidden="true"><label>Leave this empty <input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></div>
+    <button class="pill" type="submit">Notify me</button>
+    <p class="say" role="status" aria-live="polite"></p>
+  </form>
+  <div class="sheet-foot"><span></span><form method="dialog"><button class="pill pill--line">Close</button></form></div>
+</dialog>
+
+<dialog class="sheet" id="sheet" aria-labelledby="t-sheet">
+  <h2 id="t-sheet">How it works</h2>
+  <p>Three works from my collection. Each sells in its own auction on Ethereum. There is no fee, only gas.</p>
+  <dl>
+    <dt>Reserve</dt><dd>$1, in USDC</dd>
+    <dt>Clock</dt><dd><span data-dur>24 hours</span> from the first bid</dd>
+    <dt>Late bids</dt><dd>Reset the clock to 15 minutes</dd>
+    <dt>Raise</dt><dd>5% over the last bid</dd>
+    <dt>Outbid</dt><dd>Refunded at once</dd>
+    <dt>Close</dt><dd>Anyone can settle; the work goes to the winner</dd>
+  </dl>
+  <div class="sheet-foot">
+    <a href="https://etherscan.io/address/0xE468cE99444174Bd3bBBEd09209577d25D1ad673#code" target="_blank" rel="noopener">Zora Auction House</a>
+    <form method="dialog"><button class="pill pill--line">Close</button></form>
+  </div>
+</dialog>
+
+<noscript><p class="foot">Bidding needs JavaScript and an Ethereum wallet.</p></noscript>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------------------------------------------------------------------------------------------------------------
+     The auction's terms. Edit here.
+     `auction` is each lot's auction number on Zora's Auction House. It stays null until the piece is listed: the
+     wallet that holds a piece sees a List key, which creates the auction and prints its number. Put that number here
+     (as 12n) so every visitor finds the auction. `sold` is optional: words to show once an auction has closed and
+     been settled, since the contract forgets a settled auction.
+     --------------------------------------------------------------------------------------------------------------- */
+  var HOUSE = "0xE468cE99444174Bd3bBBEd09209577d25D1ad673";   // Zora Auction House (v1), Ethereum mainnet: no admin, no fee without a curator
+  var USDC = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48";    // USD Coin, 6 decimals
+  var RESERVE = 1000000n;                                       // $1.00 in USDC's smallest units
+  var DURATION = 24 * 60 * 60;                                  // seconds the clock runs from the first bid
+  var LOTS = {
+    "warriors-daughter": { contract: "0x3b3ee1931dc30c1957379fac9aba94d1c48a5405", token: 31399n, auction: null, sold: "" },
+    "washint-folktale":  { contract: "0x3b3ee1931dc30c1957379fac9aba94d1c48a5405", token: 70679n, auction: null, sold: "" },
+    "strong-hair-64":    { contract: "0xfe30433e45f10cb9210dc5f3f12f7ba15a65fd18", token: 64n,    auction: null, sold: "" }
+  };
+
+  var NODES = ["https://ethereum-rpc.publicnode.com", "https://1rpc.io/eth", "https://rpc.flashbots.net"];
+  var SEL = {                                                   // function selectors: the first 4 bytes of keccak-256 of each signature
+    auctions: "571a26a0", createBid: "b7751c71", endAuction: "b9a2de3a", cancelAuction: "96b5a755",
+    createAuction: "75e9249f", approve: "095ea7b3", allowance: "dd62ed3e", balanceOf: "70a08231",
+    ownerOf: "6352211e", getApproved: "081812fc", isApprovedForAll: "e985e9c5"
+  };
+  var CREATED = "0x38c0b9047bd28fac9f420b967f6caf4a6260ba09d18940a9a502578a480c0900";   // the AuctionCreated event's topic
+  var ZERO = "0x0000000000000000000000000000000000000000";
+  var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---- reading and writing the chain, with no library ---- */
+  function word(n) { return BigInt(n).toString(16).padStart(64, "0"); }
+  function addr(a) { return a.slice(2).toLowerCase().padStart(64, "0"); }
+  function words(hex) { var h = hex.slice(2), out = []; for (var i = 0; i < h.length; i += 64) out.push(h.slice(i, i + 64)); return out; }
+  function asAddr(w) { return "0x" + w.slice(24); }
+  function asNum(w) { return BigInt("0x" + w); }
+  function same(a, b) { return !!a && !!b && a.toLowerCase() === b.toLowerCase(); }
+
+  var node = 0;
+  function rpc(method, params) {
+    var tries = 0;
+    function go() {
+      return fetch(NODES[node], { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: method, params: params }) })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { if (d.error) throw new Error(d.error.message); return d.result; })
+        .catch(function (e) { if (++tries >= NODES.length) throw e; node = (node + 1) % NODES.length; return go(); });
+    }
+    return go();
+  }
+  function call(to, data) { return rpc("eth_call", [{ to: to, data: "0x" + data }, "latest"]); }
+
+  function readAuction(id) {
+    return call(HOUSE, SEL.auctions + word(id)).then(function (hex) {
+      var w = words(hex);
+      return {
+        tokenId: asNum(w[0]), tokenContract: asAddr(w[1]), approved: asNum(w[2]) === 1n, amount: asNum(w[3]),
+        duration: asNum(w[4]), firstBidTime: asNum(w[5]), reservePrice: asNum(w[6]),
+        tokenOwner: asAddr(w[8]), bidder: asAddr(w[9]), currency: asAddr(w[11])
+      };
+    });
+  }
+
+  /* ---- money and time, as people read them ---- */
+  function usd(units) {
+    var cents = (units + 9999n) / 10000n;                       // round up to the cent, so a minimum is never too low
+    var d = cents / 100n, c = cents % 100n;
+    return "$" + d.toLocaleString("en-US") + "." + String(c).padStart(2, "0");
+  }
+  function toUnits(text) {
+    var t = String(text).replace(/[$,\s]/g, "");
+    if (!/^\d+(\.\d{0,2})?$/.test(t)) return null;
+    var parts = t.split(".");
+    return BigInt(parts[0]) * 1000000n + BigInt((parts[1] || "").padEnd(2, "0")) * 10000n;
+  }
+  function span(s) {
+    s = Math.max(0, Math.floor(s));
+    var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+    if (d && !h && !m) return d === 1 ? "24 hours" : d + " days";
+    if (d) return d + "d " + h + "h";
+    if (h) return h + "h " + String(m).padStart(2, "0") + "m";
+    if (m) return m + "m " + String(x).padStart(2, "0") + "s";
+    return x + "s";
+  }
+  function short(a) { return a.slice(0, 6) + "…" + a.slice(-4); }
+  function minBid(a) {                                           // what the contract accepts next
+    var raise = a.amount + a.amount * 5n / 100n;
+    return raise > a.reservePrice ? raise : a.reservePrice;
+  }
+  document.querySelectorAll("[data-dur]").forEach(function (el) { el.textContent = span(DURATION); });
+
+  /* ---- how it works ---- */
+  var sheet = document.getElementById("sheet"), how = document.getElementById("how");
+  if (sheet.showModal) { how.hidden = false; how.addEventListener("click", function () { sheet.showModal(); }); }
+  sheet.addEventListener("click", function (e) { if (e.target === sheet) sheet.close(); });
+
+  /* ---- notify me: one email when bidding begins. Sent to Formspree, with the Mail window's checks against robots:
+     the hidden trap must be empty and the sheet open a couple of seconds. A note that fails is told it was sent. ---- */
+  var notify = document.getElementById("notify"), note = notify.querySelector(".note");
+  var noteSay = note.querySelector(".say"), noteMail = note.querySelector('[name="email"]'), opened = 0;
+  notify.addEventListener("click", function (e) { if (e.target === notify) notify.close(); });
+  function askNotify(piece) {
+    if (!notify.showModal) { location.href = "mailto:chris@chriswallace.net?subject=" + encodeURIComponent("Yatreda auction: notify me"); return; }
+    note.querySelector('[name="piece"]').value = piece || "";
+    noteSay.textContent = ""; noteSay.classList.remove("is-bad");
+    opened = Date.now();
+    notify.showModal();
+  }
+  note.addEventListener("submit", function (e) {
+    e.preventDefault();
+    function say(t, bad) { noteSay.textContent = t; noteSay.classList.toggle("is-bad", !!bad); }
+    function done() { note.reset(); say("You’re on the list. I’ll email you when bidding begins."); }
+    if (!noteMail.value.trim() || !noteMail.checkValidity()) { say("That email doesn’t look right.", true); noteMail.focus(); return; }
+    if (note.querySelector('[name="_gotcha"]').value || Date.now() - opened < 2000) { done(); return; }
+    var key = note.querySelector('button[type="submit"]');
+    key.disabled = true;
+    say("Sending…");
+    fetch(note.action, { method: "POST", body: new FormData(note), headers: { Accept: "application/json" } })
+      .then(function (r) { if (!r.ok) throw new Error(); done(); })
+      .catch(function () { say("It didn’t send. Try again, or email chris@chriswallace.net.", true); })
+      .then(function () { key.disabled = false; });
+  });
+
+  /* ---- the wallet ---- */
+  var wallet = window.ethereum || null, account = null;
+  var connectKey = document.getElementById("connect");
+  window.addEventListener("eip6963:announceProvider", function (e) { if (!wallet && e.detail && e.detail.provider) { wallet = e.detail.provider; listen(); } });
+  window.dispatchEvent(new Event("eip6963:requestProvider"));
+  connectKey.hidden = false;
+
+  function listen() {
+    if (!wallet || !wallet.on) return;
+    wallet.on("accountsChanged", function (list) { setAccount(list && list[0]); });
+  }
+  listen();
+  function setAccount(a) {
+    account = a || null;
+    connectKey.textContent = account ? short(account) : "Connect";
+    connectKey.setAttribute("aria-label", account ? "Connected as " + short(account) + ". Disconnect" : "Connect wallet");
+    connectKey.title = account ? "Disconnect" : "";
+    lots.forEach(draw);
+  }
+  if (wallet) wallet.request({ method: "eth_accounts" }).then(function (l) { if (l && l[0]) setAccount(l[0]); }).catch(function () {});
+
+  connectKey.addEventListener("click", function () {
+    if (account) { setAccount(null); return; }
+    connect().catch(function (e) { alert(why(e)); });
+  });
+  function connect() {
+    if (!wallet) return Promise.reject(new Error("No wallet found. Open this page in your wallet app’s browser."));
+    return wallet.request({ method: "eth_requestAccounts" }).then(function (list) {
+      setAccount(list[0]);
+      return wallet.request({ method: "eth_chainId" });
+    }).then(function (id) {
+      if (id === "0x1") return;
+      return wallet.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x1" }] });
+    }).then(function () { return account; });
+  }
+  function send(to, data) {
+    return wallet.request({ method: "eth_sendTransaction", params: [{ from: account, to: to, data: "0x" + data, value: "0x0" }] }).then(wait);
+  }
+  function wait(hash) {
+    return new Promise(function (done, fail) {
+      (function poll() {
+        rpc("eth_getTransactionReceipt", [hash]).then(function (r) {
+          if (!r) return setTimeout(poll, 3000);
+          if (r.status !== "0x1") return fail(new Error("The transaction failed."));
+          done(r);
+        }).catch(function () { setTimeout(poll, 4000); });
+      })();
+    });
+  }
+  function why(e) {
+    if (!e) return "Something went wrong.";
+    if (e.code === 4001) return "Cancelled in your wallet.";
+    var m = (e.data && e.data.message) || e.message || String(e);
+    var hit = /(Must send[^"]*|Auction expired|Auction hasn't completed|Auction hasn't begun|Can't cancel[^"]*|Caller must be[^"]*|insufficient funds[^"]*|transfer amount exceeds balance)/i.exec(m);
+    return hit ? hit[1] : m.slice(0, 160);
+  }
+
+  /* ---- one lot ---- */
+  var lots = Array.prototype.map.call(document.querySelectorAll(".lot"), function (el) {
+    var cfg = LOTS[el.id];
+    var stored = localStorage.getItem("yatreda-auction:" + el.id);
+    if (cfg.auction == null && stored) cfg.auction = BigInt(stored);   // a seller's own listing shows here before the page is updated
+    return {
+      el: el, cfg: cfg, st: el.querySelector(".st"), go: el.querySelector("[data-go]"),
+      panel: el.querySelector("[data-panel]"), inner: el.querySelector("[data-panel-in]"),
+      a: null, owner: null, open: false, say: "", bad: false, busy: false, input: ""
+    };
+  });
+
+  var skew = 0;                                                  // chain time minus this clock, in seconds
+  function now() { return Date.now() / 1000 + skew; }
+
+  function load(lot) {
+    var c = lot.cfg;
+    var owner = call(c.contract, SEL.ownerOf + word(c.token)).then(function (h) { return asAddr(words(h)[0]); }).catch(function () { return null; });
+    var auc = c.auction == null ? Promise.resolve(null) : readAuction(c.auction);
+    return Promise.all([owner, auc]).then(function (r) {
+      lot.owner = r[0];
+      lot.a = r[1] && !same(r[1].tokenOwner, ZERO) ? r[1] : null;
+      lot.gone = c.auction != null && !lot.a;                  // the contract forgot it: settled or cancelled
+      lot.loaded = true; lot.failed = false;
+      draw(lot);
+    });
+  }
+  function refresh() {
+    return rpc("eth_getBlockByNumber", ["latest", false]).then(function (b) {
+      skew = parseInt(b.timestamp, 16) - Date.now() / 1000;
+    }).catch(function () {}).then(function () {
+      return Promise.all(lots.map(function (l) { return load(l).catch(function () { l.loaded = true; l.failed = true; draw(l); }); }));
+    });
+  }
+
+  function phase(lot) {
+    var a = lot.a;
+    if (!lot.loaded) return "loading";
+    if (lot.failed) return "failed";
+    if (lot.gone) return "closed";
+    if (!a) return "unlisted";
+    if (a.firstBidTime === 0n) return "open";
+    return now() < Number(a.firstBidTime + a.duration) ? "running" : "ended";
+  }
+  function left(a) { return span(Number(a.firstBidTime + a.duration) - now()); }
+  function seller(lot) {
+    var p = lot.phase;
+    if (!account) return "";
+    if (p === "unlisted" && same(lot.owner, account)) return "list";
+    if (p === "open" && same(lot.a.tokenOwner, account)) return "cancel";
+    return "";
+  }
+
+  // the one line under the piece: its state, and one key
+  function draw(lot) {
+    if (lot.busy) return;
+    var a = lot.a, p = phase(lot), st = "", go = "";
+    lot.phase = p;
+    var mine = account && a && same(a.bidder, account);
+    if (p === "loading") st = "";
+    else if (p === "failed") st = "Offline";
+    else if (p === "unlisted") st = "Auction opens soon";
+    else if (p === "closed") st = lot.cfg.sold || "Auction closed";
+    else if (p === "open") { st = "Auction open · reserve <b>" + usd(a.reservePrice) + "</b>"; go = "Bid"; }
+    else if (p === "running") { st = "Top bid <b>" + usd(a.amount) + "</b>" + (mine ? ' <span class="lead">· You lead</span>' : "") + ' · <span data-left>' + left(a) + "</span> left"; go = "Bid"; }
+    else if (p === "ended") { st = "Auction ended · " + (mine ? '<span class="lead">You won</span> · ' : "sold for ") + "<b>" + usd(a.amount) + "</b>"; go = "Settle"; }
+    if (seller(lot) === "list") go = "List";
+    else if (p === "unlisted") go = "Notify me";
+    lot.go.classList.toggle("pill--line", go === "Notify me");
+    lot.st.innerHTML = st;
+    lot.go.textContent = go;
+    lot.go.hidden = !go;
+    if (go === "Bid" || go === "List") lot.go.setAttribute("aria-expanded", String(lot.open)); else lot.go.removeAttribute("aria-expanded");
+    if (go === "Notify me") lot.go.setAttribute("aria-haspopup", "dialog"); else lot.go.removeAttribute("aria-haspopup");
+    paint(lot);
+  }
+
+  // what opens under the line
+  function paint(lot) {
+    var p = lot.phase, html = "", role = seller(lot);
+    if (role === "list") {
+      html = '<div class="sell"><p>You hold this piece. Listing moves it into the auction contract: a ' + usd(RESERVE) + " reserve in USDC, " + span(DURATION) + " from the first bid. Two steps in your wallet.</p>" +
+        '<button type="button" class="pill" data-do="list">List for auction</button></div>';
+    } else if (p === "open" || p === "running") {
+      var min = minBid(lot.a), id = "bid-" + lot.el.id;
+      html = '<form class="bid" novalidate><label class="field"><span>$</span><input id="' + id + '" inputmode="decimal" autocomplete="off" placeholder="' + usd(min).slice(1) + '" aria-label="Your bid in USDC"></label>' +
+        '<button class="pill" type="submit">Place bid</button></form><p class="hint">' + usd(min) + " or more, in USDC</p>" +
+        (role === "cancel" ? '<button type="button" class="quiet" data-do="cancel">Cancel the auction</button>' : "");
+    }
+    html += '<p class="say' + (lot.bad ? " is-bad" : "") + '" role="status" aria-live="polite">' + lot.say + "</p>";
+    lot.inner.innerHTML = html;
+    var input = lot.inner.querySelector("input");
+    if (input && lot.input) input.value = lot.input;
+    lot.panel.classList.toggle("is-open", lot.open || !!lot.say);
+  }
+
+  function setOpen(lot, on) {
+    lot.open = on;
+    lot.panel.classList.toggle("is-open", on || !!lot.say);
+    lot.go.setAttribute("aria-expanded", String(on));
+    if (on) { var i = lot.inner.querySelector("input"); if (i) setTimeout(function () { i.focus({ preventScroll: true }); }, 60); }
+  }
+  function tell(lot, text, bad) {
+    lot.say = text; lot.bad = !!bad;
+    var s = lot.inner.querySelector(".say");
+    if (s) { s.textContent = text; s.classList.toggle("is-bad", !!bad); }
+    lot.panel.classList.toggle("is-open", lot.open || !!text);
+  }
+  function hold(lot, on) {
+    lot.busy = on;
+    lot.el.querySelectorAll("[data-go], [data-panel] button, [data-panel] input").forEach(function (b) { b.disabled = on; });
+  }
+
+  // the countdown ticks here; the chain is read again every 20 seconds
+  setInterval(function () {
+    lots.forEach(function (lot) {
+      if (!lot.a || lot.busy) return;
+      if (phase(lot) !== lot.phase) return draw(lot);
+      var el = lot.st.querySelector("[data-left]");
+      if (el) el.textContent = left(lot.a);
+    });
+  }, 1000);
+  setInterval(function () { if (!document.hidden) refresh(); }, 20000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
+
+  /* ---- the keys ---- */
+  lots.forEach(function (lot) {
+    lot.go.addEventListener("click", function () {
+      var g = lot.go.textContent;
+      if (g === "Notify me") return askNotify(lot.el.querySelector(".name").textContent);
+      if (g === "Settle") return run(lot, "Confirm in your wallet.", function () { return send(HOUSE, SEL.endAuction + word(lot.cfg.auction)); }, "Settled. The work is on its way to the winner.");
+      if (!lot.open && lot.say) { lot.say = ""; lot.bad = false; paint(lot); }
+      setOpen(lot, !lot.open);
+    });
+    lot.inner.addEventListener("input", function (e) { if (e.target.matches("input")) lot.input = e.target.value; });
+    lot.inner.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var amount = toUnits(lot.inner.querySelector("input").value), min = minBid(lot.a);
+      if (amount == null) return tell(lot, "Type an amount, such as 25 or 25.50.", true);
+      if (amount < min) return tell(lot, "The lowest bid now is " + usd(min) + ".", true);
+      hold(lot, true);
+      tell(lot, "Open your wallet…");
+      connect().then(function () {
+        return call(USDC, SEL.balanceOf + addr(account));
+      }).then(function (bal) {
+        if (asNum(words(bal)[0]) < amount) throw new Error("This wallet holds less than " + usd(amount) + " in USDC on Ethereum.");
+        return call(USDC, SEL.allowance + addr(account) + addr(HOUSE));
+      }).then(function (al) {
+        if (asNum(words(al)[0]) >= amount) return;
+        tell(lot, "Step 1 of 2: allow " + usd(amount) + " in USDC. Confirm in your wallet.");
+        return send(USDC, SEL.approve + addr(HOUSE) + word(amount));
+      }).then(function () {
+        tell(lot, "Confirm your bid of " + usd(amount) + " in your wallet.");
+        return send(HOUSE, SEL.createBid + word(lot.cfg.auction) + word(amount));
+      }).then(function () {
+        lot.input = "";
+        tell(lot, "Your bid of " + usd(amount) + " is in.");
+      }).catch(function (e) {
+        tell(lot, why(e), true);
+      }).then(function () {
+        hold(lot, false);
+        return load(lot);
+      });
+    });
+    lot.inner.addEventListener("click", function (e) {
+      var key = e.target.closest("[data-do]");
+      if (!key) return;
+      var act = key.getAttribute("data-do");
+      if (act === "cancel") run(lot, "Confirm in your wallet. The piece comes back to you.", function () { return send(HOUSE, SEL.cancelAuction + word(lot.cfg.auction)); }, "Cancelled. The piece is back in your wallet.");
+      if (act === "list") list(lot);
+    });
+  });
+  function run(lot, ask, job, done) {
+    hold(lot, true);
+    tell(lot, ask);
+    connect().then(job).then(function () { tell(lot, done); }).catch(function (e) { tell(lot, why(e), true); })
+      .then(function () { hold(lot, false); return load(lot); });
+  }
+
+  // the seller lists a piece: approve the contract to hold it, then create the auction
+  function list(lot) {
+    var c = lot.cfg;
+    hold(lot, true);
+    tell(lot, "Open your wallet…");
+    connect().then(function () {
+      return Promise.all([
+        call(c.contract, SEL.getApproved + word(c.token)),
+        call(c.contract, SEL.isApprovedForAll + addr(account) + addr(HOUSE))
+      ]);
+    }).then(function (r) {
+      if (same(asAddr(words(r[0])[0]), HOUSE) || asNum(words(r[1])[0]) === 1n) return;
+      tell(lot, "Step 1 of 2: let the auction contract hold this piece.");
+      return send(c.contract, SEL.approve + addr(HOUSE) + word(c.token));
+    }).then(function () {
+      tell(lot, "Step 2 of 2: create the auction.");
+      return send(HOUSE, SEL.createAuction + word(c.token) + addr(c.contract) + word(DURATION) + word(RESERVE) + addr(ZERO) + word(0) + addr(USDC));
+    }).then(function (receipt) {
+      var log = receipt.logs.filter(function (l) { return same(l.address, HOUSE) && l.topics[0] === CREATED; })[0];
+      if (!log) throw new Error("The auction was created, but its number was not in the receipt. Look up the transaction on Etherscan.");
+      var id = BigInt(log.topics[1]);
+      c.auction = id;
+      localStorage.setItem("yatreda-auction:" + lot.el.id, String(id));
+      lot.open = false;
+      tell(lot, "Listed as auction " + id + ". Put auction: " + id + "n for this lot in LOTS in yatreda/index.html.");
+    }).catch(function (e) {
+      tell(lot, why(e), true);
+    }).then(function () {
+      hold(lot, false);
+      return load(lot);
+    });
+  }
+
+  /* ---- the films: each plays, silent, only while it is seen ---- */
+  var ON = '<svg class="i-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9zM16 8.5v7a4 4 0 0 0 0-7zM16 4.2v2.1a6 6 0 0 1 0 11.4v2.1a8 8 0 0 0 0-15.6z"/></svg>';
+  var OFF = '<svg class="i-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9zM15.3 9.3l1.4-1.4 2.3 2.3 2.3-2.3 1.4 1.4-2.3 2.3 2.3 2.3-1.4 1.4-2.3-2.3-2.3 2.3-1.4-1.4 2.3-2.3z"/></svg>';
+  var films = document.querySelectorAll(".art video");
+  films.forEach(function (v) {
+    if (still) v.addEventListener("click", function () { v.paused ? v.play() : v.pause(); });
+    if (!v.hasAttribute("data-sound")) return;
+    var key = document.createElement("button");
+    key.type = "button"; key.className = "av-key"; key.innerHTML = ON + OFF;
+    function set(on) { v.muted = !on; key.setAttribute("aria-pressed", on ? "true" : "false"); key.setAttribute("aria-label", on ? "Sound off" : "Sound on"); }
+    set(false);
+    key.addEventListener("click", function () { set(v.muted); if (!v.muted && v.paused) v.play().catch(function () {}); });
+    v.parentNode.appendChild(key);
+    v._quiet = function () { set(false); };
+  });
+  if ("IntersectionObserver" in window) {
+    var eye = new IntersectionObserver(function (list) {
+      list.forEach(function (e) {
+        var v = e.target;
+        if (e.isIntersecting) { if (!still) v.play().catch(function () {}); }
+        else { v.pause(); if (v._quiet) v._quiet(); }
+      });
+    }, { threshold: 0.25 });
+    films.forEach(function (v) { eye.observe(v); });
+  }
+
+  lots.forEach(draw);
+  refresh();
+})();
+</script>
+</body>
+</html>
