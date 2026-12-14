@@ -100,7 +100,7 @@ button { font: inherit; color: inherit; letter-spacing: inherit; }
 .lot + .lot { margin-top: var(--between); }
 main { padding: clamp(2rem, 6vh, 3.5rem) 0 clamp(3.5rem, 9vh, 6rem); }
 .piece { display: grid; grid-template-columns: var(--card) minmax(0, var(--words)); grid-template-rows: 1fr auto auto auto auto 1fr; column-gap: clamp(2rem, 4vw, 3.5rem); }   /* the words stand in the middle of the card's height */
-.card { grid-row: 1 / -1; width: var(--card); aspect-ratio: 1; padding: var(--inset); display: grid; place-items: center; background: var(--card-bg); border-radius: 24px; }   /* square, with 24px corners, as Chris asked */
+.card { grid-row: 1 / -1; width: var(--card); aspect-ratio: 1; padding: var(--inset); display: grid; place-items: center; background: var(--card-bg); border-radius: 4px; }   /* square, with 4px corners, as Chris asked */
 .art { position: relative; margin: 0; max-width: 100%; }
 .art video, .art img { display: block; width: auto; height: auto; max-width: calc(var(--card) - var(--inset) * 2); max-height: calc(var(--card) - var(--inset) * 2); background: #e3e3df; }
 
