@@ -163,5 +163,13 @@
       <use href="#pal" x="21" y="48"/>
       <use href="#heart" x="24" y="32"/>
     </g>
+    <g id="goal">
+      <use href="#sky"/><use href="#shadow"/>
+      <use href="#bush" x="8" y="64"/><use href="#bush" x="83" y="64"/>
+      <use href="#pal" x="41" y="47"/>
+      <use href="#heart" x="49" y="30"/>
+      <use href="#spark" x="30" y="24" color="#ffdf65"/><use href="#spark" x="77" y="20" color="#ffd570"/>
+      <use href="#spark" x="22" y="48" color="#fff3cf"/><use href="#spark" x="86" y="44" color="#fff3cf"/>
+    </g>
   </defs>
 </svg>
