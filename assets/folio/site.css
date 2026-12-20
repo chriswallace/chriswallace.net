@@ -1442,3 +1442,35 @@ footer > * {
     transition: none !important;
   }
 }
+
+/* Put playback on its own rail, never over the work or the capture UI. */
+#inspector[data-video] #stack {
+  margin-bottom: 52px;
+}
+#front > .clip-controls {
+  position: absolute;
+  top: calc(100% + 8px);
+  inset-inline: 0;
+  color: #f3f6ff;
+}
+#inspector.closing .clip-controls {
+  visibility: hidden;
+}
+#inspector[open][data-video] {
+  --video-room: calc(100dvh - max(180px, 11dvh + 108px));
+}
+#inspector[open][data-video]:is([data-project='pendium'], [data-project='origin']) {
+  --window-width: min(93vw, 132dvh, 1280px, calc(var(--video-room) * 16 / 9));
+}
+#inspector[open][data-video][data-project='homebase'] {
+  --demo-height: min(70dvh, 720px, var(--video-room));
+}
+#inspector[open][data-video][data-project='roblox'] {
+  --window-width: min(94vw, 1440px, calc(var(--video-room) * var(--ratio)));
+}
+#inspector[open][data-video][data-trailer] {
+  --window-width: min(94vw, 1120px, calc(var(--video-room) * var(--ratio)));
+}
+#inspector[open][data-video][data-mobile-files] {
+  --window-width: min(84vw, 550px, calc(var(--video-room) * 0.8));
+}

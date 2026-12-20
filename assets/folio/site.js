@@ -163,6 +163,8 @@ function stopTrailer() {
   if (!trailer) return
   trailer.pause()
   trailer.remove()
+  front.querySelector(':scope > .clip-controls')?.remove()
+  dialog.removeAttribute('data-video')
   dialog.removeAttribute('data-trailer')
   device.hidden = false
   backToSite.hidden = true
@@ -180,6 +182,8 @@ function stopMedia() {
   palm.stop()
   content.querySelector('video')?.pause()
   content.replaceChildren()
+  front.querySelector(':scope > .clip-controls')?.remove()
+  dialog.removeAttribute('data-video')
 }
 function setDevice(phone) {
   dialog.toggleAttribute('data-phone', phone)
@@ -220,10 +224,9 @@ function showMedia(item) {
       media.muted = true
       media.defaultMuted = true
     }
-    media.autoplay = id === 'pendium' || media.muted
-    media.poster = poster
-    media.controls = true
+    media.preload = 'metadata'
     media.playsInline = true
+    media.poster = poster
     media.setAttribute('aria-label', name + ' · ' + label)
   } else {
     media.alt = name + ' · ' + label
@@ -233,6 +236,7 @@ function showMedia(item) {
   if (id === 'dmv')
     media.alt = 'California DMV’s 2020 homepage with the Golden Gate Bridge and links to online services'
   content.append(media)
+  if (poster) addClipControls(media, id === 'pendium' || id === 'origin')
   if (id === 'dynasty') {
     content.tabIndex = 0
     media.onclick = null
@@ -243,7 +247,7 @@ function showMedia(item) {
     play.onclick = () => {
       const trailer = document.createElement('video')
       trailer.src = 'assets/video/candy/dynasty-teaser.mp4'
-      trailer.controls = trailer.playsInline = true
+      trailer.playsInline = true
       trailer.setAttribute('aria-label', 'MLB Dynasty trailer')
       trailer.onended = returnToSite
       dialog.setAttribute('data-trailer', '')
@@ -251,20 +255,27 @@ function showMedia(item) {
       device.hidden = true
       backToSite.hidden = false
       front.append(trailer)
-      trailer.focus({ preventScroll: true })
+      addClipControls(trailer).querySelector('button').focus({ preventScroll: true })
       trailer.play().catch(() => {})
     }
     content.append(play)
   }
   content.scrollTo(0, 0)
-  if (poster) {
+  if (poster && !reduced.matches) {
     media.play().catch((error) => {
       // Opening a direct link can require a gesture before sound is allowed.
       if (id !== 'pendium' || error.name !== 'NotAllowedError' || !media.isConnected) return
       media.muted = true
-      media.play().catch(() => {}) // Native controls remain available.
+      media.play().catch(() => {}) // The play button remains available.
     })
   }
+}
+
+function addClipControls(video, sound = false) {
+  const rail = createClipControls(video, { sound })
+  front.append(rail)
+  dialog.setAttribute('data-video', '')
+  return rail
 }
 
 function showProject(id, index = 0) {
@@ -346,7 +357,6 @@ function shuffleCards(previous, origin, direction) {
   const old = document.createElement('div')
   old.className = 'departing'
   old.setAttribute('aria-hidden', 'true')
-  if (previous.matches('video')) previous.controls = false
   old.append(previous)
   stack.append(old)
 
@@ -385,7 +395,7 @@ function turn(step) {
 $('#prev').onclick = () => turn(-1)
 $('#next').onclick = () => turn(1)
 dialog.onkeydown = (event) => {
-  if (items.length < 2 || event.target.matches('video') || event.altKey || event.metaKey || event.ctrlKey)
+  if (items.length < 2 || event.target.closest('video, .clip-controls') || event.altKey || event.metaKey || event.ctrlKey)
     return
   if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
     event.preventDefault()
@@ -393,7 +403,7 @@ dialog.onkeydown = (event) => {
   }
 }
 
-// Leave taps, zoomed image panning and the native video scrubber alone.
+// The video rail is outside the swipe area; leave zoomed image panning alone.
 let swipe
 content.onpointerdown = (e) => {
   if (
@@ -404,10 +414,6 @@ content.onpointerdown = (e) => {
     content.classList.contains('magnified')
   )
     return
-  if (e.target.matches('video')) {
-    const { top, bottom } = content.getBoundingClientRect()
-    if (e.clientY < top + 42 || e.clientY > bottom - 56) return
-  }
   finishTurn()
   swipe = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0 }
 }
