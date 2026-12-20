@@ -1,0 +1,261 @@
+@font-face {
+  font-family: 'Palm Olap Metric';
+  src: url('palm/olapmetric-four-webfont.woff2') format('woff2');
+  font-display: swap;
+}
+.palm {
+  container-type: size;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #0b1a21;
+  font-family: 'Palm Olap Metric', monospace;
+  color: #e4e129;
+  text-shadow: 0 0 16px #d3ed3473;
+  letter-spacing: 0;
+  user-select: none;
+  isolation: isolate;
+}
+.palm .palm-gate,
+.palm .palm-board {
+  position: absolute;
+  inset: 0;
+  background: url('palm/bg-entry2.webp') center top / cover;
+  font-size: clamp(12px, 2.1cqw, 20px);
+  line-height: 1.35;
+  animation: palm-in 350ms both;
+}
+.palm::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(transparent 0 2px, #00191e30 2px 3px);
+  box-shadow: inset 0 0 70px #0005;
+}
+.palm .palm-logo {
+  width: 32%;
+  aspect-ratio: 181 / 43;
+  background: url('palm/logo.svg') center / contain no-repeat;
+}
+.palm .palm-gate .palm-logo {
+  position: absolute;
+  top: 27%;
+  left: 50%;
+  translate: -50% -50%;
+  filter: drop-shadow(0 3px 8px #000);
+  animation: palm-in 420ms 250ms both;
+}
+.palm .palm-prompt,
+.palm .palm-editor {
+  background: #0b1012f7;
+  border: 1px solid currentColor;
+  box-shadow: 10px 10px 22px #00111666;
+  border-radius: 5px;
+  padding: 1em;
+  animation: palm-in 400ms 430ms both;
+}
+.palm .palm-prompt {
+  position: absolute;
+  left: 5%;
+  bottom: 9%;
+  padding-top: 0.65em;
+}
+.palm .palm-label {
+  font-size: 0.9em;
+  margin-bottom: 0.7em;
+}
+.palm .palm-prompt p {
+  margin-bottom: 0.8em;
+}
+.palm .palm-prompt p::after {
+  content: '_';
+  animation: palm-blink 1.3s steps(2) infinite;
+}
+.palm button {
+  background: #0b1012 url('palm/button-bg-green-300.svg') left center / auto 100% no-repeat;
+  border-right: 2px solid currentColor;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0.7em 100%, 0 calc(100% - 0.7em));
+  padding: 0 0.9em 0 1.15em;
+  height: clamp(34px, 7.5cqh, 42px);
+}
+.palm button:is(:hover, [aria-pressed='true']) {
+  background: #d8d019 url('palm/button-bg-hover.svg') left center / auto 100% no-repeat;
+  color: #0b1012;
+}
+.palm button:focus-visible {
+  color: #0b1012;
+  background: #fffcce;
+}
+.palm .palm-board {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background:
+    linear-gradient(#06141877, #071921bb),
+    url('palm/bg-quests2.webp') center / cover;
+  padding: 4cqw;
+}
+.palm .palm-back {
+  position: absolute;
+  top: 4cqh;
+  right: 4cqw;
+}
+.palm .palm-task {
+  width: 42%;
+}
+.palm .palm-task .palm-logo {
+  width: 50%;
+  margin-bottom: 6cqh;
+}
+.palm .palm-task h2 {
+  font: inherit;
+  font-size: 4.85cqw;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+.palm .palm-film {
+  width: 45%;
+  aspect-ratio: 4/3;
+  margin-top: 5cqh;
+  background: url('palm/palm-trees.webp') center / cover;
+  border: 1px solid #d8d01977;
+}
+.palm .palm-editor {
+  width: min(49%, 80cqh);
+  min-width: 0;
+  padding: 1.1cqw;
+  margin-top: 10cqh;
+  animation-delay: 130ms;
+}
+.palm .palm-tools {
+  display: flex;
+  gap: 0.5em;
+  font-size: 0.9em;
+  margin-bottom: 0.75em;
+}
+.palm .palm-tools button {
+  flex: 1;
+  padding: 0 0.45em 0 0.75em;
+}
+.palm .palm-paper {
+  position: relative;
+  background-color: #0b1715;
+  background-image:
+    linear-gradient(#99e45e1c 1px, transparent 1px), linear-gradient(90deg, #99e45e1c 1px, transparent 1px);
+  background-size: 2.5% 3.125%;
+  outline: 1px solid #99e45e80;
+}
+.palm canvas {
+  width: 100%;
+  aspect-ratio: 40/32;
+  image-rendering: pixelated;
+  cursor: url('palm/cursor-draw.svg'), crosshair;
+  touch-action: none;
+}
+.palm .palm-paper i {
+  display: none;
+  position: absolute;
+  pointer-events: none;
+  width: 2.5%;
+  height: 3.125%;
+  background: #fffcce;
+}
+.palm canvas:focus-visible + i {
+  display: block;
+}
+.palm small {
+  display: none;
+  font-size: 0.76em;
+  margin-top: 0.75em;
+}
+.palm .palm-editor:has(canvas:focus-visible) small {
+  display: block;
+}
+@container (aspect-ratio < 6/5) {
+  .palm .palm-gate,
+  .palm .palm-board {
+    font-size: clamp(13px, 4cqw, 21px);
+  }
+  .palm .palm-gate .palm-logo {
+    width: 65%;
+  }
+  .palm .palm-prompt {
+    bottom: 8%;
+    left: 6%;
+  }
+  .palm .palm-board {
+    flex-direction: column;
+    justify-content: center;
+    gap: 4cqw;
+    padding: 5cqw;
+  }
+  .palm .palm-task {
+    width: 100%;
+  }
+  .palm .palm-task .palm-logo {
+    width: 41%;
+    margin-bottom: 5cqw;
+  }
+  .palm .palm-task h2 {
+    font-size: 6cqw;
+  }
+  .palm .palm-label {
+    margin-bottom: 0.4em;
+  }
+  .palm .palm-film {
+    display: none;
+  }
+  .palm .palm-editor {
+    width: min(98%, 70cqh);
+    margin: 0;
+    padding: 2.6cqw;
+  }
+}
+@container (height < 300px) and (aspect-ratio > 6/5) {
+  .palm .palm-prompt {
+    padding: 0.6em;
+    bottom: 4%;
+  }
+  .palm .palm-gate .palm-logo {
+    left: 68%;
+    top: 20%;
+  }
+  .palm .palm-tools button,
+  .palm button {
+    height: 26px;
+  }
+  .palm .palm-tools {
+    margin-bottom: 0.4em;
+    gap: 0.2em;
+  }
+  .palm .palm-editor {
+    width: min(50%, 65cqh);
+    margin-top: 14cqh;
+  }
+  .palm .palm-tools {
+    font-size: clamp(9px, 3cqw, 11px);
+  }
+  .palm .palm-back {
+    top: 2cqh;
+  }
+  .palm .palm-editor:has(canvas:focus-visible) small {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .palm .palm-film {
+    display: none;
+  }
+}
+@keyframes palm-in {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+}
+@keyframes palm-blink {
+  50% {
+    opacity: 0;
+  }
+}

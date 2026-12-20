@@ -1,0 +1,630 @@
+const $ = (selector) => document.querySelector(selector)
+const timeline = $('#timeline')
+const moments = Array.from(timeline.children)
+const memories = Array.from(document.querySelectorAll('#story p:not(#later)'))
+const today = moments.length - 1
+const chapterPairs = document.querySelectorAll('.work-pair[data-chapter]')
+let introTimer
+function describe(index) {
+  memories.forEach((copy, i) => (copy.hidden = i !== index))
+  moments.forEach((button, i) => {
+    if (i === index) button.setAttribute('aria-current', 'step')
+    else button.removeAttribute('aria-current')
+  })
+  const id = index === today ? 'now' : moments[index].dataset.project
+  for (const pair of chapterPairs) pair.hidden = pair.dataset.chapter !== id
+}
+const { run, select, choose, highlight } = createOrbit($('#orbit'), describe, today)
+let hoveredMoment = -1
+let focusedMoment = -1
+moments.forEach((button, i) => {
+  button.onclick = () => choose(i)
+  button.onpointerenter = (event) => {
+    if (event.pointerType !== 'mouse') return
+    hoveredMoment = i
+    highlight(i)
+  }
+  button.onpointerleave = () => {
+    if (hoveredMoment !== i) return
+    hoveredMoment = -1
+    highlight(focusedMoment)
+  }
+  button.onfocus = () => {
+    if (!button.matches(':focus-visible')) return
+    focusedMoment = i
+    highlight(i)
+  }
+  button.onblur = () => {
+    focusedMoment = -1
+    highlight(hoveredMoment)
+  }
+})
+
+const dialog = $('#inspector')
+const content = $('#content')
+const tools = $('#tools')
+const zoom = $('#scale')
+
+const studio = 'assets/folio/pendium/'
+const work = 'assets/images/work/'
+const avatar = 'assets/folio/roblox/avatar'
+const checkout = [
+  'Checkout for physical items',
+  'assets/video/candy/checkout-taps.mp4',
+  work + 'candy/checkout.webp',
+]
+const projects = {
+  homebase: {
+    name: 'Homebase Assistant',
+    files: [
+      ['Shift coverage', 'assets/folio/coverage.mp4', 'assets/folio/coverage.webp'],
+      ['Attendance', 'assets/video/homebase/ask.mp4', 'assets/folio/attendance.webp'],
+    ],
+  },
+  pendium: {
+    name: 'Pendium',
+    files: [['Studio reel', studio + 'studio-film.mp4', studio + 'identity.webp']],
+  },
+  roblox: {
+    name: 'Roblox Studio',
+    files: [['Submit an avatar bundle', avatar + '.mp4', avatar + '.webp']],
+    portrait: { src: avatar + '-portrait.mp4', poster: avatar + '-portrait.webp' },
+  },
+  woodies: {
+    name: 'Woodie #1188',
+    files: [['One of 9,739 ownable avatars', 'assets/images/woodies/woodie-1188.webp']],
+  },
+  origin: {
+    chapter: 'woodies',
+    name: 'Woodies: Origin',
+    files: [
+      [
+        'Short film with Woodblock',
+        'assets/video/woodies-origin.mp4',
+        'assets/video/woodies-origin-still.webp',
+      ],
+    ],
+  },
+  art: { name: 'Interplay', files: [['Generative print', 'assets/images/interplay/interplay-3384.webp']] },
+  // Native renders of the July 3, 2020 archive of www.dmv.ca.gov/portal/.
+  dmv: {
+    chapter: 'agency',
+    name: 'California DMV · 10up',
+    files: [['2020 · 34M first-week views', 'assets/folio/dmv/desktop.png']],
+    phone: 'assets/folio/dmv/mobile.png',
+  },
+  dynasty: {
+    chapter: 'candy',
+    name: 'MLB Dynasty',
+    files: [['Launch site', 'assets/folio/candy/dynasty.webp']],
+    phone: 'assets/folio/candy/dynasty-phone.webp',
+  },
+  'palm-quest': {
+    chapter: 'candy',
+    name: 'Palm Quest',
+    files: [['Interactive prototype', work + 'palm-quest/home.webp']],
+  },
+  overdrive: {
+    chapter: 'candy',
+    name: 'DC Overdrive',
+    files: [['Drag to explore the cover', 'assets/folio/overdrive/cover.webp']],
+  },
+  marketplace: {
+    chapter: 'candy',
+    name: 'Candy.com',
+    phoneFiles: [
+      ['Mobile navigation', 'assets/video/candy/mobile-nav.mp4', 'assets/folio/candy/mobile-nav.webp'],
+      checkout,
+    ],
+    files: [['Website redesign', work + 'candy/home.webp'], checkout],
+  },
+  lift: {
+    chapter: 'agency',
+    name: 'AMC · Story Sync',
+    files: [['The Walking Dead', 'assets/video/story-sync.mp4', 'assets/folio/sync.webp']],
+  },
+}
+const aliases = {
+  'candy-game': ['dynasty'],
+  'candy-reader': ['overdrive'],
+  'candy-palm-quest': ['palm-quest'],
+  'candy-marketplace': ['marketplace'],
+  'candy-checkout': ['marketplace', 1],
+  'woodies-film': ['origin'],
+  'woodies-3d': ['woodies'],
+  avatar: ['woodies'],
+  wondermist: ['woodies'],
+  cards: ['woodies'],
+  studio: ['pendium'],
+  apps: ['pendium'],
+  treetop: ['pendium'],
+  arcade: ['pendium'],
+  attendance: ['homebase', 1],
+  'work-assistant': ['homebase'],
+  'work-homebase': ['homebase'],
+  'roblox-submit': ['roblox'],
+  tenup: ['dmv'],
+  interplay: ['art'],
+  liftux: ['lift'],
+}
+const front = $('#front')
+const stack = $('#stack')
+const peeks = document.querySelectorAll('.peek')
+const thumbnails = $('#thumbnails')
+const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+describe(today)
+let items = []
+let current = 0
+
+const device = $('#device')
+const backToSite = $('#back-to-site')
+function stopTrailer() {
+  const trailer = front.querySelector(':scope > video')
+  if (!trailer) return
+  trailer.pause()
+  trailer.remove()
+  dialog.removeAttribute('data-trailer')
+  device.hidden = false
+  backToSite.hidden = true
+}
+function returnToSite() {
+  stopTrailer()
+  $('#file').textContent = items[current].label
+  content.querySelector('.dynasty-play')?.focus({ preventScroll: true })
+}
+backToSite.onclick = returnToSite
+function stopMedia() {
+  stopTrailer()
+  woodie.stop()
+  overdrive.stop()
+  palm.stop()
+  content.querySelector('video')?.pause()
+  content.replaceChildren()
+}
+function setDevice(phone) {
+  dialog.toggleAttribute('data-phone', phone)
+  device.setAttribute('aria-label', phone ? 'Switch to desktop view' : 'Switch to phone view')
+  device.title = device.getAttribute('aria-label')
+}
+device.onclick = () => {
+  const item = items[current]
+  const phone = !dialog.hasAttribute('data-phone')
+  setDevice(phone)
+  resetZoom()
+  content.scrollTo(0, 0)
+  content.querySelector('img').src = phone ? projects[item.id].phone : item.src
+}
+function showMedia(item) {
+  stopMedia()
+  resetZoom()
+  // Pick a framing once per viewing so rotating the device never restarts playback.
+  const { id, name, label } = item
+  const portrait = projects[id].portrait
+  const usePortrait = !!portrait && matchMedia('(orientation: portrait)').matches
+  const { src, poster } = usePortrait ? portrait : item
+  dialog.toggleAttribute('data-portrait', usePortrait)
+  content.removeAttribute('tabindex')
+  device.hidden = !projects[id].phone
+  const phone = !device.hidden && matchMedia('(max-width: 640px) and (orientation: portrait)').matches
+  setDevice(phone)
+  const demos = { woodies: woodie, overdrive, 'palm-quest': palm }
+  if (demos[id]) {
+    zoom.hidden = true
+    return demos[id].show(content, src)
+  }
+  const media = document.createElement(poster ? 'video' : 'img')
+  media.src = phone ? projects[id].phone : src
+  zoom.hidden = !!poster || id === 'dynasty'
+  if (poster) {
+    if (id === 'homebase' || id === 'roblox' || id === 'marketplace') {
+      media.muted = true
+      media.defaultMuted = true
+    }
+    media.autoplay = id === 'pendium' || media.muted
+    media.poster = poster
+    media.controls = true
+    media.playsInline = true
+    media.setAttribute('aria-label', name + ' · ' + label)
+  } else {
+    media.alt = name + ' · ' + label
+    media.draggable = false
+    media.onclick = () => zoom.click()
+  }
+  if (id === 'dmv')
+    media.alt = 'California DMV’s 2020 homepage with the Golden Gate Bridge and links to online services'
+  content.append(media)
+  if (id === 'dynasty') {
+    content.tabIndex = 0
+    media.onclick = null
+    media.alt = 'MLB Dynasty pre-registration website, deck builder, player cards and pack designs'
+    const play = document.createElement('button')
+    play.className = 'dynasty-play'
+    play.setAttribute('aria-label', 'Play the MLB Dynasty trailer')
+    play.onclick = () => {
+      const trailer = document.createElement('video')
+      trailer.src = 'assets/video/candy/dynasty-teaser.mp4'
+      trailer.controls = trailer.playsInline = true
+      trailer.setAttribute('aria-label', 'MLB Dynasty trailer')
+      trailer.onended = returnToSite
+      dialog.setAttribute('data-trailer', '')
+      $('#file').textContent = 'Trailer'
+      device.hidden = true
+      backToSite.hidden = false
+      front.append(trailer)
+      trailer.focus({ preventScroll: true })
+      trailer.play().catch(() => {})
+    }
+    content.append(play)
+  }
+  content.scrollTo(0, 0)
+  if (poster) {
+    media.play().catch((error) => {
+      // Opening a direct link can require a gesture before sound is allowed.
+      if (id !== 'pendium' || error.name !== 'NotAllowedError' || !media.isConnected) return
+      media.muted = true
+      media.play().catch(() => {}) // Native controls remain available.
+    })
+  }
+}
+
+function showProject(id, index = 0) {
+  dialog.classList.remove('closing')
+  const { name, files: desktop, phoneFiles } = projects[id]
+  const mobile = !!phoneFiles && matchMedia('(max-aspect-ratio: 4/5)').matches
+  dialog.toggleAttribute('data-mobile-files', mobile)
+  const files = mobile ? phoneFiles : desktop
+  items = files.map(([label, src, poster]) => ({ id, name, label, src, poster, preview: poster || src }))
+  tools.hidden = items.length < 2
+  thumbnails.replaceChildren()
+  if (!tools.hidden) {
+    items.forEach(({ label, preview }, i) => {
+      const button = document.createElement('button')
+      button.title = label
+      const img = new Image()
+      img.alt = label
+      img.src = preview
+      button.append(img)
+      button.onclick = () => {
+        if (i !== current) showFile(i, Math.sign(i - current))
+      }
+      thumbnails.append(button)
+    })
+  }
+  showFile(index)
+  if (!dialog.open) {
+    dialog.showModal()
+    unfold()
+  }
+}
+
+function showFile(index, direction = 0) {
+  if (dialog.classList.contains('closing')) return
+  finishUnfold()
+  finishTurn()
+  const animate = direction && !reduced.matches
+  const previous = content.firstElementChild
+  const origin = animate && getComputedStyle(cardAt(direction)).transform
+  current = index
+  const item = items[current]
+  dialog.dataset.project = item.id
+  dialog.dataset.index = index
+  $('#project').textContent = item.name
+  $('#file').textContent = item.label
+  $('a.external').hidden = item.id !== 'pendium'
+  Array.from(thumbnails.children).forEach((button, i) => {
+    button.setAttribute('aria-pressed', i === current)
+  })
+
+  // Back cards use the adjacent artwork or video poster. Only the top card plays.
+  peeks.forEach((peek, i) => {
+    const step = i ? 1 : -1
+    peek.hidden = items.length === 1 || (items.length === 2 && i === current)
+    if (peek.hidden) return
+    const adjacent = items[(current + step + items.length) % items.length]
+    peek.firstElementChild.src = adjacent.preview
+    peek.setAttribute('aria-label', 'Show ' + adjacent.label)
+    peek.onclick = () => turn(step)
+  })
+  showMedia(item)
+  if (animate) shuffleCards(previous, origin, direction)
+  front.style.removeProperty('transform')
+}
+
+function cardAt(side) {
+  return items.length === 2 ? $('.peek:not([hidden])') : peeks[side === 1 ? 1 : 0]
+}
+
+let turns = []
+function finishTurn() {
+  for (const animation of turns) animation.cancel()
+  turns = []
+  stack.querySelector('.departing')?.remove()
+}
+
+function shuffleCards(previous, origin, direction) {
+  // Keep the departing video on its last frame until it reaches the back.
+  const old = document.createElement('div')
+  old.className = 'departing'
+  old.setAttribute('aria-hidden', 'true')
+  if (previous.matches('video')) previous.controls = false
+  old.append(previous)
+  stack.append(old)
+
+  const destination = cardAt(-direction)
+  const end = getComputedStyle(destination).transform
+  const lift = 'cubic-bezier(.32, 0, .46, 1)'
+  const settle = 'cubic-bezier(.26, .68, .22, 1)'
+  // Exchange depth when the edges clear each other. Mirror the path when turning back.
+  const arc = (side) =>
+    `translate(${side * 43}%, -5%) rotate(${side * 5}deg) rotateY(${side * 33}deg) scale(.9)`
+  const animate = (node, frames) => node.animate(frames, { duration: 470 })
+  turns = [
+    animate(old, [
+      { transform: front.style.transform || 'none', zIndex: 2, easing: lift },
+      { transform: arc(-direction), offset: 0.4, zIndex: 2, easing: settle },
+      { offset: 0.41, zIndex: 0, easing: settle },
+      { transform: end, offset: 0.9, opacity: 1 },
+      { transform: end, opacity: 0, zIndex: 0 },
+    ]),
+    animate(front, [
+      { transform: origin, easing: lift },
+      { transform: arc(direction), offset: 0.4, easing: settle },
+      { transform: 'none' },
+    ]),
+    animate(destination, [{ opacity: 0 }, { opacity: 0, offset: 0.8 }, { opacity: 1 }]),
+  ]
+  turns[0].onfinish = () => {
+    old.remove()
+    if (turns[0]?.playState === 'finished') turns = []
+  }
+}
+
+function turn(step) {
+  if (items.length > 1) showFile((current + step + items.length) % items.length, step)
+}
+$('#prev').onclick = () => turn(-1)
+$('#next').onclick = () => turn(1)
+dialog.onkeydown = (event) => {
+  if (items.length < 2 || event.target.matches('video') || event.altKey || event.metaKey || event.ctrlKey)
+    return
+  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    event.preventDefault()
+    turn(event.key === 'ArrowLeft' ? -1 : 1)
+  }
+}
+
+// Leave taps, zoomed image panning and the native video scrubber alone.
+let swipe
+content.onpointerdown = (e) => {
+  if (
+    unfolding.length ||
+    !e.isPrimary ||
+    e.button ||
+    items.length < 2 ||
+    content.classList.contains('magnified')
+  )
+    return
+  if (e.target.matches('video')) {
+    const { top, bottom } = content.getBoundingClientRect()
+    if (e.clientY < top + 42 || e.clientY > bottom - 56) return
+  }
+  finishTurn()
+  swipe = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0 }
+}
+content.onpointermove = (e) => {
+  if (swipe?.id !== e.pointerId) return
+  if (!e.buttons) {
+    swipe = null
+    front.style.removeProperty('transform')
+    return
+  }
+  const dx = e.clientX - swipe.x
+  if (!content.hasPointerCapture(e.pointerId)) {
+    if (Math.abs(dx) < 8 || Math.abs(e.clientY - swipe.y) > Math.abs(dx)) return
+    content.setPointerCapture(e.pointerId)
+  }
+  swipe.dx = dx
+  if (!reduced.matches) {
+    const distance = Math.min(0.36, Math.max(-0.36, dx / front.offsetWidth))
+    front.style.transform = 'translateX(' + distance * 70 + '%) rotate(' + distance * 13 + 'deg)'
+  }
+}
+content.onpointerup = content.onpointercancel = (e) => {
+  if (swipe?.id !== e.pointerId) return
+  const { dx } = swipe
+  swipe = null
+  const transform = front.style.transform
+  if (e.type === 'pointerup' && Math.abs(dx) > Math.min(76, front.offsetWidth * 0.13)) {
+    turn(dx < 0 ? 1 : -1)
+  } else if (transform) {
+    front.style.removeProperty('transform')
+    front.animate([{ transform }, { transform: 'none' }], { duration: 180, easing: 'ease-out' })
+  }
+}
+
+function resetZoom() {
+  content.classList.remove('magnified')
+  zoom.setAttribute('aria-label', 'Zoom in')
+}
+zoom.onclick = () => {
+  if (content.classList.contains('magnified')) return resetZoom()
+  content.classList.add('magnified')
+  zoom.setAttribute('aria-label', 'Fit to window')
+  if (dialog.dataset.project === 'dmv') content.scrollTo(0, 0)
+  else
+    content.scrollTo(
+      (content.scrollWidth - content.clientWidth) / 2,
+      (content.scrollHeight - content.clientHeight) / 2,
+    )
+}
+// Use the live bounds on each trip. A uniform zoom preserves the media's
+// aspect ratio while the rounded crop unfolds from the shape of the label.
+let unfolding = []
+function finishUnfold() {
+  for (const animation of unfolding) animation.cancel()
+  unfolding = []
+}
+function unfold(closing = false) {
+  finishUnfold()
+  const link = document.querySelector('.work-pair:not([hidden]) a[href="#' + dialog.dataset.project + '"]')
+  if (!link || reduced.matches) return
+  const label = link.getBoundingClientRect()
+  const panels = content.querySelectorAll('.woodie > div')
+  const card = front.getBoundingClientRect()
+  if (!label.width || !card.width) return
+  const scale = label.width / card.width
+  const x = label.left + label.width / 2 - card.left - card.width / 2
+  const y = label.top + label.height / 2 - card.top - card.height / 2
+  const height = label.height / scale
+  const inset = Math.max(0, (card.height - height) / 2)
+  const timing = {
+    duration: closing ? 310 : 520,
+    direction: closing ? 'reverse' : 'normal',
+    easing: closing ? 'cubic-bezier(.46,0,.81,.38)' : 'cubic-bezier(.18,.82,.24,1)',
+    fill: 'both',
+  }
+  const animate = (element, keyframes) => unfolding.push(element.animate(keyframes, timing))
+  if (panels.length) {
+    // Give both windows the same point of origin but distinct paths and timing.
+    panels.forEach((panel, index) => {
+      const bounds = panel.getBoundingClientRect()
+      const dx = label.left + label.width / 2 - bounds.left - bounds.width / 2
+      const dy = label.top + label.height / 2 - bounds.top - bounds.height / 2
+      const start = 'translate(' + dx + 'px,' + dy + 'px) scale(.19)'
+      animate(panel, [
+        { transform: start, opacity: 0, offset: 0 },
+        { transform: start, opacity: 0, offset: index * 0.19 },
+        { opacity: 1, offset: 0.58 },
+        { transform: 'none', opacity: 1 },
+      ])
+    })
+  } else {
+    animate(stack, [
+      { transform: 'translate(' + x + 'px,' + y + 'px) scale(' + scale + ')' },
+      { transform: 'translate(0,0) scale(1)' },
+    ])
+    animate(front, [
+      { clipPath: 'inset(' + inset + 'px 0px round ' + height / 2 + 'px)', backgroundColor: '#c2dfff50' },
+      { clipPath: 'inset(-6px -6px round 24px)', backgroundColor: '#070a12', offset: 0.92 },
+      { clipPath: 'inset(-90px -90px round 24px)', backgroundColor: '#070a12' },
+    ])
+    animate(content, [
+      { opacity: 0 },
+      { opacity: 0, offset: 0.15 },
+      { opacity: 1, offset: 0.87 },
+      { opacity: 1 },
+    ])
+    for (const peek of peeks) {
+      if (!peek.hidden) animate(peek, [{ opacity: 0 }, { opacity: 0, offset: 0.77 }, { opacity: 1 }])
+    }
+  }
+  const motion = unfolding[0]
+  motion.onfinish = () => {
+    if (motion !== unfolding[0]) return
+    finishUnfold()
+    if (closing) dialog.close()
+  }
+  return motion
+}
+
+function closeProject() {
+  if (!dialog.open || dialog.classList.contains('closing')) return
+  dialog.classList.add('closing')
+  front.querySelector('video')?.pause()
+  woodie.stop()
+  finishTurn()
+  // Reverse in place if dismissal interrupts the expansion.
+  if (unfolding.length && !reduced.matches) {
+    for (const animation of unfolding) animation.updatePlaybackRate(-1.65)
+    unfolding[0].onfinish = () => dialog.close()
+  } else if (!unfold(true)) dialog.close()
+}
+$('#close').onclick = closeProject
+dialog.oncancel = (e) => {
+  e.preventDefault()
+  if (dialog.hasAttribute('data-trailer')) return returnToSite()
+  closeProject()
+}
+dialog.onclick = (e) => {
+  if (e.target === dialog || (dialog.dataset.project === 'woodies' && e.target === content)) closeProject()
+}
+dialog.onclose = () => {
+  if (dialog.open) return
+  finishUnfold()
+  dialog.classList.remove('closing')
+  finishTurn()
+  swipe = null
+  front.style.removeProperty('transform')
+  stopMedia()
+  if (!$('#terminal').hidden) {
+    history.replaceState(null, '', '#terminal')
+    run(true)
+  }
+}
+function endIntro() {
+  clearTimeout(introTimer)
+  const terminal = $('#terminal')
+  terminal.classList.remove('loading')
+  terminal.classList.add('ready')
+  $('#sky').inert = false
+  $('#startup').hidden = true
+  $('#later').hidden = true
+  select(today)
+  describe(today)
+  if (!$('#terminal').hidden) $('#orbit').focus({ preventScroll: true, focusVisible: false })
+}
+function beginIntro() {
+  const terminal = $('#terminal')
+  terminal.classList.remove('ready')
+  terminal.classList.add('loading')
+  $('#sky').inert = true
+  $('#startup').hidden = false
+  $('#status').textContent = 'Loading 20 years of work'
+  select(0, true)
+  $('#skip').focus({ preventScroll: true })
+  introTimer = setTimeout(() => {
+    select(today)
+    memories[today].hidden = true
+    $('#later').hidden = false
+    $('#status').textContent = 'One ring for each chapter'
+    introTimer = setTimeout(endIntro, 2700)
+  }, 2950)
+}
+$('#skip').onclick = endIntro
+document.addEventListener('keydown', (event) => {
+  if (!$('#startup').hidden && ['Escape', 'Enter', ' '].includes(event.key)) {
+    event.preventDefault()
+    endIntro()
+  }
+})
+function route() {
+  if (!$('#startup').hidden) endIntro()
+  const hash = location.hash.slice(1)
+  const [id, index] = Object.hasOwn(aliases, hash) ? aliases[hash] : [hash]
+  const on = !!id && id !== 'top'
+  const project = Object.hasOwn(projects, id)
+  $('#machine').hidden = on
+  $('#terminal').hidden = !on
+  if (hash === 'terminal' && $('#terminal').hasAttribute('data-intro')) {
+    $('#terminal').removeAttribute('data-intro')
+    beginIntro()
+  }
+  run(on && !project)
+  if (!on) select(today)
+  const target = project ? projects[id].chapter || id : id
+  const chapter = moments.findIndex((button) => button.dataset.project === target)
+  if (chapter >= 0 || project) select(chapter < 0 ? today : chapter)
+  if (project) showProject(id, index)
+  else if (dialog.open) dialog.close()
+}
+window.addEventListener('hashchange', route)
+for (const a of document.querySelectorAll('footer a')) {
+  a.setAttribute('aria-haspopup', 'dialog')
+  a.onclick = (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
+    e.preventDefault()
+    history.replaceState(null, '', a.hash)
+    route()
+  }
+}
+route()
