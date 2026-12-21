@@ -221,7 +221,10 @@ function createOrbit(canvas, describe, present) {
     if (!bitmap) return
     pixels.fill(0)
     depth.fill(-10)
-    const pitch = tilt + 0.035 * sin(clock * 0.55)
+    // Open the orbit around the stage so dust clears the actors' faces.
+    const agency = visible === 1
+    const stage = agency || visible === 0 ? cos(PI * turn) ** 2 : 0
+    const pitch = tilt + 0.035 * sin(clock * 0.55) + stage * 0.49
     const c = cos(camera),
       s = sin(camera),
       p = sin(pitch),
@@ -320,9 +323,10 @@ function createOrbit(canvas, describe, present) {
     if (visible !== present) {
       const arden = visible === 2
       const motion = visible === 3 ? spin * tau * 1.75 : (arden ? 0.14 : 0.24) * sin(clock * 0.72)
-      const angle = (arden ? -0.095 : -0.35) + yaw + motion + twist * 1.32
+      const angle = (agency ? -0.09 : arden ? -0.095 : visible === 0 ? -0.18 : -0.35) + yaw + motion + twist * 1.32
       const hover = arden ? r * (0.18 + 0.045 * sin(clock * 1.48)) : 0
-      drawMemory(visible, angle, cx, cy - hover, r / 16, fragment)
+      const view = agency ? 0.09 + 0.025 * sin(clock * 0.62) : visible === 0 ? 0.19 : 0.24
+      drawMemory(visible, angle, cx, cy - hover, r / 16, fragment, view, { width: w, height: h }, clock)
     } else {
       const n = Math.floor(r)
       for (let j = -n; j <= n; j++) {

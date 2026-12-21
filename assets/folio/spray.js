@@ -1,4 +1,4 @@
-// The idle compass hands its dial to a sequence of engraved plates.
+// The idle compass hands its dial to a sequence of particle sculptures.
 ;(() => {
   const screen = document.querySelector('#machine')
   const boot = document.querySelector('#boot')
@@ -6,7 +6,7 @@
   const ink = document.querySelector('#ink')
   const caption = document.querySelector('#prologue')
   const ctx = ink.getContext('2d')
-  const editions = createEditions(ctx, document.querySelector('#editions'), caption)
+  const editions = createEditions(ctx, caption)
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const { min, max, abs, cos, sin, sqrt, round, floor, PI } = Math
   const tau = PI * 2
@@ -179,8 +179,10 @@
   const jaws = [new Path2D('M0 495H526V1086H0Z'), new Path2D('M526 495H750V660H1448V1086H526Z')]
   const pin = new Path2D()
   pin.arc(526, 491, 52, 0, tau)
-  // The engraving only moves when the reader points at CW or the flight starts.
-  // Repaint its canvas only then, not on every frame of the idle loop.
+  // At rest both needles touch the dial. Solve for the angle of the
+  // engraved arm (374 across, 542 down) and keep the hinge centred.
+  const dialRatio = 1.074
+  const restAngle = Math.asin((374 * dialRatio) / Math.hypot(374, 542)) - Math.atan2(374, 542)
   let drawn = ''
   function compass(t, power) {
     if (!power || !print.naturalWidth) {
@@ -191,8 +193,9 @@
     if (t || !drawn) tool.style.opacity = power
     const unit = radius / 374
     const lift = ease(t, 0.32, 1.45)
-    const stance = 0.05 + 0.21 * ease(w / h, 0.5, 0.94)
-    const angle = (stance + 0.04 * focus + 0.062 * ease(t, 0, 0.58)) * (1 - lift)
+    const extended = 0.09 + 0.21 * ease(w / h, 0.5, 0.94)
+    const stance = restAngle + (extended - restAngle) * focus
+    const angle = (stance + 0.062 * ease(t, 0, 0.58)) * (1 - lift)
     const tip = 374 * cos(angle) + 542 * sin(angle)
     const pivot = -(542 * cos(angle) - 374 * sin(angle)) - lift * 1600
     const pose = [angle.toFixed(5), lift.toFixed(5), tool.width, tool.height, w, h].join()
@@ -405,7 +408,7 @@
     const printPower = 1 - ease(elapsed, 0.32, 1.48)
     const fade = 1 - ease(elapsed, 0.24, 1.52)
     rays(printPower * 0.8)
-    dial(radius * (1.074 + orbit * 0.61), -clock * 0.024 - t * 0.27, (1 + 0.32 * focus + energy * 0.6) * fade)
+    dial(radius * (dialRatio + orbit * 0.61), -clock * 0.024 - t * 0.27, (1 + 0.32 * focus + energy * 0.6) * fade)
     const progress = reduced.matches ? 1 : min(1, clock / 2.15)
     const etched = 1 - ease(elapsed, 0.14, 1.02)
     if (etched) {
@@ -433,9 +436,10 @@
     if (!bitmap) resize()
     // Keep the instrument moving continuously through ignition.
     if (!reduced.matches) clock += dt
-    if (!running && !reduced.matches) {
-      const lit = boot.matches(':hover, :focus-visible')
-      focus += ((lit ? 1 : 0) - focus) * (1 - Math.exp(-dt * 6))
+    if (!reduced.matches && (!running || now - start < 1520)) {
+      const target = running || boot.matches(':hover, :focus-visible') ? 1 : 0
+      focus += (target - focus) * (1 - Math.exp(-dt * 6))
+      if (abs(target - focus) < 0.001) focus = target
     }
     const seconds = running ? max(0, (now - start) / 1000) : 0
     if (running) ctx.clearRect(0, 0, w, h)

@@ -23,27 +23,24 @@
     <!-- Only what the landing screen and the timeline need. The project windows'
          code and Arden's 3D head load on demand (see loadViewer and loadArden). -->
     <link rel="preload" href="assets/fonts/shoulders.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="assets/folio/site.css?v=editions1" />
-    <script defer src="assets/folio/memories.js?v=story1"></script>
-    <script defer src="assets/folio/orbit.js?v=bands1"></script>
+    <link rel="stylesheet" href="assets/folio/site.css?v=compass3" />
+    <script defer src="assets/folio/memories.js?v=notes2"></script>
+    <script defer src="assets/folio/orbit.js?v=notes2"></script>
     <script defer src="assets/folio/machine-audio.js?v=editions1"></script>
-    <script defer src="assets/folio/site.js?v=editions1"></script>
-    <script defer src="assets/folio/marks.js"></script>
-    <script defer src="assets/folio/editions.js?v=editions1"></script>
-    <script defer src="assets/folio/spray.js?v=editions1"></script>
+    <script defer src="assets/folio/site.js?v=rings2"></script>
+    <script defer src="assets/folio/marks.js?v=notes2"></script>
+    <script defer src="assets/folio/editions.js?v=web2"></script>
+    <script defer src="assets/folio/spray.js?v=compass3"></script>
   </head>
   <body>
     <div id="machine">
       <canvas id="ink" aria-hidden="true"></canvas>
-      <img id="editions" src="assets/folio/editions.webp" alt="" decoding="async" hidden />
       <img id="plate" src="assets/folio/compass.webp" fetchpriority="high" alt="" hidden />
       <canvas id="dividers" aria-hidden="true"></canvas>
-      <a id="boot" href="#terminal" aria-label="Enter Chris Wallace’s portfolio" aria-keyshortcuts="Enter" title="Enter">
-        <img class="seal" src="assets/folio/seal.svg" alt="" width="52" height="68" />
-      </a>
+      <a id="boot" href="#terminal" aria-label="Enter Chris Wallace’s portfolio" aria-keyshortcuts="Enter"></a>
     </div>
     <p id="prologue" aria-live="polite" aria-atomic="true" hidden>
-      <span class="era"></span>
+      <span class="era"><span class="period"></span>·<span class="era-name"></span></span>
       <span class="line"></span>
     </p>
     <button id="skip-flight" aria-keyshortcuts="Escape" hidden>Skip intro ↗</button>
@@ -93,13 +90,12 @@
       </section>
       <footer>
         <div id="story" aria-live="polite" aria-atomic="true">
-          <p hidden><span>At 19, I was diagnosed with cancer.</span><br /><span>I dropped out of college.</span><small>I built websites to support my family.</small></p>
-          <p hidden><span>As a design executive, I led a team of 25.</span><br /><span>We built products for tech and publishing.</span></p>
-          <p hidden><span>I led the team that made 9,739 Woodies.</span><br /><span>Their sale helped plant a million trees.</span></p>
-          <p hidden><span>At Candy Digital, I built two apps</span><br /><span>and redesigned the site and checkout.</span></p>
-          <p hidden><span>I designed the flow for submitting</span><br /><span>avatar bundles in Roblox Studio.</span></p>
-          <p id="later" hidden><span>Today I’m a husband and dad of three.</span></p>
-          <p><span>I design AI tools for small businesses.</span><br /><span>After hours, I build my own apps and games.</span></p>
+          <button data-note="note-first" aria-haspopup="dialog" aria-controls="note" hidden><span>I designed websites in Photoshop</span><br /><span>and built them in Macromedia Dreamweaver.</span></button>
+          <button data-note="note-agency" aria-haspopup="dialog" aria-controls="note" hidden><span>As a design executive, I led a team of 25.</span><br /><span>We built products for tech and publishing.</span></button>
+          <button data-note="note-woodies" aria-haspopup="dialog" aria-controls="note" hidden><span>I led the team that made 9,739 Woodies.</span><br /><span>Their sale helped plant a million trees.</span></button>
+          <button data-note="note-candy" aria-haspopup="dialog" aria-controls="note" hidden><span>At Candy Digital, I built two apps</span><br /><span>and redesigned the site and checkout.</span></button>
+          <button data-note="note-roblox" aria-haspopup="dialog" aria-controls="note" hidden><span>I designed the flow for submitting</span><br /><span>avatar bundles in Roblox Studio.</span></button>
+          <button data-note="note-now" aria-haspopup="dialog" aria-controls="note"><span>I design AI tools for small businesses.</span><br /><span>After hours, I build my own apps and games.</span></button>
         </div>
         <nav id="timeline" aria-label="My design history">
           <button><span>At 19</span></button>
@@ -175,6 +171,41 @@
           >
         </nav>
       </footer>
+      <dialog id="note" aria-labelledby="note-title">
+        <button id="dismiss-note" class="glass" autofocus aria-label="Close story">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path d="M5 5l14 14M19 5 5 19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+        </button>
+        <article>
+          <div id="note-chapter"></div>
+          <h2 id="note-title"></h2>
+          <div id="note-first" hidden>
+            <p>At 19, I was diagnosed with cancer and dropped out of college. Building websites became a way to support my family.</p>
+            <p>I’d lay out a whole page in Photoshop, slice the artwork into pieces, then put it back together in Dreamweaver. That’s how I learned both sides of making a website.</p>
+          </div>
+          <div id="note-agency" hidden>
+            <p>At Lift UX, we built a second screen for <em>The Walking Dead</em>. Fans could vote in polls on AMC Story Sync as an episode unfolded on TV.</p>
+            <p>At 10up, the challenge was getting people through the California DMV website and on with their day. The redesigned site had 34 million views in its first week.</p>
+          </div>
+          <div id="note-woodies" hidden>
+            <p>Woodie #1188 is one face in a forest of characters. You can turn the 3D model around here and see the details from every angle.</p>
+            <p>We also worked with Woodblock on <em>Origin</em>, a short film that gave those characters a world to live in.</p>
+          </div>
+          <div id="note-candy" hidden>
+            <p>I built Palm Quest and DC Overdrive. One takes you into a temple. The other lets you look beneath the artwork of a comic.</p>
+            <p>I also designed the MLB Dynasty launch site and worked on the other side of collecting, from browsing Candy.com to checking out.</p>
+          </div>
+          <div id="note-roblox" hidden>
+            <p>In Studio, a creator can see an avatar as a whole. Submitting it means checking the individual pieces that make up the bundle.</p>
+            <p>Look at the corners of the thumbnails in the prototype. A checkmark stays with each piece, so you can scan the grid to see what’s ready.</p>
+          </div>
+          <div id="note-now" hidden>
+            <p>At Homebase, I design an assistant for the moments that interrupt a manager’s day. Someone calls out. Who can cover the shift?</p>
+            <p>I’m also a husband and dad of three. Pendium is my independent studio, where I get to take an idea all the way from a sketch to an app or a game.</p>
+          </div>
+        </article>
+      </dialog>
       <dialog id="inspector" aria-labelledby="filename">
         <button id="close" aria-label="Close window" autofocus>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" /></svg>

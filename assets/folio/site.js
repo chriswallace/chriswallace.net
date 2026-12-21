@@ -21,7 +21,7 @@ updateSound()
 const story = $('#story')
 const timeline = $('#timeline')
 const moments = Array.from(timeline.children)
-const memories = Array.from(document.querySelectorAll('#story p:not(#later)'))
+const memories = Array.from(document.querySelectorAll('#story > button'))
 const today = moments.length - 1
 const chapterPairs = document.querySelectorAll('.work-pair[data-chapter]')
 moments.forEach((button, i) => button.style.setProperty('--i', i))
@@ -90,6 +90,7 @@ function describe(index, direction = index < shown ? -1 : 1) {
     if (copy === next || copy.hidden) continue
     if (animate && !copy.classList.contains('leaving')) {
       copy.classList.add('leaving')
+      copy.inert = true
       copy.setAttribute('aria-hidden', 'true')
     } else {
       copy.classList.remove('leaving')
@@ -103,6 +104,7 @@ function describe(index, direction = index < shown ? -1 : 1) {
     next.removeAttribute('aria-hidden')
     next.hidden = true
   }
+  next.inert = false
   if (next.hidden) {
     next.hidden = false
   }
@@ -144,6 +146,65 @@ moments.forEach((button, i) => {
 })
 
 const dialog = $('#inspector')
+// The selected caption becomes the title of its own page. Measure both
+// positions after layout so the motion still connects on a narrow screen.
+const note = $('#note')
+const noteTitle = $('#note-title')
+let noteFlight
+function openNote(button) {
+  if (note.open || button !== memories[shown] || terminal.classList.contains('loading')) return
+  const source = button.getBoundingClientRect()
+  for (const page of note.querySelectorAll('article > div[id^="note-"]:not(#note-chapter)')) {
+    page.hidden = page.id !== button.dataset.note
+  }
+  $('#note-chapter').textContent = moments[shown].textContent
+  noteTitle.replaceChildren(...Array.from(button.children, (child) => child.cloneNode(true)))
+  noteTitle.querySelector('.read-more').remove()
+  run(false)
+  note.showModal()
+  note.scrollTop = 0
+  if (reduced.matches) return
+  const target = noteTitle.getBoundingClientRect()
+  const dy = source.top + source.height / 2 - target.top - target.height / 2
+  const ratio = parseFloat(getComputedStyle(button).fontSize) / parseFloat(getComputedStyle(noteTitle).fontSize)
+  noteFlight = noteTitle.animate(
+    [{ transform: `translateY(${dy}px) scale(${ratio})` }, { transform: 'none' }],
+    { duration: 480, easing: 'cubic-bezier(.2,.78,.22,1)', fill: 'both' },
+  )
+}
+function closeNote() {
+  if (!note.open || note.classList.contains('closing')) return
+  if (reduced.matches || !noteFlight?.currentTime) return note.close()
+  note.classList.add('closing')
+  // Restart even if the entrance has already finished. Keep the current
+  // playhead when the reader dismisses the story partway through.
+  noteFlight.onfinish = () => note.close()
+  noteFlight.playbackRate = -1.6
+  noteFlight.play()
+}
+note.onclose = () => {
+  if (note.open) return
+  noteFlight?.cancel()
+  noteFlight = null
+  note.classList.remove('closing')
+  if (!terminal.hidden && !dialog.open && !Object.hasOwn(projects, location.hash.slice(1))) {
+    run(true)
+    if (document.activeElement === document.body) memories[shown].focus({ preventScroll: true })
+  }
+}
+note.oncancel = (event) => {
+  event.preventDefault()
+  closeNote()
+}
+note.onclick = closeNote
+for (const button of memories) {
+  const more = document.createElement('span')
+  more.className = 'read-more'
+  more.textContent = 'Read more'
+  button.lastElementChild.append(' ', more)
+  button.onclick = () => openNote(button)
+}
+
 const content = $('#content')
 const tools = $('#tools')
 const zoom = $('#scale')
@@ -769,7 +830,6 @@ function beginIntro() {
   $('#startup').hidden = false
   buildTo(today, true)
   memories[today].hidden = true
-  $('#later').hidden = false
   count(2.6, 0.35)
   $('#skip').focus({ preventScroll: true })
   introTimer = setTimeout(endIntro, 2900)
@@ -808,6 +868,7 @@ resetButton.onclick = (event) => {
   }
 }
 function route() {
+  if (note.open) note.close()
   const rebooting = !!powerDown
   powerDown?.cancel()
   powerDown = null
