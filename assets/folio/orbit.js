@@ -217,21 +217,29 @@ function createOrbit(canvas, describe, present) {
     depth = new Float32Array(w * h)
     render()
   }
-  // During entry the compass drives both canvases on one clock. The planet
+  // In both directions the compass drives both canvases on one clock. The planet
   // starts inside its engraving and comes to rest in the live chapter frame.
   let flight = null
   const silver = [0, 32, 68, 106, 140, 169, 193]
   const developing = new Uint32Array(7)
-  function approach(travel, blue, reveal, dt, engraving) {
+  function approach({ travel, blue, reveal, ringFade, dt, engraving }) {
     const first = !flight
-    if (first) {
+    if (first && active) {
+      // Take over from the live orbit without resetting the current chapter,
+      // even if the user reboots mid-turn.
+      dt = min(dt, (performance.now() - last) / 1000)
+      active = false
+      pointer = null
+      schedule()
+    } else if (first) {
       prepare()
       turn = build = 1
       visible = chapter
       rings = chapter + 1
       burst = impulse = velocity = building = 0
     }
-    flight = { travel, reveal, engraving }
+    advance(dt, performance.now())
+    flight = { travel, ringFade, engraving }
     for (let i = 0; i < silver.length; i++) {
       const mix = (channel, paper) => Math.round(paper + (rgba[i * 4 + channel] - paper) * blue)
       const shade = silver[i]
@@ -240,10 +248,6 @@ function createOrbit(canvas, describe, present) {
     const ground = new Uint8Array(developing.buffer, 0, 3)
     sky.parentElement.style.setProperty('--ground', 'rgb(' + ground.join(' ') + ')')
     canvas.style.opacity = reveal
-    if (!paused) {
-      clock += dt
-      spin += dt * 0.017
-    }
     if (first) resize()
     else render()
     return flight
@@ -269,7 +273,7 @@ function createOrbit(canvas, describe, present) {
       flight.r = r * unit
     }
     const tones = flight ? developing : colors
-    const put = (x, y, z, value) => {
+    const put = (x, y, z, value, opacity = 1) => {
       x = Math.round(x)
       y = Math.round(y)
       if (x < 0 || x >= w || y < 0 || y >= h) return
@@ -277,7 +281,19 @@ function createOrbit(canvas, describe, present) {
       if (depth[i] > z) return
       depth[i] = z
       const tone = clamp(Math.floor(value * 6 + 0.9 - bayer[(x & 3) + (y & 3) * 4] / 16), 0, 6)
-      pixels[i] = tones[tone]
+      if (opacity === 1) {
+        pixels[i] = tones[tone]
+        return
+      }
+      // Blend with the surface already under the ring, including the lit planet.
+      const under = pixels[i] || tones[0]
+      const over = tones[tone]
+      for (let channel = 0; channel < 3; channel++) {
+        const before = (under >>> (channel * 8)) & 255
+        const after = (over >>> (channel * 8)) & 255
+        bitmap.data[4 * i + channel] = before + (after - before) * opacity
+      }
+      bitmap.data[4 * i + 3] = 255
     }
     // Sparse glints stay still while the orbital plane rotates.
     for (const star of stars) {
@@ -350,14 +366,15 @@ function createOrbit(canvas, describe, present) {
       )
     }
     // The compass divisions stay registered to the object as each impression scatters.
+    const ringFade = flight?.ringFade ?? 1
     const spindle = (1 - min(spread, 1)) * 0.45 * build ** 3
-    for (let i = 0; i < 192; i++) {
+    for (let i = 0; ringFade && i < 192; i++) {
       const a = (i * tau) / 192
       const dx = cos(a),
         dy = sin(a)
       const end = 1.29 + cos(8 * a) * 0.12 + (i % 2 ? 0 : 0.1)
       for (let j = r * 1.1; j < r * end; j++) {
-        put(cx + dx * j, cy + dy * j, -7, spindle * (i % 2 ? 0.45 : 0.75))
+        put(cx + dx * j, cy + dy * j, -7, spindle * (i % 2 ? 0.45 : 0.75), ringFade)
       }
     }
     if (visible !== present) {
@@ -389,12 +406,22 @@ function createOrbit(canvas, describe, present) {
         }
       }
     }
+    if (!ringFade) {
+      ctx.putImageData(bitmap, 0, 0)
+      return
+    }
+    // Each whole belt fades in place. Reading the same progress backwards
+    // on reboot makes the outermost visible belt the first to disappear.
+    const opacity = ringFade < 1 ? belts.map((_, index) => {
+      const t = clamp((ringFade - index * 0.11) / (1 - chapter * 0.11), 0, 1)
+      return t * t * (3 - 2 * t)
+    }) : null
     const ambient = 1 - 0.65 * emphasis.reduce((sum, weight) => sum + weight, 0)
     const sweep = direction * phase * (1 - 2 * turn) * 2.4
     const ringSpread = max(phase * 0.37, burst * 1.65)
     const ringHeight = max(phase * 0.74, burst) * r
     for (const point of dust) {
-      if (flight && point.kick > flight.reveal * flight.travel) continue
+      if (opacity && !opacity[point.belt]) continue
       const weight = emphasis[point.belt]
       // A future chapter materializes grain by grain before its ring is unlocked.
       if (point.belt + point.kick > rings && point.kick >= weight * weight) continue
@@ -416,9 +443,36 @@ function createOrbit(canvas, describe, present) {
       const edge = along > 0 ? clamp((across - core) / penumbra, 0, 1) : 1
       const sun = 0.15 + 0.85 * edge * edge * (3 - 2 * edge)
       const light = point.light * ambient + 0.68 * weight
-      put(px, py, z * q, sun * light)
+      put(px, py, z * q, sun * light, opacity ? opacity[point.belt] : 1)
     }
     ctx.putImageData(bitmap, 0, 0)
+  }
+  function advance(dt, now) {
+    if (!paused) {
+      turn = min(1, turn + dt / 0.86)
+      if (building) {
+        build = clamp(build + (building * dt) / (building > 0 ? 1.9 : 0.6), 0, 1)
+        if (build === 0) {
+          visible = chapter
+          building = 1
+        } else if (build === 1) building = 0
+      }
+      if (turn >= 0.5 && building >= 0) visible = chapter
+      rings += clamp(chapter + 1 - rings, -dt * growth, dt * growth)
+      if (abs(rings - chapter - 1) < 0.001) {
+        rings = chapter + 1
+        growth = 5
+      }
+      if (!pointer) yaw *= Math.exp(-3 * dt)
+      clock += dt
+      spin += dt * (0.017 + velocity)
+      velocity *= Math.exp(-3 * dt)
+      const target = pointer && !pointer.moved && now - pointer.start > 200 ? 1 : 0
+      impulse += (target - burst) * dt * 62
+      impulse *= Math.exp(-8 * dt)
+      burst = clamp(burst + impulse * dt, 0, 1.2)
+    }
+    updateLight(dt)
   }
   function tick(now) {
     frame = null
@@ -426,31 +480,7 @@ function createOrbit(canvas, describe, present) {
     if (now - last >= 1000 / 36) {
       const dt = min(0.065, (now - last) / 1000)
       last = now
-      if (!paused) {
-        turn = min(1, turn + dt / 0.86)
-        if (building) {
-          build = clamp(build + (building * dt) / (building > 0 ? 1.9 : 0.6), 0, 1)
-          if (build === 0) {
-            visible = chapter
-            building = 1
-          } else if (build === 1) building = 0
-        }
-        if (turn >= 0.5 && building >= 0) visible = chapter
-        rings += clamp(chapter + 1 - rings, -dt * growth, dt * growth)
-        if (abs(rings - chapter - 1) < 0.001) {
-          rings = chapter + 1
-          growth = 5
-        }
-        if (!pointer) yaw *= Math.exp(-3 * dt)
-        clock += dt
-        spin += dt * (0.017 + velocity)
-        velocity *= Math.exp(-3 * dt)
-        const target = pointer && !pointer.moved && now - pointer.start > 200 ? 1 : 0
-        impulse += (target - burst) * dt * 62
-        impulse *= Math.exp(-8 * dt)
-        burst = clamp(burst + impulse * dt, 0, 1.2)
-      }
-      updateLight(dt)
+      advance(dt, now)
       render()
     }
     if (!paused) frame = requestAnimationFrame(tick)

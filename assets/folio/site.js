@@ -850,38 +850,11 @@ document.addEventListener('keydown', (event) => {
     endIntro()
   }
 })
-// Prepare the paper behind the last scene while its light and sound fade out.
-let powerDown
-resetButton.onclick = (event) => {
-  if (reduced.matches || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
-  event.preventDefault()
-  if (powerDown) return
-  window.machineSound?.stop()
-  stopRipple()
-  run(false)
-  terminal.inert = true
-  machine.inert = true
-  machine.classList.add('returning')
-  machine.hidden = false
-  powerDown = terminal.animate(
-    [
-      { opacity: 1, filter: 'saturate(1)' },
-      { opacity: 0.77, filter: 'saturate(.09)', offset: 0.37 },
-      { opacity: 0, filter: 'saturate(0)' },
-    ],
-    { duration: 1550, easing: 'ease-in-out', fill: 'forwards' },
-  )
-  powerDown.onfinish = () => {
-    location.hash = 'top'
-  }
-}
 function route() {
   if (note.open) note.close()
   const arriving = terminal.classList.contains('approaching')
-  terminal.classList.remove('approaching')
-  const rebooting = !!powerDown
-  powerDown?.cancel()
-  powerDown = null
+  const rebooting = terminal.classList.contains('receding')
+  terminal.classList.remove('approaching', 'receding')
   terminal.inert = false
   machine.inert = false
   if (!$('#startup').hidden) endIntro()
@@ -906,7 +879,6 @@ function route() {
   if (arriving && hash === 'terminal') {
     terminal.classList.add('ready')
     $('#orbit').focus({ preventScroll: true, focusVisible: false })
-    lightRings()
   }
   if (!on) select(today)
   const target = project ? projects[id].chapter || id : id

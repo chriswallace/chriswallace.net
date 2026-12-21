@@ -80,7 +80,7 @@
       source.stop(at + length)
     }
 
-    function boot(elapsed, cues) {
+    function boot(elapsed, cues, returning) {
       const bus = audio.createGain()
       bus.connect(master)
       const start = audio.currentTime + 0.005
@@ -93,7 +93,16 @@
           setTimeout(() => bus.disconnect(), 60)
         },
       }
-      if (!cues) {
+      if (returning) {
+        // Let the air pass in the opposite direction, then seat the compass.
+        play(0.15, 150, 790, 0.09, 2.58, { attack: 1.37, q: 0.74, pan: -0.45, to: 0.58 })
+        play(0.57, 1160, 180, 0.12, 2.48, { attack: 1.49, q: 0.86, pan: 0.4, to: -0.54 })
+        play(1.12, 110, 55, 0.04, 1.96, { attack: 0.8 })
+        play(cues.end - 0.19, 1380, 750, 0.14, 0.075, { q: 1.6 })
+        play(cues.end - 0.19, 233, 120, 0.044, 0.13)
+        return score
+      }
+      if (cues.ringStart) {
         // A soft mechanical catch, then two passing washes resolving into the ambient fifth.
         play(0, 1860, 940, 0.23, 0.08, { q: 1.6 })
         play(0, 290, 156, 0.065, 0.14)
@@ -228,7 +237,7 @@
       session?.sync()
     },
   }
-  window.startBootAudio = (elapsed, cues) => session?.boot(elapsed, cues)
+  window.startBootAudio = (elapsed, cues, returning) => session?.boot(elapsed, cues, returning)
   window.playTimelineTick = (index) => {
     if (!paused && !covered && !document.hidden) session?.tick(index)
   }

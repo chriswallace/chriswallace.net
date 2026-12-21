@@ -136,6 +136,16 @@ body {
   opacity: 0;
   transition-duration: 2.6s;
 }
+#machine.diving.returning::after {
+  opacity: var(--texture, 0);
+  transition: none;
+}
+#terminal.receding {
+  background: var(--ground, rgb(var(--orbit-ink)));
+}
+#terminal.receding :is(header, footer) {
+  animation: develop-print 360ms ease-in-out reverse both;
+}
 #terminal.approaching {
   background: var(--ground, #1f2120);
 }
@@ -162,11 +172,6 @@ body {
 #ink,
 #dividers {
   animation: develop-print 1.45s var(--enter) backwards;
-}
-#machine.returning :is(#ink, #dividers) {
-  animation-delay: 0.88s;
-  animation-timing-function: ease-out;
-  animation-duration: 0.95s;
 }
 @keyframes develop-print {
   from {

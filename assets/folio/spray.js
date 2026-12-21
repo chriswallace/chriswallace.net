@@ -43,6 +43,7 @@
   let w, h, cx, cy, radius, scale, light, bitmap, pixels
   let frame,
     sound,
+    returning = false,
     running = false
   let seed = 19
   const rand = () => ((seed = Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
@@ -112,7 +113,7 @@
       }
   }
   function expose(lift, extent) {
-    const tones = running && !editions ? silver : ramp
+    const tones = running && (returning || !editions) ? silver : ramp
     // Only the print moves at rest. Leave the surrounding paper untouched.
     const left = max(0, floor(cx - extent * 2.78))
     const top = lift ? 0 : max(0, floor(cy - extent * 1.65))
@@ -429,13 +430,30 @@
     orbits(t, hole, orbit, energy, fade)
   }
 
-  const duration = 3.4
-  function dolly(seconds, dt) {
-    const travel = ease(seconds, 0, duration)
+  // Fade the bands during the second half of the move. Reversing this
+  // clock starts the pullback and the outer ring fade together.
+  const dollyCues = { ringStart: 1.65, end: 3.12 }
+  function dolly(elapsed, dt) {
+    // Reverse the camera, but let the orbit, hand and dust keep moving in time.
+    const { ringStart, end } = dollyCues
+    const seconds = returning ? max(0, end - elapsed) : elapsed
+    if (returning) {
+      focus = ease(seconds, 0, 1.52)
+      screen.style.setProperty('--texture', 0.7 * (1 - ease(seconds, 0, 2.6)))
+    }
+    const travel = ease(seconds, 0, end)
+    const ringFade = min(1, max(0, (seconds - ringStart) / (end - ringStart)))
     const reveal = ease(seconds, 0.12, 0.93)
     const base = min(h * 0.151, w * 0.267)
     const hole = base * 0.26
-    const globe = approach(travel, ease(seconds, 0.55, 3.12), reveal, dt, { y: cy / scale, r: hole / scale })
+    const globe = approach({
+      travel,
+      blue: ease(seconds, 0.55, end),
+      reveal,
+      ringFade,
+      dt,
+      engraving: { y: cy / scale, r: hole / scale },
+    })
     // The hand is nearest, followed by the dial, then the fine orbital paths.
     const handDepth = 1 - travel * 2.42
     radius = base / max(0.21, handDepth)
@@ -460,7 +478,7 @@
       orbits(0, hole, 0, travel, 1, travel)
       expose(true, base / max(0.1, dialDepth))
     }
-    if (seconds >= duration) finish()
+    if (elapsed >= end) finish()
     else frame = requestAnimationFrame(draw)
   }
 
@@ -480,14 +498,15 @@
     if (!bitmap) resize()
     // Keep the instrument moving continuously through ignition.
     if (!reduced.matches) clock += dt
-    if (!reduced.matches && (!running || now - start < 1520)) {
+    if (!reduced.matches && !returning && (!running || now - start < 1520)) {
       const target = running || boot.matches(':hover, :focus-visible') ? 1 : 0
       focus += (target - focus) * (1 - Math.exp(-dt * 6))
       if (abs(target - focus) < 0.001) focus = target
     }
     const seconds = running ? max(0, (now - start) / 1000) : 0
-    if (running) ctx.clearRect(0, 0, w, h)
-    if (running && !editions) return dolly(seconds, dt)
+    // Clear enlarged arcs on the same frame that restores the idle print.
+    if (running || !drawn) ctx.clearRect(0, 0, w, h)
+    if (running && (returning || !editions)) return dolly(seconds, dt)
     if (seconds < 1.52) {
       instrument(seconds, min(h * 0.151, w * 0.267))
       expose(running, radius)
@@ -528,27 +547,45 @@
     silence()
     editions?.stop()
     screen.style.removeProperty('--ground')
+    screen.style.removeProperty('--texture')
     cancelAnimationFrame(frame)
     if (screen.hidden) {
       clock = 0
-      screen.classList.remove('returning')
       ink.width = 0
       bitmap = pixels = light = null
       tool.width = 0
       drawn = ''
+    } else if (returning) {
+      drawn = ''
+      clock = max(clock, 2.15)
     }
-    screen.classList.remove('running', 'diving')
+    screen.classList.remove('running', 'diving', 'returning')
     screen.inert = false
     skip.hidden = true
     running = false
+    returning = false
     focus = 0
     refresh()
   }
   function finish(intro = false) {
     if (intro) document.querySelector('#terminal').setAttribute('data-intro', '')
-    // Keep the blue paper in place until the portfolio takes over.
     cancelAnimationFrame(frame)
-    location.hash = 'terminal'
+    location.hash = returning ? 'top' : 'terminal'
+  }
+  resetButton.onclick = (event) => {
+    if (!ctx || reduced.matches || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
+    event.preventDefault()
+    if (running || terminal.inert) return
+    stopRipple()
+    terminal.inert = true
+    terminal.classList.add('receding')
+    screen.inert = true
+    screen.classList.add('diving', 'returning')
+    screen.hidden = false
+    returning = running = true
+    start = performance.now()
+    syncScore()
+    refresh()
   }
   function launch(e) {
     e.preventDefault()
@@ -560,7 +597,7 @@
       screen.classList.add('diving')
       beginApproach()
     }
-    sound = window.startBootAudio?.(0, editions?.cues)
+    sound = window.startBootAudio?.(0, editions?.cues ?? dollyCues)
     screen.inert = true
     screen.classList.add('running')
     skip.hidden = false
@@ -578,8 +615,10 @@
   function syncScore() {
     if (!running) return
     silence()
-    if (!document.hidden && window.machineSound?.playing)
-      sound = window.startBootAudio?.((performance.now() - start) / 1000, editions?.cues)
+    if (!document.hidden && window.machineSound?.playing) {
+      const cues = returning ? dollyCues : editions?.cues ?? dollyCues
+      sound = window.startBootAudio?.((performance.now() - start) / 1000, cues, returning)
+    }
   }
   window.addEventListener('machine-sound-change', syncScore)
   document.addEventListener('visibilitychange', () => {
