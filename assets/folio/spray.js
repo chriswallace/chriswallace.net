@@ -75,6 +75,7 @@
     const resolution = min(2, devicePixelRatio, 2560 / screen.clientWidth)
     tool.width = round(screen.clientWidth * resolution)
     tool.height = round(screen.clientHeight * resolution)
+    drawn = ''
     light = new Float32Array(w * h)
     bitmap = ctx.createImageData(w, h)
     pixels = new Uint32Array(bitmap.data.buffer)
@@ -184,15 +185,30 @@
   const jaws = [new Path2D('M0 495H526V1086H0Z'), new Path2D('M526 495H750V660H1448V1086H526Z')]
   const pin = new Path2D()
   pin.arc(526, 491, 52, 0, tau)
+  // The engraving only moves when the reader points at Boot or the flight starts.
+  // Repaint its 4-megapixel canvas only then, not on every frame of the idle loop.
+  let drawn = ''
   function compass(t, power) {
-    pen.clearRect(0, 0, tool.width, tool.height)
-    if (!power || !print.naturalWidth) return
+    if (!power || !print.naturalWidth) {
+      if (drawn) pen.clearRect(0, 0, tool.width, tool.height)
+      drawn = ''
+      return
+    }
     const unit = radius / 374
     const lift = ease(t, 0.32, 1.45)
     const stance = 0.05 + 0.21 * ease(w / h, 0.5, 0.94)
     const angle = (stance + 0.05 * focus + 0.12 * sin(t * 6) * ease(t, 0, 0.4)) * (1 - lift)
     const tip = 374 * cos(angle) + 542 * sin(angle)
     const pivot = -(542 * cos(angle) - 374 * sin(angle)) - lift * 1600
+    const pose = [angle.toFixed(5), lift.toFixed(5), tool.width, tool.height, w, h].join()
+    if (pose !== drawn) {
+      drawn = pose
+      engrave(unit, angle, pivot)
+    }
+    sprays(t, power, unit, tip, lift)
+  }
+  function engrave(unit, angle, pivot) {
+    pen.clearRect(0, 0, tool.width, tool.height)
     pen.save()
     pen.scale(tool.width / w, tool.height / h)
     pen.translate(cx, cy)
@@ -215,6 +231,8 @@
     piece(jaws[1], -angle)
     piece(pin, 0)
     pen.restore()
+  }
+  function sprays(t, power, unit, tip, lift) {
     const spray = power * (1 + focus * 0.5 + t)
     for (const side of [-1, 1]) {
       const x = side * tip * unit,
@@ -459,6 +477,7 @@
       ink.width = 0
       bitmap = pixels = light = null
       tool.width = 0
+      drawn = ''
     }
     screen.classList.remove('running')
     screen.inert = false

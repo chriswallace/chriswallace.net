@@ -1,6 +1,6 @@
 // Build the keepsakes in a 32-unit space. Each exposed face is drawn in the
 // planet's depth buffer, so a ring can pass in front of or behind any part.
-function makeMemories() {
+function makeMemories(ready) {
   const models = []
   let parts
   function model() {
@@ -96,6 +96,9 @@ function makeMemories() {
 
   return function drawMemory(index, yaw, centerX, centerY, scale, put, pitch = 0.24, viewport) {
     if (index === woodies) {
+      // Arden's mesh is the heaviest file on the page, so it arrives on its own.
+      // Until it does, the chapter's ring and dust carry the frame.
+      if (typeof ardenMesh === 'undefined') return loadArden(ready)
       arden ??= makeArden(ardenMesh)
       return arden(yaw, centerX, centerY, scale * 16, put)
     }
@@ -142,6 +145,19 @@ function makeMemories() {
       }
     }
   }
+}
+
+let ardenRequest
+const ardenReady = new Set()
+function loadArden(ready) {
+  if (ready) ardenReady.add(ready)
+  if (ardenRequest) return
+  ardenRequest = document.createElement('script')
+  ardenRequest.src = 'assets/folio/arden.js'
+  ardenRequest.onload = () => ardenReady.forEach((callback) => callback())
+  // Try again a little later if the network dropped it, not on every frame.
+  ardenRequest.onerror = () => setTimeout(() => (ardenRequest = null), 4000)
+  document.head.append(ardenRequest)
 }
 
 // A baseball has one continuous seam. Trace it on a unit sphere and store the

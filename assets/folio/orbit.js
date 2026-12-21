@@ -1,6 +1,9 @@
 // Orthographic pixel renderer. Planet and rings share a depth buffer.
 function createOrbit(canvas, describe, present) {
-  const drawMemory = makeMemories()
+  // Redraw a still frame once a late model arrives; a running loop picks it up itself.
+  const drawMemory = makeMemories(() => {
+    if (paused || !active) render()
+  })
   let chapter = present,
     visible = present,
     turn = 1,
@@ -67,6 +70,7 @@ function createOrbit(canvas, describe, present) {
     roll = -0.38,
     velocity = 0,
     variant = 0,
+    growth = 5,
     pointer,
     burst = 0,
     impulse = 0
@@ -349,8 +353,11 @@ function createOrbit(canvas, describe, present) {
       if (!paused) {
         turn = min(1, turn + dt / 0.86)
         if (turn >= 0.5) visible = chapter
-        rings += clamp(chapter + 1 - rings, -dt * 5, dt * 5)
-        if (abs(rings - chapter - 1) < 0.001) rings = chapter + 1
+        rings += clamp(chapter + 1 - rings, -dt * growth, dt * growth)
+        if (abs(rings - chapter - 1) < 0.001) {
+          rings = chapter + 1
+          growth = 5
+        }
         if (!pointer) yaw *= Math.exp(-3 * dt)
         clock += dt
         spin += dt * (0.017 + velocity)
@@ -393,7 +400,7 @@ function createOrbit(canvas, describe, present) {
     chapter = index
     frameOrbit()
     changePalette()
-    describe(index)
+    describe(index, travel)
     if (paused || initial || !active) {
       visible = index
       turn = initial && !paused ? 0.5 : 1
@@ -492,7 +499,7 @@ function createOrbit(canvas, describe, present) {
     }
     if (!active && !bitmap && canvas.clientWidth) {
       active = true
-      system()
+      prepare()
       resize()
       active = false
     }
@@ -500,6 +507,16 @@ function createOrbit(canvas, describe, present) {
       if (!dust.length) system()
       resize()
     } else pointer = null
+    schedule()
+  }
+  function prepare() {
+    if (!dust.length) system()
+  }
+  // Lay the rings down one chapter at a time, starting after a pause.
+  function count(perSecond, delay = 0) {
+    if (paused) return
+    growth = perSecond
+    rings = Math.min(rings, -delay * perSecond)
     schedule()
   }
   function highlight(index) {
@@ -511,5 +528,5 @@ function createOrbit(canvas, describe, present) {
       schedule()
     }
   }
-  return { run, select, choose, highlight }
+  return { run, select, choose, highlight, prepare, count }
 }

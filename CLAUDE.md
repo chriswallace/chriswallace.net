@@ -6,6 +6,26 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Personal site for Chris Wallace (designer and founder, now building Homebase Assistant). The public site is a single standalone page, `index.html`, served through Jekyll 4.3. The Tailwind CSS v3 and GSAP pipeline described below belongs to the previous multi-page site and is no longer used by the page.
 
+## The current page: the orbit portfolio (December 20, 2026)
+
+Since PR #65 `index.html` is no longer the desktop described under Architecture below. It is a small shell for the pixel portfolio in `assets/folio/`: the landing screen with the engraved compass and Boot (`spray.js`, `machine-audio.js`), the flight into the orbit, a short loading intro, and a timeline of six chapters drawn as rings around a planet (`orbit.js`, `memories.js`, `marks.js`, `site.js`), whose links open project windows (`#inspector`). The long desktop description below is kept for its history and for the words Chris chose, but it does not describe this page.
+
+**Speed.** The first screen loads only `site.css`, six small scripts, the Shoulders font (preloaded), `compass.webp` (lossless; it was a 217 KB PNG) and the seal. Keep it that way:
+- The project windows' code and styles (`clip-player`, `woodie`, `palm`, `overdrive`, `.js` and `.css`) load on demand through `loadViewer()` in `site.js`: when the timeline appears, on hover, focus or press of a link, or at once for an address that names a project. Do not put them back in `<head>`.
+- Arden's head (`arden.js`, 163 KB) loads through `loadArden()` in `memories.js` the first time the Woodies chapter is drawn, or when the browser is idle after the timeline appears. Until then that chapter shows its ring and dust.
+- The links' icons are 72px squares in `assets/folio/chips/`, cropped the way `object-fit: cover` crops them at 24px, and load lazily. Do not point a link's `<img>` at a full screenshot.
+- `orbit.js`'s `prepare()` builds the planet's clouds and dust while the reader is on the landing screen, so the hand-off from the flight has no long frame.
+- `spray.js` repaints the compass engraving only when its pose changes (`engrave`), not on every frame of the idle loop.
+- The fonts are cut to Latin with `pyftsubset` (Shoulders also to weights 400 to 600, the ones the page sets). A new character outside Latin-1, general punctuation and arrows needs the font cut again from its source.
+- Bump the `?v=` of a changed CSS or script file in `index.html`: GitHub Pages caches files for ten minutes.
+
+**Motion.** One vocabulary, set in `:root` in `site.css`: things arrive on `--enter` (a long deceleration), leave on `--exit` (a short acceleration) and travel on `--travel-ease`, over `--quick` (180ms) or `--settle` (520ms). Each animation has a job in the story:
+- A chapter's words leave in the direction of travel through time and the next chapter's lines arrive from the other side, one after another (`describe` in `site.js`, `.leaving`, `arrive`, `depart`). Forward in time moves right to left, as the drag does.
+- A point of light runs along the timeline's rail from the chapter left to the one chosen, stretching as it moves, and the chosen label is stamped as it arrives (`travel`, `.playhead`, `--arrive`, `stamp`). Going forward from Now wraps round to At 19.
+- A chapter's links come out of its ring once the new keepsake has formed (`emerge`).
+- During the intro the rings are laid down one at a time while "One ring for each chapter" shows (`count` in `orbit.js`). As the intro ends, the chapters land on the timeline left to right while each one's ring lights in the orbit (`lightRings`), so the timeline reads as a map of the rings.
+- Reduced motion swaps everything at once and draws no playhead.
+
 ## Development Commands
 
 ```bash

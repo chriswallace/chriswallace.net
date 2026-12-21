@@ -1,6 +1,6 @@
 @font-face {
   font-family: Shoulders;
-  font-weight: 100 900;
+  font-weight: 400 600;
   font-display: swap;
   src: url(../fonts/shoulders.woff2) format('woff2');
 }
@@ -17,6 +17,13 @@
   src: url(../fonts/allo-medium.woff2) format('woff2');
 }
 :root {
+  /* One motion vocabulary for the whole page. Things arrive on a long
+     deceleration, leave on a short acceleration, and travel ease-in-out. */
+  --enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --exit: cubic-bezier(0.4, 0, 1, 1);
+  --travel-ease: cubic-bezier(0.65, 0, 0.35, 1);
+  --quick: 180ms;
+  --settle: 520ms;
   --display: Shoulders, 'Arial Narrow', sans-serif;
   --blue: #101ef0;
   --paper: #f6f5ef;
@@ -353,7 +360,9 @@ footer > * {
   grid-column: 1;
 }
 #story {
+  --travel: 1;
   grid-row: 1;
+  display: grid;
   text-align: center;
   font-size: clamp(17px, 1.55vw, 23px);
   line-height: 1.38;
@@ -366,12 +375,62 @@ footer > * {
   font-size: 0.8em;
   color: var(--accent);
 }
-#story p {
-  animation: develop 0.5s ease-out both;
+#story > p {
+  grid-area: 1 / 1;
+  align-self: center;
+}
+/* Each line of a memory arrives from the direction of travel through time,
+   the way the drag moves, and the lines follow one another in reading order. */
+#story > p > :not(br) {
+  animation: arrive var(--settle) 90ms var(--enter) both;
+}
+#story > p > span {
+  display: inline-block;
+}
+#story > p > :nth-child(3) {
+  animation-delay: 160ms;
+}
+#story > p > :nth-child(4) {
+  animation-delay: 230ms;
+}
+#story > p.leaving {
+  pointer-events: none;
+  animation: depart var(--quick) var(--exit) both;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateX(calc(var(--travel) * 18px));
+  }
+}
+@keyframes depart {
+  to {
+    opacity: 0;
+    filter: blur(3px);
+    transform: translateX(calc(var(--travel) * -14px));
+  }
 }
 #timeline {
+  position: relative;
   display: flex;
   width: min(96vw, 560px);
+}
+/* A point of light runs along the rail from the chapter left to the one
+   chosen, stretching as it travels, so a jump through time reads as one. */
+.playhead {
+  position: absolute;
+  left: -4px;
+  top: 12px;
+  width: 8px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--paper);
+  box-shadow:
+    0 0 6px 1px rgb(var(--orbit-glow) / 0.9),
+    0 0 18px 4px rgb(var(--orbit-glow) / 0.35);
+  opacity: 0;
+  pointer-events: none;
 }
 #timeline button {
   position: relative;
@@ -400,7 +459,7 @@ footer > * {
 #timeline button:first-child::before {
   clip-path: inset(0 0 0 50%);
 }
-#timeline button:last-child::before {
+#timeline button:last-of-type::before {
   clip-path: inset(0 50% 0 0);
 }
 #timeline canvas {
@@ -422,12 +481,21 @@ footer > * {
   color: white;
 }
 #timeline span {
+  display: inline-block;
   padding: 0.05em 0.32em;
   border-radius: 2px;
 }
 #timeline [aria-current] span {
   color: rgb(var(--orbit-ink));
   background: var(--paper);
+  animation: stamp 260ms var(--arrive, 0ms) var(--enter) backwards;
+}
+@keyframes stamp {
+  from {
+    color: white;
+    background-color: transparent;
+    transform: scale(0.86);
+  }
 }
 #timeline button:is(:hover, :focus-visible, [aria-current]) canvas {
   opacity: 1;
@@ -482,18 +550,42 @@ footer > * {
     bottom: clamp(26px, 32dvh - 40vw, 120px);
   }
 }
-.loading #story span {
-  display: inline-block;
-  animation: develop 0.48s 1.1s both;
+.loading #story > p > :nth-child(3) {
+  animation-delay: 1.1s;
 }
 #later {
   line-height: 2.76;
 }
-#terminal.ready :is(#timeline, .actions) {
-  animation: develop 0.54s both;
+/* When the loading ends, each chapter on the timeline lands in order while
+   its ring lights in the orbit (see endIntro), so the map explains itself. */
+#terminal.ready #timeline button {
+  animation: develop 460ms calc(var(--i) * 80ms) var(--enter) backwards;
 }
+#terminal.ready .actions {
+  animation: develop 460ms 520ms var(--enter) backwards;
+}
+/* The links belong to the chapter's ring. They come out of the orbit once
+   the new keepsake has formed, the second a beat after the first. */
 .work-pair:not([hidden]) a {
-  animation: develop 360ms 240ms backwards;
+  --from-x: calc(var(--side) * var(--x) * -0.3);
+  --from-y: calc(var(--side) * var(--y) * -0.3);
+  animation: emerge var(--settle) 380ms var(--enter) backwards;
+}
+.work-pair:not([hidden]) a:nth-child(2) {
+  animation-delay: 450ms;
+}
+.work-pair:not([hidden]) a:nth-child(3) {
+  animation-delay: 520ms;
+}
+.work-pair:not([hidden]) a:nth-child(4) {
+  animation-delay: 590ms;
+}
+@keyframes emerge {
+  from {
+    opacity: 0;
+    filter: blur(5px);
+    transform: translate(var(--from-x), var(--from-y)) scale(0.72);
+  }
 }
 @media (max-height: 540px) and (orientation: landscape) {
   #startup {
@@ -550,6 +642,9 @@ footer > * {
   --row: -1;
   --y-gap: clamp(27px, var(--sky-half) * 0.44, 108px);
   top: calc(var(--row) * var(--y-gap));
+}
+.work-pair.candy:not([hidden]) a {
+  --from-y: calc(var(--row) * var(--y-gap) * -0.3);
 }
 .candy a:nth-child(even) {
   --side: 1;

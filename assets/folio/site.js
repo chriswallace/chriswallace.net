@@ -1,12 +1,97 @@
 const $ = (selector) => document.querySelector(selector)
+const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+const idle = (task, timeout = 2000) =>
+  'requestIdleCallback' in window ? requestIdleCallback(task, { timeout }) : setTimeout(task, 300)
+const terminal = $('#terminal')
+const story = $('#story')
 const timeline = $('#timeline')
 const moments = Array.from(timeline.children)
 const memories = Array.from(document.querySelectorAll('#story p:not(#later)'))
 const today = moments.length - 1
 const chapterPairs = document.querySelectorAll('.work-pair[data-chapter]')
+moments.forEach((button, i) => button.style.setProperty('--i', i))
+const playhead = document.createElement('i')
+playhead.className = 'playhead'
+playhead.setAttribute('aria-hidden', 'true')
+timeline.append(playhead)
 let introTimer
-function describe(index) {
-  memories.forEach((copy, i) => (copy.hidden = i !== index))
+let shown = today
+// The words for a chapter leave in the direction of travel as the next
+// chapter's words come in behind them.
+story.addEventListener('animationend', (event) => {
+  const copy = event.target
+  if (copy.parentElement !== story || !copy.classList.contains('leaving')) return
+  copy.classList.remove('leaving')
+  copy.removeAttribute('aria-hidden')
+  copy.hidden = true
+})
+function moving() {
+  return !reduced.matches && !terminal.hidden && !terminal.classList.contains('loading')
+}
+let glide
+// Send the playhead along the rail. Going forward from Now wraps round to At 19,
+// so it runs off the end of the rail and comes back in from the start.
+function travel(from, to, direction) {
+  glide?.cancel()
+  if (from === to || !moving()) return timeline.style.removeProperty('--arrive')
+  const center = (i) => moments[i].offsetLeft + moments[i].offsetWidth / 2
+  const a = center(from),
+    b = center(to)
+  const wraps = Math.sign(b - a) !== direction
+  const steps = wraps ? moments.length - Math.abs(to - from) : Math.abs(to - from)
+  const duration = Math.min(760, 300 + 90 * steps)
+  const at = (x, opacity, stretch = 1, offset) => ({
+    transform: 'translateX(' + x + 'px) scaleX(' + stretch + ')',
+    opacity,
+    ...(offset === undefined ? {} : { offset }),
+  })
+  const out = direction > 0 ? timeline.clientWidth : 0
+  const frames = wraps
+    ? [
+        at(a, 0),
+        at(a, 1, 1.6, 0.08),
+        at(out, 0, 2.6, 0.44),
+        at(out ? 0 : timeline.clientWidth, 0, 2.6, 0.5),
+        at(b, 1, 1, 0.9),
+        at(b, 0),
+      ]
+    : [
+        at(a, 0),
+        at(a + (b - a) * 0.08, 1, 1.6, 0.12),
+        at((a + b) / 2, 1, 2.6, 0.5),
+        at(b, 1, 1, 0.9),
+        at(b, 0),
+      ]
+  timeline.style.setProperty('--arrive', Math.round(duration * 0.82) + 'ms')
+  glide = playhead.animate(frames, { duration, easing: 'cubic-bezier(.65,0,.35,1)' })
+}
+function describe(index, direction = index < shown ? -1 : 1) {
+  const from = shown
+  shown = index
+  const next = memories[index]
+  const animate = moving()
+  story.style.setProperty('--travel', direction < 0 ? -1 : 1)
+  for (const copy of story.children) {
+    if (copy === next || copy.hidden) continue
+    if (animate && !copy.classList.contains('leaving')) {
+      copy.classList.add('leaving')
+      copy.setAttribute('aria-hidden', 'true')
+    } else {
+      copy.classList.remove('leaving')
+      copy.removeAttribute('aria-hidden')
+      copy.hidden = true
+    }
+  }
+  if (next.classList.contains('leaving')) {
+    // Coming back before it finished leaving: let it arrive again.
+    next.classList.remove('leaving')
+    next.removeAttribute('aria-hidden')
+    next.hidden = true
+  }
+  if (next.hidden) {
+    next.hidden = false
+  }
+  travel(from, index, direction)
   moments.forEach((button, i) => {
     if (i === index) button.setAttribute('aria-current', 'step')
     else button.removeAttribute('aria-current')
@@ -14,7 +99,10 @@ function describe(index) {
   const id = index === today ? 'now' : moments[index].dataset.project
   for (const pair of chapterPairs) pair.hidden = pair.dataset.chapter !== id
 }
-const { run, select, choose, highlight } = createOrbit($('#orbit'), describe, today)
+const { run, select, choose, highlight, prepare, count } = createOrbit($('#orbit'), describe, today)
+// Build the planet and its dust while the reader is still on the landing screen,
+// so the hand-off from the flight has no long frame in it.
+idle(prepare, 3000)
 let hoveredMoment = -1
 let focusedMoment = -1
 moments.forEach((button, i) => {
@@ -90,8 +178,8 @@ const projects = {
   dmv: {
     chapter: 'agency',
     name: 'California DMV · 10up',
-    files: [['2020 · 34M first-week views', 'assets/folio/dmv/desktop.png']],
-    phone: 'assets/folio/dmv/mobile.png',
+    files: [['2020 · 34M first-week views', 'assets/folio/dmv/desktop.webp']],
+    phone: 'assets/folio/dmv/mobile.webp',
   },
   dynasty: {
     chapter: 'candy',
@@ -147,11 +235,52 @@ const aliases = {
   interplay: ['art'],
   liftux: ['lift'],
 }
+// The project windows' own code and styles (video controls, the Woodie,
+// Palm Quest and Overdrive) are only needed once a window opens. Fetch them
+// when the timeline appears, or at the first sign the reader is reaching for one.
+const viewerFiles = [
+  'assets/folio/clip-player.css',
+  'assets/folio/palm.css',
+  'assets/folio/overdrive.css',
+  'assets/folio/clip-player.js',
+  'assets/folio/woodie.js',
+  'assets/folio/palm.js',
+  'assets/folio/overdrive.js',
+]
+let viewerRequest
+function loadViewer() {
+  viewerRequest ??= Promise.all(
+    viewerFiles.map(
+      (src) =>
+        new Promise((resolve, reject) => {
+          const css = src.endsWith('.css')
+          const file = document.createElement(css ? 'link' : 'script')
+          if (css) {
+            file.rel = 'stylesheet'
+            file.href = src
+          } else {
+            file.src = src
+            file.async = false
+          }
+          file.onload = resolve
+          file.onerror = () => reject(new Error('Could not load ' + src))
+          document.head.append(file)
+        }),
+    ),
+  ).catch((error) => {
+    viewerRequest = null
+    throw error
+  })
+  return viewerRequest
+}
+for (const link of document.querySelectorAll('footer a')) {
+  for (const type of ['pointerenter', 'pointerdown', 'focus'])
+    link.addEventListener(type, () => loadViewer().catch(() => {}), { once: true, passive: true })
+}
 const front = $('#front')
 const stack = $('#stack')
 const peeks = document.querySelectorAll('.peek')
 const thumbnails = $('#thumbnails')
-const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 describe(today)
 let items = []
 let current = 0
@@ -567,20 +696,42 @@ dialog.onclose = () => {
     run(true)
   }
 }
+let ripple = []
+function stopRipple() {
+  ripple.forEach(clearTimeout)
+  ripple = []
+}
+// As each chapter lands on the timeline, its ring in the orbit lights up,
+// from the innermost (At 19) out to today, then the rings settle again.
+function lightRings() {
+  stopRipple()
+  if (reduced.matches) return
+  moments.forEach((button, i) => ripple.push(setTimeout(() => highlight(i), 120 + i * 80)))
+  ripple.push(
+    setTimeout(
+      () => {
+        ripple = []
+        highlight(hoveredMoment >= 0 ? hoveredMoment : focusedMoment)
+      },
+      120 + moments.length * 80 + 260,
+    ),
+  )
+}
 function endIntro() {
   clearTimeout(introTimer)
-  const terminal = $('#terminal')
   terminal.classList.remove('loading')
   terminal.classList.add('ready')
   $('#sky').inert = false
   $('#startup').hidden = true
-  $('#later').hidden = true
   select(today)
   describe(today)
-  if (!$('#terminal').hidden) $('#orbit').focus({ preventScroll: true, focusVisible: false })
+  if (!terminal.hidden) {
+    $('#orbit').focus({ preventScroll: true, focusVisible: false })
+    lightRings()
+  }
 }
 function beginIntro() {
-  const terminal = $('#terminal')
+  stopRipple()
   terminal.classList.remove('ready')
   terminal.classList.add('loading')
   $('#sky').inert = true
@@ -593,6 +744,9 @@ function beginIntro() {
     memories[today].hidden = true
     $('#later').hidden = false
     $('#status').textContent = 'One ring for each chapter'
+    // Lay the six rings down one after another while that line is read,
+    // starting once the planet has formed.
+    count(2.8, 0.45)
     introTimer = setTimeout(endIntro, 2700)
   }, 2950)
 }
@@ -620,8 +774,20 @@ function route() {
   const target = project ? projects[id].chapter || id : id
   const chapter = moments.findIndex((button) => button.dataset.project === target)
   if (chapter >= 0 || project) select(chapter < 0 ? today : chapter)
-  if (project) showProject(id, index)
-  else if (dialog.open) dialog.close()
+  if (project) {
+    loadViewer().then(
+      () => {
+        // Only open it if the reader has not moved on while it loaded.
+        if (location.hash.slice(1) === hash) showProject(id, index)
+      },
+      // A dropped connection leaves the link as it was; the next press tries again.
+      () => {},
+    )
+  } else if (dialog.open) dialog.close()
+  if (on) {
+    idle(() => loadViewer().catch(() => {}), 4000)
+    idle(() => loadArden(), 8000)
+  }
 }
 window.addEventListener('hashchange', route)
 for (const a of document.querySelectorAll('footer a')) {
