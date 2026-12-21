@@ -1,0 +1,61 @@
+.clip-controls {
+  --clip-key: 44px;
+  display: flex;
+  position: relative;
+  align-items: center;
+  gap: clamp(4px, 1.2vw, 10px);
+  min-width: 0;
+  color: inherit;
+}
+.clip-controls button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 var(--clip-key);
+  width: var(--clip-key);
+  height: var(--clip-key);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.clip-controls button:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.clip-controls svg {
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.clip-controls input {
+  flex: 1 1 0;
+  min-width: 0;
+  height: var(--clip-key);
+  margin: 0;
+  accent-color: currentColor;
+  cursor: pointer;
+}
+.clip-controls input:disabled {
+  opacity: .45;
+  cursor: default;
+}
+.clip-controls :is(button, input):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+.clip-time {
+  flex: none;
+  font: 11px/1 var(--mono, monospace);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.clip-status { display: none; }
+.clip-status:not(:empty) { display: inline; font: 12px/1.2 system-ui; }
+.clip-controls:has(.clip-status:not(:empty)) :is(input, .clip-time) { display: none; }
+video:not([controls])::-webkit-media-controls-start-playback-button {
+  display: none;
+}

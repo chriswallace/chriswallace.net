@@ -39,6 +39,8 @@
 <meta name="theme-color" content="#fafaf8">
 <link rel="preload" href="/assets/fonts/allo-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/instrument-serif-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/folio/clip-player.css">
+<script src="/assets/folio/clip-player.js"></script>
 <style>
 /* The auction page for three works by Yatreda. It does not follow the desktop's design: Chris asked for it to be
    minimal and clean, with as few words as possible and the art first. Each work is a card, with its words beside it.
@@ -136,11 +138,9 @@ html:not(.js) .more { grid-template-rows: 1fr; }
 .sell p { color: var(--mute); margin-bottom: 0.8rem; max-width: 30rem; }
 .quiet { margin-top: 0.8rem; padding: 0; border: 0; background: none; color: var(--mute); font-size: 13px; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
 
-/* the sound key: the icon alone, white with a soft shade */
-.av-key { position: absolute; right: 0.6rem; bottom: 0.6rem; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; background: none; color: #fff; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.5)); cursor: pointer; }
-.av-key svg { width: 22px; height: 22px; fill: currentColor; }
-.av-key .i-on, .av-key[aria-pressed="true"] .i-off { display: none; }
-.av-key[aria-pressed="true"] .i-on { display: block; }
+/* Same custom rail as the portfolio, in the art card rather than on the film. */
+.art .clip-controls { width: calc(var(--card) - var(--inset) * 2); max-width: 100%; }
+.art:has(.clip-controls) video { max-height: max(1px, calc(var(--card) - var(--inset) * 2 - 44px)); margin-inline: auto; }
 
 .foot { padding: 0 var(--gap) var(--gap); display: flex; justify-content: center; color: var(--mute); font-size: 13px; }
 
@@ -677,27 +677,25 @@ html:not(.js) .more { grid-template-rows: 1fr; }
     });
   }
 
-  /* ---- the films: each plays, silent, only while it is seen ---- */
-  var ON = '<svg class="i-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9zM16 8.5v7a4 4 0 0 0 0-7zM16 4.2v2.1a6 6 0 0 1 0 11.4v2.1a8 8 0 0 0 0-15.6z"/></svg>';
-  var OFF = '<svg class="i-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9zM15.3 9.3l1.4-1.4 2.3 2.3 2.3-2.3 1.4 1.4-2.3 2.3 2.3 2.3-1.4 1.4-2.3-2.3-2.3 2.3-1.4-1.4 2.3-2.3z"/></svg>';
+  /* Play in view and stay silent until someone asks for sound. */
   var films = document.querySelectorAll(".art video");
   films.forEach(function (v) {
-    if (still) v.addEventListener("click", function () { v.paused ? v.play() : v.pause(); });
-    if (!v.hasAttribute("data-sound")) return;
-    var key = document.createElement("button");
-    key.type = "button"; key.className = "av-key"; key.innerHTML = ON + OFF;
-    function set(on) { v.muted = !on; key.setAttribute("aria-pressed", on ? "true" : "false"); key.setAttribute("aria-label", on ? "Sound off" : "Sound on"); }
-    set(false);
-    key.addEventListener("click", function () { set(v.muted); if (!v.muted && v.paused) v.play().catch(function () {}); });
-    v.parentNode.appendChild(key);
-    v._quiet = function () { set(false); };
+    var rail = createClipControls(v, {
+      sound: v.hasAttribute("data-sound"),
+      onToggle: function (playing) { v.dataset.viewerPaused = playing ? "no" : "yes"; }
+    });
+    v.parentNode.appendChild(rail);
   });
   if ("IntersectionObserver" in window) {
     var eye = new IntersectionObserver(function (list) {
       list.forEach(function (e) {
         var v = e.target;
-        if (e.isIntersecting) { if (!still) v.play().catch(function () {}); }
-        else { v.pause(); if (v._quiet) v._quiet(); }
+        if (e.isIntersecting && e.intersectionRatio >= 0.25) {
+          if (!still && v.dataset.viewerPaused !== "yes") v.play().catch(function () {});
+        } else {
+          v.pause();
+          v.muted = true;
+        }
       });
     }, { threshold: 0.25 });
     films.forEach(function (v) { eye.observe(v); });
