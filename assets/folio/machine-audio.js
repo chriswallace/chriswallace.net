@@ -87,6 +87,23 @@
       const play = (offset, ...args) => {
         if (offset >= elapsed) voice(bus, start + offset - elapsed, ...args)
       }
+      const score = {
+        stop() {
+          bus.gain.setTargetAtTime(0, audio.currentTime, 0.008)
+          setTimeout(() => bus.disconnect(), 60)
+        },
+      }
+      if (!cues) {
+        // A soft mechanical catch, then two passing washes resolving into the ambient fifth.
+        play(0, 1860, 940, 0.23, 0.08, { q: 1.6 })
+        play(0, 290, 156, 0.065, 0.14)
+        play(0.06, 110, 73.42, 0.054, 2.7, { attack: 0.58 })
+        play(0.18, 180, 1160, 0.14, 2.65, { attack: 1.07, q: 0.86, pan: -0.54, to: 0.4 })
+        play(0.7, 790, 150, 0.1, 2.58, { attack: 0.98, q: 0.74, pan: 0.58, to: -0.45 })
+        play(1.3, 291, 293.67, 0.019, 2.06, { attack: 0.69, pan: -0.21 })
+        play(1.52, 442, 440, 0.011, 1.84, { attack: 0.65, pan: 0.21 })
+        return score
+      }
       const { manuscript, print, desktop, web, ai, end } = cues
       // The switch gives way to the soft scratch of a nib.
       play(0, 1900, 950, 0.54, 0.06, { q: 1.5 })
@@ -138,12 +155,7 @@
       chime(ai + 0.56, 440, -0.4)
       chime(ai + 0.95, 880, 0.55)
       play(end - 1.86, 210, 490, 0.21, 1.86, { attack: 1.21, q: 0.7, pan: 0.67, to: -0.36 })
-      return {
-        stop() {
-          bus.gain.setTargetAtTime(0, audio.currentTime, 0.008)
-          setTimeout(() => bus.disconnect(), 60)
-        },
-      }
+      return score
     }
 
     let lastTick = -Infinity

@@ -116,7 +116,8 @@ function describe(index, direction = index < shown ? -1 : 1) {
   const id = index === today ? 'now' : moments[index].dataset.project
   for (const pair of chapterPairs) pair.hidden = pair.dataset.chapter !== id
 }
-const { run, select, choose, highlight, prepare: prepareOrbit, count, buildTo } = createOrbit($('#orbit'), describe, today)
+const { run, select, choose, highlight, prepare: prepareOrbit, count, buildTo, approach } =
+  createOrbit($('#orbit'), describe, today)
 // Build the planet and its dust while the reader is still on the landing screen,
 // so the hand-off from the last engraving has no long frame in it.
 idle(prepareOrbit, 3000)
@@ -822,6 +823,13 @@ function endIntro() {
     lightRings()
   }
 }
+function beginApproach() {
+  stopRipple()
+  terminal.inert = true
+  terminal.classList.remove('ready')
+  terminal.classList.add('approaching')
+  terminal.hidden = false
+}
 function beginIntro() {
   stopRipple()
   terminal.classList.remove('ready')
@@ -869,6 +877,8 @@ resetButton.onclick = (event) => {
 }
 function route() {
   if (note.open) note.close()
+  const arriving = terminal.classList.contains('approaching')
+  terminal.classList.remove('approaching')
   const rebooting = !!powerDown
   powerDown?.cancel()
   powerDown = null
@@ -893,6 +903,11 @@ function route() {
     resetButton.before(soundButton)
   }
   run(on && !project)
+  if (arriving && hash === 'terminal') {
+    terminal.classList.add('ready')
+    $('#orbit').focus({ preventScroll: true, focusVisible: false })
+    lightRings()
+  }
   if (!on) select(today)
   const target = project ? projects[id].chapter || id : id
   const chapter = moments.findIndex((button) => button.dataset.project === target)

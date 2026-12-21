@@ -1,4 +1,4 @@
-// The idle compass hands its dial to a sequence of particle sculptures.
+// The idle compass opens onto the orbit. ?intro=history plays the longer film.
 ;(() => {
   const screen = document.querySelector('#machine')
   const boot = document.querySelector('#boot')
@@ -6,7 +6,9 @@
   const ink = document.querySelector('#ink')
   const caption = document.querySelector('#prologue')
   const ctx = ink.getContext('2d')
-  const editions = createEditions(ctx, caption)
+  const editions = new URLSearchParams(location.search).get('intro') === 'history'
+    ? createEditions(ctx, caption)
+    : null
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const { min, max, abs, cos, sin, sqrt, round, floor, PI } = Math
   const tau = PI * 2
@@ -18,6 +20,7 @@
   // Work in light levels so that crossings brighten like overlapping phosphor.
   const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
   const ramp = new Uint32Array(256)
+  const silver = new Uint32Array(256)
   // Silver ink on the unpowered display.
   const stops = [
     [0, 31, 33, 32],
@@ -32,6 +35,8 @@
       const f = (j - a[0]) / (b[0] - a[0])
       const channel = (k) => round(a[k] * (1 - f) + b[k] * f)
       ramp[j] = 0xff000000 | channel(1) | (channel(2) << 8) | (channel(3) << 16)
+      // The ink sits over a changing sky during the push through the dial.
+      silver[j] = (j << 24) | 0xc3cacc
     }
   }
 
@@ -107,6 +112,7 @@
       }
   }
   function expose(lift, extent) {
+    const tones = running && !editions ? silver : ramp
     // Only the print moves at rest. Leave the surrounding paper untouched.
     const left = max(0, floor(cx - extent * 2.78))
     const top = lift ? 0 : max(0, floor(cy - extent * 1.65))
@@ -119,7 +125,7 @@
         if (!v) pixels[i] = 0
         else {
           const grain = (bayer[row + (x & 3)] - 7.5) * min(1.75, v * 0.065)
-          pixels[i] = ramp[min(255, floor(v + grain))]
+          pixels[i] = tones[min(255, floor(v + grain))]
           light[i] = 0
         }
       }
@@ -190,7 +196,7 @@
       drawn = ''
       return
     }
-    if (t || !drawn) tool.style.opacity = power
+    if (running || !drawn) tool.style.opacity = power
     const unit = radius / 374
     const lift = ease(t, 0.32, 1.45)
     const extended = 0.09 + 0.21 * ease(w / h, 0.5, 0.94)
@@ -198,7 +204,7 @@
     const angle = (stance + 0.062 * ease(t, 0, 0.58)) * (1 - lift)
     const tip = 374 * cos(angle) + 542 * sin(angle)
     const pivot = -(542 * cos(angle) - 374 * sin(angle)) - lift * 1600
-    const pose = [angle.toFixed(5), lift.toFixed(5), tool.width, tool.height, w, h].join()
+    const pose = [angle.toFixed(5), lift.toFixed(5), unit, tool.width, tool.height, w, h].join()
     if (pose !== drawn) {
       drawn = pose
       engrave(unit, angle, pivot)
@@ -329,7 +335,7 @@
     glint(dx * r, dy * r, r * (0.24 + energy * 0.25), power * 276)
   }
 
-  function orbits(t, hole, orbit, energy, power) {
+  function orbits(t, hole, orbit, energy, power, travel = 0) {
     const pitch = 1.29 * orbit * (1 - ease(t, 3.44, 4.64))
     const c = cos(pitch),
       s = sin(pitch)
@@ -342,6 +348,9 @@
       // The four finer orbits gain weight as the instrument opens.
       const reveal = i % 2 ? 0.42 + 0.58 * ease(t, 0.04 * i, 0.88 + 0.04 * i) : 1
       const k = i / 7
+      // Separate depths let the etched ellipses slip past the camera in turn.
+      const depth = 1 - travel * (1.14 + k * 0.68)
+      if (depth < 0.09) continue
       // The rings fan out on separate axes and lock together from inside out.
       const angle = speed + (i * PI) / 8 + (1 - k) * t * 0.86
       const a = cos(angle),
@@ -350,11 +359,11 @@
       const u = cos(tip),
         v = sin(tip)
       const r = 1 + (0.8 * k - 0.24) * open - 0.09 * sin(PI * open)
-      const size = radius * r
+      const size = radius * r / depth
       const density = min(1, size / 210)
       const phase = clock * 0.062 + k * 42 + t * (0.45 + (1 - k) * 0.62)
       const pulse = ease(t, 0.11 * i, 0.11 * i + 0.45) * (1 - orbit)
-      const brightness = (1.27 + focus * 0.23 + pulse + orbit * 0.68) * reveal * power
+      const brightness = (1.27 + focus * 0.23 + pulse + orbit * 0.68) * reveal * power * ease(depth, 0.09, 0.62)
       // Project the two basis vectors once per ring, then reuse them for all its grains.
       const xx = (a * co - b * c * so) * size
       const xy = (a * so + b * c * co) * size
@@ -420,6 +429,41 @@
     orbits(t, hole, orbit, energy, fade)
   }
 
+  const duration = 3.4
+  function dolly(seconds, dt) {
+    const travel = ease(seconds, 0, duration)
+    const reveal = ease(seconds, 0.12, 0.93)
+    const base = min(h * 0.151, w * 0.267)
+    const hole = base * 0.26
+    const globe = approach(travel, ease(seconds, 0.55, 3.12), reveal, dt, { y: cy / scale, r: hole / scale })
+    // The hand is nearest, followed by the dial, then the fine orbital paths.
+    const handDepth = 1 - travel * 2.42
+    radius = base / max(0.21, handDepth)
+    compass(0, ease(handDepth, 0.21, 0.79))
+    const dialDepth = 1 - travel * 1.94
+    if (dialDepth > 0.14) {
+      const opacity = ease(dialDepth, 0.14, 0.78)
+      radius = base / dialDepth
+      rays(opacity * 0.8)
+      dial(radius * dialRatio, -clock * 0.024 - travel * 0.15, (1 + 0.32 * focus) * opacity)
+    }
+    if (reveal < 1) {
+      const progress = min(1, clock / 2.15)
+      const origin = cy
+      cy = round(globe.y * scale)
+      engraving(globe.r * scale, clock * 0.35, 1 - reveal, progress)
+      eclipse(globe.r * scale, -2.18 + clock * 0.07, 0, clock, 0.3 * ease(progress, 0.6, 1) * (1 - reveal))
+      cy = origin
+    }
+    if (travel < 0.8) {
+      radius = base
+      orbits(0, hole, 0, travel, 1, travel)
+      expose(true, base / max(0.1, dialDepth))
+    }
+    if (seconds >= duration) finish()
+    else frame = requestAnimationFrame(draw)
+  }
+
   let last = 0,
     clock = 0,
     focus = 0,
@@ -443,6 +487,7 @@
     }
     const seconds = running ? max(0, (now - start) / 1000) : 0
     if (running) ctx.clearRect(0, 0, w, h)
+    if (running && !editions) return dolly(seconds, dt)
     if (seconds < 1.52) {
       instrument(seconds, min(h * 0.151, w * 0.267))
       expose(running, radius)
@@ -460,7 +505,7 @@
       )
       editions.draw(seconds, w, h, scale)
     }
-    if (seconds >= editions.duration) finish(true)
+    if (running && seconds >= editions.duration) finish(true)
     else if (!reduced.matches) frame = requestAnimationFrame(draw)
   }
 
@@ -481,7 +526,7 @@
   }
   function reset() {
     silence()
-    editions.stop()
+    editions?.stop()
     screen.style.removeProperty('--ground')
     cancelAnimationFrame(frame)
     if (screen.hidden) {
@@ -492,7 +537,7 @@
       tool.width = 0
       drawn = ''
     }
-    screen.classList.remove('running')
+    screen.classList.remove('running', 'diving')
     screen.inert = false
     skip.hidden = true
     running = false
@@ -511,7 +556,11 @@
     window.machineSound?.start()
     running = true
     if (reduced.matches || !ctx) return finish()
-    sound = window.startBootAudio?.(0, editions.cues)
+    if (!editions) {
+      screen.classList.add('diving')
+      beginApproach()
+    }
+    sound = window.startBootAudio?.(0, editions?.cues)
     screen.inert = true
     screen.classList.add('running')
     skip.hidden = false
@@ -530,7 +579,7 @@
     if (!running) return
     silence()
     if (!document.hidden && window.machineSound?.playing)
-      sound = window.startBootAudio?.((performance.now() - start) / 1000, editions.cues)
+      sound = window.startBootAudio?.((performance.now() - start) / 1000, editions?.cues)
   }
   window.addEventListener('machine-sound-change', syncScore)
   document.addEventListener('visibilitychange', () => {
@@ -540,7 +589,7 @@
   print.addEventListener('load', refresh)
   refresh()
   idle(() => {
-    if (!screen.hidden && !reduced.matches) editions.prepare()
+    if (!screen.hidden && !reduced.matches) editions?.prepare()
   })
   boot.onclick = launch
   skip.onclick = () => finish()

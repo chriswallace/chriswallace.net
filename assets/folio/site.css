@@ -126,6 +126,31 @@ body {
 #machine.running::after {
   opacity: 0.38;
 }
+/* The moving engraving passes in front of the actual chapter canvas.
+   Keep the layout intact so its centre doesn't shift as controls appear. */
+#machine.diving {
+  z-index: 1;
+  background: transparent;
+}
+#machine.diving::after {
+  opacity: 0;
+  transition-duration: 2.6s;
+}
+#terminal.approaching {
+  background: var(--ground, #1f2120);
+}
+#terminal.approaching #orbit {
+  opacity: 0;
+}
+#terminal.approaching :is(header, footer, .work-pair) {
+  visibility: hidden;
+}
+#terminal.approaching :is(#story span, .work-pair a, #timeline button) {
+  animation: none;
+}
+#terminal.ready h1 {
+  animation: develop-print 600ms var(--enter) backwards;
+}
 #ink,
 #dividers {
   position: absolute;

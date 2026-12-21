@@ -59,7 +59,7 @@ function createOrbit(canvas, describe, present) {
     w,
     h,
     cx,
-    cy,
+    homeY,
     extent,
     active = false,
     paused = reduce.matches
@@ -190,7 +190,7 @@ function createOrbit(canvas, describe, present) {
     const vertical = sqrt(s * s + c * c * pitch * pitch)
     radius = min(w * 0.308, (w * 0.2) / horizontal, extent * 0.56, (extent * 0.395) / vertical)
     const style = sky.parentElement.style
-    style.setProperty('--sky-center', cy * unit + 'px')
+    style.setProperty('--sky-center', homeY * unit + 'px')
     style.setProperty('--sky-half', extent * unit + 'px')
     const arm = belts[chapter][1] * radius * unit
     style.setProperty('--arm-x', Math.round(max(radius * unit + 90, arm * c)) + 'px')
@@ -198,7 +198,7 @@ function createOrbit(canvas, describe, present) {
   }
   function resize() {
     // Reframe the paused scene behind an open project on rotation too.
-    if (!active && !bitmap) return
+    if (!active && !bitmap && !flight) return
     const width = canvas.clientWidth,
       height = canvas.clientHeight
     if (!width || !height) return
@@ -208,7 +208,7 @@ function createOrbit(canvas, describe, present) {
     cx = w >> 1
     // Render the stars and spray behind the glass but frame the globe in the clear area.
     extent = sky.clientHeight / (2 * size)
-    cy = Math.round(sky.offsetTop / size + extent)
+    homeY = Math.round(sky.offsetTop / size + extent)
 
     unit = size
     frameOrbit()
@@ -217,6 +217,37 @@ function createOrbit(canvas, describe, present) {
     depth = new Float32Array(w * h)
     render()
   }
+  // During entry the compass drives both canvases on one clock. The planet
+  // starts inside its engraving and comes to rest in the live chapter frame.
+  let flight = null
+  const silver = [0, 32, 68, 106, 140, 169, 193]
+  const developing = new Uint32Array(7)
+  function approach(travel, blue, reveal, dt, engraving) {
+    const first = !flight
+    if (first) {
+      prepare()
+      turn = build = 1
+      visible = chapter
+      rings = chapter + 1
+      burst = impulse = velocity = building = 0
+    }
+    flight = { travel, reveal, engraving }
+    for (let i = 0; i < silver.length; i++) {
+      const mix = (channel, paper) => Math.round(paper + (rgba[i * 4 + channel] - paper) * blue)
+      const shade = silver[i]
+      developing[i] = 0xff000000 | mix(0, 31 + shade) | (mix(1, 33 + shade) << 8) | (mix(2, 32 + shade) << 16)
+    }
+    const ground = new Uint8Array(developing.buffer, 0, 3)
+    sky.parentElement.style.setProperty('--ground', 'rgb(' + ground.join(' ') + ')')
+    canvas.style.opacity = reveal
+    if (!paused) {
+      clock += dt
+      spin += dt * 0.017
+    }
+    if (first) resize()
+    else render()
+    return flight
+  }
   function render() {
     if (!bitmap) return
     pixels.fill(0)
@@ -224,12 +255,20 @@ function createOrbit(canvas, describe, present) {
     // Open the orbit around the stage so dust clears the actors' faces.
     const agency = visible === 1
     const stage = agency || visible === 0 ? cos(PI * turn) ** 2 : 0
-    const pitch = tilt + 0.035 * sin(clock * 0.55) + stage * 0.49
-    const c = cos(camera),
-      s = sin(camera),
+    const far = flight ? 1 - flight.travel : 0
+    const pitch = tilt + 0.035 * sin(clock * 0.55) + stage * 0.49 + far * 0.32
+    const c = cos(camera + far * 0.18),
+      s = sin(camera + far * 0.18),
       p = sin(pitch),
       q = cos(pitch)
-    const r = radius
+    const cy = flight ? homeY + (flight.engraving.y / unit - homeY) * far : homeY
+    const r = far ? radius * (flight.engraving.r / (unit * radius)) ** far : radius
+    if (flight) {
+      // Return the projected silhouette in CSS pixels to register the fading engraving.
+      flight.y = cy * unit
+      flight.r = r * unit
+    }
+    const tones = flight ? developing : colors
     const put = (x, y, z, value) => {
       x = Math.round(x)
       y = Math.round(y)
@@ -238,12 +277,13 @@ function createOrbit(canvas, describe, present) {
       if (depth[i] > z) return
       depth[i] = z
       const tone = clamp(Math.floor(value * 6 + 0.9 - bayer[(x & 3) + (y & 3) * 4] / 16), 0, 6)
-      pixels[i] = colors[tone]
+      pixels[i] = tones[tone]
     }
     // Sparse glints stay still while the orbital plane rotates.
     for (const star of stars) {
-      const x = star.x * w,
-        y = star.y * h
+      const depthScale = 1 - far * (0.12 + star.t * 0.06)
+      const x = cx + (star.x * w - cx) * depthScale,
+        y = cy + (star.y * h - homeY) * depthScale
       const fade = min(1, (h - y) / (h * 0.22), y / (h * 0.14))
       const a = fade * (0.22 + 0.17 * sin(clock * 1.3 + star.t))
       if (a > 0.09) put(x, y, -9, a)
@@ -354,6 +394,7 @@ function createOrbit(canvas, describe, present) {
     const ringSpread = max(phase * 0.37, burst * 1.65)
     const ringHeight = max(phase * 0.74, burst) * r
     for (const point of dust) {
+      if (flight && point.kick > flight.reveal * flight.travel) continue
       const weight = emphasis[point.belt]
       // A future chapter materializes grain by grain before its ring is unlocked.
       if (point.belt + point.kick > rings && point.kick >= weight * weight) continue
@@ -547,6 +588,11 @@ function createOrbit(canvas, describe, present) {
   observer.observe(sky)
   setPaused(paused)
   function run(enabled) {
+    if (flight) {
+      flight = null
+      canvas.style.removeProperty('opacity')
+      sky.parentElement.style.removeProperty('--ground')
+    }
     active = enabled
     if (!active && (paletteBlend || ringBlend)) {
       updateLight(1)
@@ -607,5 +653,5 @@ function createOrbit(canvas, describe, present) {
       schedule()
     }
   }
-  return { run, select, choose, highlight, prepare, count, buildTo }
+  return { run, select, choose, highlight, prepare, count, buildTo, approach }
 }
