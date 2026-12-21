@@ -1,25 +1,64 @@
-// Boot and timeline gestures share the same sound palette, independent of the project videos.
-function createMachineAudio() {
-  let audio
-  try {
-    audio = new AudioContext({ latencyHint: 'interactive' })
-    if (audio.state === 'suspended') audio.resume().catch(() => {})
+// One sound field for the machine. Project films keep their own native audio controls.
+;(() => {
+  const Audio = window.AudioContext || window.webkitAudioContext
+  let session
+  let paused = false
+  let covered = false
+  const notify = () => window.dispatchEvent(new Event('machine-sound-change'))
+
+  function createSession(audio) {
     const master = audio.createGain()
-    master.gain.value = 0.43
+    master.gain.value = 0
     master.connect(audio.destination)
 
-    const noise = audio.createBuffer(1, audio.sampleRate, audio.sampleRate)
-    const samples = noise.getChannelData(0)
-    for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1
+    const noise = audio.createBuffer(1, audio.sampleRate * 2, audio.sampleRate)
+    const data = noise.getChannelData(0)
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
 
-    // Use a resonant band of noise for moving parts and a sine for electrical hum.
-    function voice(at, [hz, endHz], level, { length, attack = 0.001, hold = 0, q }) {
+    function place(output, level, pan, at = audio.currentTime, endTime, to) {
       const gain = audio.createGain()
-      gain.connect(master)
+      gain.gain.value = level
+      const position = audio.createStereoPanner()
+      position.pan.setValueAtTime(pan, at)
+      if (to !== undefined) position.pan.linearRampToValueAtTime(to, endTime)
+      gain.connect(position).connect(output)
+      return gain
+    }
+
+    // Slowly moving fifths. The two sides drift a few cents apart and breathe
+    // at different rates, so the field evolves without a recorded loop.
+    const field = audio.createGain()
+    field.gain.value = 0
+    field.gain.setTargetAtTime(1, audio.currentTime, 1.55)
+    field.connect(master)
+    function partial(hz, volume, pan, period) {
+      const tone = audio.createOscillator()
+      const level = place(field, volume, pan)
+      const swell = audio.createOscillator()
+      const depth = audio.createGain()
+      tone.frequency.value = hz
+      swell.frequency.value = 1 / period
+      depth.gain.value = volume * 0.66
+      swell.connect(depth).connect(level.gain)
+      tone.connect(level)
+      tone.start()
+      swell.start()
+    }
+    partial(73.42, 0.026, 0, 23)
+    partial(146.7, 0.017, -0.53, 13.7)
+    partial(146.94, 0.017, 0.53, 19.1)
+    partial(220.1, 0.012, 0.24, 15.3)
+    partial(293.67, 0.005, -0.27, 31.5)
+    partial(330, 0.004, 0.62, 24.8)
+    partial(440.35, 0.002, -0.74, 17.3)
+
+    // Filtered air for moving parts, pitch envelopes for the spindle and resonances.
+    function voice(out, at, hz, endHz, level, length, { attack = 0.002, hold = 0, q, pan = 0, to } = {}) {
+      const gain = place(out, 0, pan, at, at + length, to)
       gain.gain.setValueAtTime(0, at)
       gain.gain.linearRampToValueAtTime(level, at + attack)
       if (hold) gain.gain.setValueAtTime(level, at + attack + hold)
-      gain.gain.exponentialRampToValueAtTime(0.0001, at + length)
+      gain.gain.exponentialRampToValueAtTime(0.00001, at + length)
       let source, pitch
       if (q) {
         source = audio.createBufferSource()
@@ -36,73 +75,151 @@ function createMachineAudio() {
         source.connect(gain)
       }
       pitch.setValueAtTime(hz, at)
-      pitch.setTargetAtTime(endHz, at, length / 8)
+      pitch.setTargetAtTime(endHz, at, length / 6)
       source.start(at)
       source.stop(at + length)
     }
 
-    return {
-      audio,
-      voice,
-      stop() {
-        // A tiny fade also prevents an extra click if the visitor skips mid-spin.
-        master.gain.setTargetAtTime(0, audio.currentTime, 0.004)
-        setTimeout(() => audio.close().catch(() => {}), 32)
-      },
+    function boot(elapsed, cues) {
+      const bus = audio.createGain()
+      bus.connect(master)
+      const start = audio.currentTime + 0.005
+      const play = (offset, ...args) => {
+        if (offset >= elapsed) voice(bus, start + offset - elapsed, ...args)
+      }
+      const { manuscript, print, desktop, web, ai, end } = cues
+      // The switch gives way to the soft scratch of a nib.
+      play(0, 1900, 950, 0.54, 0.06, { q: 1.5 })
+      play(0, 335, 195, 0.12, 0.1)
+      play(0.04, 3450, 2400, 0.26, 0.05, { q: 2 })
+      play(0.08, 124, 55, 0.12, 1.18, { attack: 0.04 })
+      play(0.28, 155, 475, 0.18, 2.4, { attack: 0.93, q: 1.4, pan: -0.6, to: 0.7 })
+      for (const [delay, length, pan] of [
+        [0.23, 0.42, -0.48],
+        [0.53, 0.21, -0.35],
+        [0.8, 0.64, -0.23],
+        [1.37, 0.46, 0.12],
+        [1.79, 0.7, 0.28],
+      ]) {
+        play(manuscript + delay, 1350, 3360, 0.067, length, {
+          attack: length * 0.37,
+          q: 1.5,
+          pan,
+          to: pan + 0.24,
+        })
+      }
+      // Individual sorts, then the platen closing on the paper.
+      for (const offset of [0.09, 0.35, 0.73]) {
+        play(print + offset, 2750, 990, 0.13, 0.086, { q: 2, pan: 0.48 - offset })
+        play(print + offset, 770, 520, 0.027, 0.12)
+      }
+      play(print + 1.04, 610, 160, 0.19, 1.2, { attack: 0.6, q: 0.82 })
+      play(print + 1.64, 123, 51, 0.094, 0.71)
+      play(print + 1.65, 1020, 490, 0.21, 0.15, { q: 1.3 })
+
+      // A warm CRT, a pair of keys and a click spreading into a chord.
+      play(desktop - 0.45, 48, 73.42, 0.046, 3.7, { attack: 0.81, hold: 0.55 })
+      play(desktop, 293, 293.67, 0.04, 1.9, { attack: 0.07 })
+      for (const at of [desktop + 1.13, desktop + 1.23, web]) {
+        play(at, 1860, 830, 0.21, 0.055, { q: 1.4 })
+        play(at, 396, 225, 0.043, 0.065)
+        play(at + 0.076, 3100, 1810, 0.1, 0.032, { q: 2 })
+      }
+      function chime(at, hz, pan) {
+        play(at, hz * 1.005, hz, 0.034, 2.55, { attack: 0.08, pan })
+        play(at, hz * 2.01, hz * 2, 0.008, 1.12, { attack: 0.025, pan })
+        play(at + 0.23, hz, hz * 0.997, 0.016, 2.7, { attack: 0.19, pan: -pan })
+      }
+      chime(web + 0.41, 440, -0.66)
+      chime(web + 0.76, 587.33, 0.61)
+      chime(web + 1.12, 660, -0.17)
+      play(ai - 0.88, 285, 1420, 0.12, 2.92, { attack: 1.36, q: 1, pan: -0.71, to: 0.54 })
+      chime(ai + 0.19, 293.67, 0.28)
+      chime(ai + 0.56, 440, -0.4)
+      chime(ai + 0.95, 880, 0.55)
+      play(end - 1.86, 210, 490, 0.21, 1.86, { attack: 1.21, q: 0.7, pan: 0.67, to: -0.36 })
+      return {
+        stop() {
+          bus.gain.setTargetAtTime(0, audio.currentTime, 0.008)
+          setTimeout(() => bus.disconnect(), 60)
+        },
+      }
     }
-  } catch {
-    // Sound is optional, even if the browser blocks Web Audio.
-    audio?.close().catch(() => {})
+
+    let lastTick = -Infinity
+    function tick(index) {
+      const at = audio.currentTime + 0.003
+      if (at - lastTick < 0.065) return
+      lastTick = at
+      const pitch = 420 + index * 22
+      const pan = index * 0.14 - 0.35
+      voice(master, at, 2050, 1050, 0.36, 0.037, { q: 1.7, pan })
+      voice(master, at, pitch, pitch * 0.68, 0.092, 0.063, { pan })
+    }
+
+    // Fade before suspending so both pause and resume are click-free.
+    let suspendTimer
+    function sync() {
+      clearTimeout(suspendTimer)
+      const quiet = paused || covered || document.hidden
+      master.gain.setTargetAtTime(quiet ? 0 : 0.43, audio.currentTime, quiet ? 0.01 : 0.005)
+      if (quiet) {
+        suspendTimer = setTimeout(() => audio.suspend().catch(() => {}), 80)
+      } else {
+        audio.resume().catch(() => {})
+      }
+    }
+    function close(fade) {
+      clearTimeout(suspendTimer)
+      master.gain.setTargetAtTime(0, audio.currentTime, fade ? 0.19 : 0.005)
+      setTimeout(() => audio.close().catch(() => {}), fade ? 1050 : 45)
+    }
+    return { boot, tick, sync, close }
   }
-}
 
-function startBootAudio() {
-  const synth = createMachineAudio()
-  if (!synth) return
-  const { audio, voice, stop } = synth
-  // Plastic switch, spring rebound and the low thump of the power supply.
-  const start = audio.currentTime + 0.005
-  voice(start, [1900, 950], 0.95, { length: 0.063, q: 1.5 })
-  voice(start, [335, 195], 0.22, { length: 0.1 })
-  voice(start + 0.044, [3450, 2400], 0.67, { length: 0.045, q: 2 })
-  voice(start + 0.048, [118, 60], 0.26, { length: 0.75, attack: 0.012 })
-
-  // Fan and spindle spin up, then recede as the camera passes through the glass.
-  voice(start + 0.05, [150, 475], 0.42, { length: 5.7, attack: 0.91, hold: 1.26, q: 1.4 })
-  voice(start + 0.07, [35, 90], 0.07, { length: 5.1, attack: 0.61, hold: 1.28 })
-  voice(start + 0.08, [107, 271], 0.034, { length: 5.1, attack: 0.85, hold: 1.28 })
-  voice(start + 0.15, [280, 718], 0.012, { length: 4.8, attack: 1.26, hold: 0.7 })
-  for (const offset of [1.31, 1.36, 1.405, 1.82, 1.88, 2.26]) {
-    voice(start + offset, [1750, 690], 0.53, { length: 0.07, q: 1.9 })
+  function start() {
+    if (paused || !Audio) return
+    if (!session) {
+      let audio
+      try {
+        audio = new Audio({ latencyHint: 'interactive' })
+        session = createSession(audio)
+      } catch {
+        audio?.close().catch(() => {})
+        return
+      }
+    }
+    session.sync()
+    notify()
   }
-
-  // Let the last wash of air recede into the first chapter.
-  voice(start + 2.75, [230, 690], 0.27, { length: 3.02, attack: 2.61, q: 0.9 })
-  return { stop }
-}
-
-// Reuse the audio context while scrubbing, then release it when the dial is idle.
-let dial, releaseTimer
-let lastTick = -Infinity
-function releaseDial() {
-  clearTimeout(releaseTimer)
-  dial?.stop()
-  dial = null
-}
-function playTimelineTick(index) {
-  const now = performance.now()
-  if (now - lastTick < 65) return
-  dial ??= createMachineAudio()
-  if (!dial) return
-  lastTick = now
-  clearTimeout(releaseTimer)
-  releaseTimer = setTimeout(releaseDial, 2000)
-
-  // A short contact click and a muted tap that rises slightly through the chapters.
-  const { voice, audio } = dial
-  const at = audio.currentTime + 0.003
-  const pitch = 420 + index * 22
-  voice(at, [2050, 1050], 0.36, { length: 0.037, q: 1.7 })
-  voice(at, [pitch, pitch * 0.68], 0.092, { length: 0.063 })
-}
-window.addEventListener('pagehide', releaseDial)
+  function stop() {
+    if (!session) return
+    session.close(!paused && !covered && !document.hidden)
+    session = null
+    notify()
+  }
+  window.machineSound = {
+    available: !!Audio,
+    get playing() {
+      return !!session && !paused
+    },
+    start,
+    stop,
+    toggle() {
+      paused = window.machineSound.playing
+      if (!paused) return start()
+      session.sync()
+      notify()
+    },
+    setCovered(value) {
+      covered = value
+      session?.sync()
+    },
+  }
+  window.startBootAudio = (elapsed, cues) => session?.boot(elapsed, cues)
+  window.playTimelineTick = (index) => {
+    if (!paused && !covered && !document.hidden) session?.tick(index)
+  }
+  document.addEventListener('visibilitychange', () => session?.sync())
+  window.addEventListener('pagehide', stop)
+})()

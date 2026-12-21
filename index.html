@@ -6,7 +6,7 @@
     <title>Chris Wallace — Product Designer and Creative Technologist</title>
     <meta name="description" content="Chris Wallace, product designer at Homebase and founder of Pendium." />
     <link rel="canonical" href="https://chriswallace.net/" />
-    <meta name="theme-color" content="#101ef0" />
+    <meta name="theme-color" content="#1f2120" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://chriswallace.net/" />
     <meta property="og:title" content="Chris Wallace — Product Designer and Creative Technologist" />
@@ -23,28 +23,42 @@
     <!-- Only what the landing screen and the timeline need. The project windows'
          code and Arden's 3D head load on demand (see loadViewer and loadArden). -->
     <link rel="preload" href="assets/fonts/shoulders.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="assets/folio/site.css?v=build1" />
+    <link rel="stylesheet" href="assets/folio/site.css?v=editions1" />
     <script defer src="assets/folio/memories.js?v=story1"></script>
-    <script defer src="assets/folio/orbit.js?v=build1"></script>
-    <script defer src="assets/folio/machine-audio.js"></script>
-    <script defer src="assets/folio/site.js?v=build1"></script>
+    <script defer src="assets/folio/orbit.js?v=bands1"></script>
+    <script defer src="assets/folio/machine-audio.js?v=editions1"></script>
+    <script defer src="assets/folio/site.js?v=editions1"></script>
     <script defer src="assets/folio/marks.js"></script>
-    <script defer src="assets/folio/spray.js?v=story1"></script>
+    <script defer src="assets/folio/editions.js?v=editions1"></script>
+    <script defer src="assets/folio/spray.js?v=editions1"></script>
   </head>
   <body>
     <div id="machine">
       <canvas id="ink" aria-hidden="true"></canvas>
+      <img id="editions" src="assets/folio/editions.webp" alt="" decoding="async" hidden />
       <img id="plate" src="assets/folio/compass.webp" fetchpriority="high" alt="" hidden />
       <canvas id="dividers" aria-hidden="true"></canvas>
-      <img class="seal" src="assets/folio/seal.svg" alt="" width="40" height="52" />
-      <a id="boot" href="#terminal" aria-label="Boot" aria-keyshortcuts="Enter">
-        <span>Boot</span>
-        <svg viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-          <path d="M20 1v9H2m5-5-5 5 5 5" />
-        </svg>
+      <a id="boot" href="#terminal" aria-label="Enter Chris Wallace’s portfolio" aria-keyshortcuts="Enter" title="Enter">
+        <img class="seal" src="assets/folio/seal.svg" alt="" width="52" height="68" />
       </a>
     </div>
+    <p id="prologue" aria-live="polite" aria-atomic="true" hidden>
+      <span class="era"></span>
+      <span class="line"></span>
+    </p>
     <button id="skip-flight" aria-keyshortcuts="Escape" hidden>Skip intro ↗</button>
+    <button id="sound" aria-label="Play audio" hidden>
+      <svg viewBox="0 0 32 20" width="32" height="20" fill="currentColor" aria-hidden="true">
+        <g class="levels">
+          <rect x="1" y="7" width="1.6" height="6" rx=".8"/>
+          <rect x="5" y="3" width="1.6" height="14" rx=".8"/>
+          <rect x="9" y="5" width="1.6" height="10" rx=".8"/>
+          <rect x="13" y="7" width="1.6" height="6" rx=".8"/>
+        </g>
+        <path class="pause" d="M22 5h2.5v10H22zm5.5 0H30v10h-2.5z"/>
+        <path class="play" d="M22 4.5 31 10l-9 5.5z"/>
+      </svg>
+    </button>
     <main id="terminal" hidden>
       <header>
         <h1 aria-label="Chris Wallace">
@@ -96,7 +110,7 @@
           <button aria-current="step"><span>Now</span></button>
         </nav>
         <div id="startup" hidden>
-          <span id="status">Loading 20 years of work</span>
+          <span id="status">One ring for each chapter</span>
           <div id="loading-track" aria-hidden="true"></div>
           <button id="skip">Skip intro ↗</button>
         </div>

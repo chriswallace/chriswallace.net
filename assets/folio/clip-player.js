@@ -46,6 +46,10 @@ function createClipControls(video, { sound = true, onToggle = () => {} } = {}) {
     const total = Math.floor(Number.isFinite(seconds) ? seconds : 0)
     return Math.floor(total / 60) + ':' + String(total % 60).padStart(2, '0')
   }
+  function paintProgress() {
+    const fraction = seek.disabled ? 0 : seek.valueAsNumber / Number(seek.max)
+    seek.style.setProperty('--played', fraction * 100 + '%')
+  }
   function sync() {
     const paused = video.paused || video.ended
     label(play, video.error ? 'Retry video' : video.ended ? 'Replay video' : paused ? 'Play video' : 'Pause video', paused ? 'play' : 'pause')
@@ -54,6 +58,7 @@ function createClipControls(video, { sound = true, onToggle = () => {} } = {}) {
     seek.disabled = duration <= 0
     seek.max = String(duration)
     seek.value = String(video.currentTime)
+    paintProgress()
     const elapsed = format(video.currentTime)
     const length = format(duration)
     time.textContent = elapsed + ' / ' + length
@@ -76,7 +81,10 @@ function createClipControls(video, { sound = true, onToggle = () => {} } = {}) {
       if (video.isConnected && error.name !== 'AbortError') reportError()
     })
   }
-  seek.oninput = () => { video.currentTime = Number(seek.value) }
+  seek.oninput = () => {
+    paintProgress()
+    video.currentTime = seek.valueAsNumber
+  }
   if (mute) mute.onclick = () => { video.muted = !video.muted }
   for (const event of ['play', 'pause', 'ended', 'timeupdate', 'loadedmetadata', 'durationchange', 'seeked', 'volumechange', 'emptied']) {
     video.addEventListener(event, sync)

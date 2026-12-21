@@ -3,6 +3,21 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const idle = (task, timeout = 2000) =>
   'requestIdleCallback' in window ? requestIdleCallback(task, { timeout }) : setTimeout(task, 300)
 const terminal = $('#terminal')
+const machine = $('#machine')
+const resetButton = $('.reset')
+const theme = $('meta[name="theme-color"]')
+const paperColor = theme.content
+const soundButton = $('#sound')
+function updateSound() {
+  const playing = window.machineSound?.playing
+  soundButton.hidden = !window.machineSound?.available
+  soundButton.toggleAttribute('data-playing', playing)
+  soundButton.title = playing ? 'Pause audio' : 'Play audio'
+  soundButton.setAttribute('aria-label', soundButton.title)
+}
+window.addEventListener('machine-sound-change', updateSound)
+soundButton.onclick = () => window.machineSound?.toggle()
+updateSound()
 const story = $('#story')
 const timeline = $('#timeline')
 const moments = Array.from(timeline.children)
@@ -99,10 +114,10 @@ function describe(index, direction = index < shown ? -1 : 1) {
   const id = index === today ? 'now' : moments[index].dataset.project
   for (const pair of chapterPairs) pair.hidden = pair.dataset.chapter !== id
 }
-const { run, select, choose, highlight, prepare, count, buildTo } = createOrbit($('#orbit'), describe, today)
+const { run, select, choose, highlight, prepare: prepareOrbit, count, buildTo } = createOrbit($('#orbit'), describe, today)
 // Build the planet and its dust while the reader is still on the landing screen,
-// so the hand-off from the flight has no long frame in it.
-idle(prepare, 3000)
+// so the hand-off from the last engraving has no long frame in it.
+idle(prepareOrbit, 3000)
 let hoveredMoment = -1
 let focusedMoment = -1
 moments.forEach((button, i) => {
@@ -190,12 +205,18 @@ const projects = {
   'palm-quest': {
     chapter: 'candy',
     name: 'Palm Quest',
-    files: [['Interactive prototype', work + 'palm-quest/home.webp']],
+    files: [
+      ['Entering the temple', 'assets/video/palm-quest/quest.mp4', 'assets/folio/candy/palm-quest.jpg'],
+      ['Interactive prototype', work + 'palm-quest/home.webp'],
+    ],
   },
   overdrive: {
     chapter: 'candy',
     name: 'DC Overdrive',
-    files: [['Drag to explore the cover', 'assets/folio/overdrive/cover.webp']],
+    files: [
+      ['2024 reel', 'assets/video/candy/overdrive.mp4', 'assets/folio/candy/overdrive.jpg'],
+      ['Interactive prototype', work + 'candy/reader-xray.webp'],
+    ],
   },
   marketplace: {
     chapter: 'candy',
@@ -239,10 +260,10 @@ const aliases = {
 // Palm Quest and Overdrive) are only needed once a window opens. Fetch them
 // when the timeline appears, or at the first sign the reader is reaching for one.
 const viewerFiles = [
-  'assets/folio/clip-player.css',
+  'assets/folio/clip-player.css?v=rail1',
   'assets/folio/palm.css',
   'assets/folio/overdrive.css',
-  'assets/folio/clip-player.js',
+  'assets/folio/clip-player.js?v=rail1',
   'assets/folio/woodie.js',
   'assets/folio/palm.js',
   'assets/folio/overdrive.js',
@@ -253,7 +274,7 @@ function loadViewer() {
     viewerFiles.map(
       (src) =>
         new Promise((resolve, reject) => {
-          const css = src.endsWith('.css')
+          const css = src.split('?')[0].endsWith('.css')
           const file = document.createElement(css ? 'link' : 'script')
           if (css) {
             file.rel = 'stylesheet'
@@ -341,7 +362,7 @@ function showMedia(item) {
   const phone = !device.hidden && matchMedia('(max-width: 640px) and (orientation: portrait)').matches
   setDevice(phone)
   const demos = { woodies: woodie, overdrive, 'palm-quest': palm }
-  if (demos[id]) {
+  if (!poster && demos[id]) {
     zoom.hidden = true
     return demos[id].show(content, src)
   }
@@ -349,7 +370,7 @@ function showMedia(item) {
   media.src = phone ? projects[id].phone : src
   zoom.hidden = !!poster || id === 'dynasty'
   if (poster) {
-    if (id === 'homebase' || id === 'roblox' || id === 'marketplace') {
+    if (demos[id] || id === 'homebase' || id === 'roblox' || id === 'marketplace') {
       media.muted = true
       media.defaultMuted = true
     }
@@ -433,6 +454,7 @@ function showProject(id, index = 0) {
   showFile(index)
   if (!dialog.open) {
     dialog.showModal()
+    window.machineSound?.setCovered(true)
     unfold()
   }
 }
@@ -524,7 +546,13 @@ function turn(step) {
 $('#prev').onclick = () => turn(-1)
 $('#next').onclick = () => turn(1)
 dialog.onkeydown = (event) => {
-  if (items.length < 2 || event.target.closest('video, .clip-controls') || event.altKey || event.metaKey || event.ctrlKey)
+  if (
+    items.length < 2 ||
+    event.target.closest('video, .clip-controls') ||
+    event.altKey ||
+    event.metaKey ||
+    event.ctrlKey
+  )
     return
   if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
     event.preventDefault()
@@ -532,7 +560,7 @@ dialog.onkeydown = (event) => {
   }
 }
 
-// The video rail is outside the swipe area; leave zoomed image panning alone.
+// Let the comic scanner, drawing canvas and zoomed images handle their own drags.
 let swipe
 content.onpointerdown = (e) => {
   if (
@@ -540,6 +568,7 @@ content.onpointerdown = (e) => {
     !e.isPrimary ||
     e.button ||
     items.length < 2 ||
+    e.target.closest('[role="slider"], canvas, button') ||
     content.classList.contains('magnified')
   )
     return
@@ -685,6 +714,7 @@ dialog.onclick = (e) => {
 }
 dialog.onclose = () => {
   if (dialog.open) return
+  window.machineSound?.setCovered(false)
   finishUnfold()
   dialog.classList.remove('closing')
   finishTurn()
@@ -721,6 +751,7 @@ function endIntro() {
   clearTimeout(introTimer)
   terminal.classList.remove('loading')
   terminal.classList.add('ready')
+  resetButton.before(soundButton)
   $('#sky').inert = false
   $('#startup').hidden = true
   buildTo(today)
@@ -736,38 +767,69 @@ function beginIntro() {
   terminal.classList.add('loading')
   $('#sky').inert = true
   $('#startup').hidden = false
-  $('#status').textContent = 'Loading 20 years of work'
-  buildTo(0, true)
+  buildTo(today, true)
+  memories[today].hidden = true
+  $('#later').hidden = false
+  count(2.6, 0.35)
   $('#skip').focus({ preventScroll: true })
-  introTimer = setTimeout(() => {
-    buildTo(today)
-    memories[today].hidden = true
-    $('#later').hidden = false
-    $('#status').textContent = 'One ring for each chapter'
-    // Lay the six rings down one after another while that line is read,
-    // as the planet builds.
-    count(2.4, 0.6)
-    introTimer = setTimeout(endIntro, 3200)
-  }, 2950)
+  introTimer = setTimeout(endIntro, 2900)
 }
 $('#skip').onclick = endIntro
 document.addEventListener('keydown', (event) => {
+  if (event.target === soundButton && event.key !== 'Escape') return
   if (!$('#startup').hidden && ['Escape', 'Enter', ' '].includes(event.key)) {
     event.preventDefault()
     endIntro()
   }
 })
+// Prepare the paper behind the last scene while its light and sound fade out.
+let powerDown
+resetButton.onclick = (event) => {
+  if (reduced.matches || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
+  event.preventDefault()
+  if (powerDown) return
+  window.machineSound?.stop()
+  stopRipple()
+  run(false)
+  terminal.inert = true
+  machine.inert = true
+  machine.classList.add('returning')
+  machine.hidden = false
+  powerDown = terminal.animate(
+    [
+      { opacity: 1, filter: 'saturate(1)' },
+      { opacity: 0.77, filter: 'saturate(.09)', offset: 0.37 },
+      { opacity: 0, filter: 'saturate(0)' },
+    ],
+    { duration: 1550, easing: 'ease-in-out', fill: 'forwards' },
+  )
+  powerDown.onfinish = () => {
+    location.hash = 'top'
+  }
+}
 function route() {
+  const rebooting = !!powerDown
+  powerDown?.cancel()
+  powerDown = null
+  terminal.inert = false
+  machine.inert = false
   if (!$('#startup').hidden) endIntro()
   const hash = location.hash.slice(1)
   const [id, index] = Object.hasOwn(aliases, hash) ? aliases[hash] : [hash]
   const on = !!id && id !== 'top'
   const project = Object.hasOwn(projects, id)
-  $('#machine').hidden = on
-  $('#terminal').hidden = !on
-  if (hash === 'terminal' && $('#terminal').hasAttribute('data-intro')) {
-    $('#terminal').removeAttribute('data-intro')
+  machine.hidden = on
+  terminal.hidden = !on
+  theme.content = on ? '#101ef0' : paperColor
+  if (!on) {
+    window.machineSound?.stop()
+    $('#skip-flight').after(soundButton)
+    if (rebooting) $('#boot').focus({ preventScroll: true, focusVisible: false })
+  } else if (hash === 'terminal' && terminal.hasAttribute('data-intro')) {
+    terminal.removeAttribute('data-intro')
     beginIntro()
+  } else if (!resetButton.parentElement.contains(soundButton)) {
+    resetButton.before(soundButton)
   }
   run(on && !project)
   if (!on) select(today)

@@ -96,27 +96,36 @@ button {
 body {
   background: #03040a;
 }
+/* The unpowered display is a pale print on charcoal paper. */
 #machine {
+  --ground: #1f2120;
+  --ink: #cccac3;
+  --print-height: clamp(35px, 6.7dvh, 72px);
   height: 100vh;
   height: 100dvh;
   width: 100%;
   overflow: hidden;
-  position: relative;
+  position: fixed;
+  inset: 0;
   display: grid;
   place-items: center;
   isolation: isolate;
-  color: var(--paper);
-  background: var(--blue);
-  animation: wake 1.2s both;
+  color: var(--ink);
+  background: var(--ground);
 }
-@keyframes wake {
-  0%,
-  16% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 1;
-  }
+#machine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 43%, transparent 36%, #03040580 120%),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' width='160' height='160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='%23000' opacity='.24' filter='url(%23p)' d='M0 0H160V160H0z'/%3E%3C/svg%3E");
+  opacity: 0.7;
+  transition: opacity 1.4s ease-in-out;
+}
+#machine.running::after {
+  opacity: 0.38;
 }
 #ink,
 #dividers {
@@ -126,55 +135,153 @@ body {
   height: 100%;
   pointer-events: none;
 }
-.seal {
-  position: absolute;
-  left: clamp(20px, 4vw, 90px);
-  top: clamp(18px, 4vh, 56px);
-  width: clamp(30px, 4.4vmin, 46px);
-  height: auto;
+#ink,
+#dividers {
+  animation: develop-print 1.45s var(--enter) backwards;
+}
+#machine.returning :is(#ink, #dividers, #boot) {
+  animation-delay: 0.88s;
+  animation-timing-function: ease-out;
+  animation-duration: 0.95s;
+}
+#machine.returning #boot {
+  animation-delay: 1.04s;
+}
+@keyframes develop-print {
+  from {
+    opacity: 0;
+  }
+}
+#dividers {
+  filter: grayscale(1) contrast(1.04) brightness(0.82) sepia(0.08);
 }
 #boot {
   position: absolute;
-  top: min(calc(52% + min(34dvh, 59vw)), 100% - 56px);
+  top: min(
+    calc(51% + min(32.5dvh, 56vw)),
+    100% - var(--print-height) / 2 - 16px - env(safe-area-inset-bottom)
+  );
+  translate: 0 -50%;
+  padding: 10px 18px;
+  color: var(--ink);
+  border-radius: 6px;
+  animation: develop-print 1.35s 0.25s var(--enter) backwards;
+}
+#boot .seal {
+  width: auto;
+  height: var(--print-height);
+  filter: brightness(0.84);
+  transition:
+    transform 0.48s var(--enter),
+    filter 0.32s ease;
+}
+#boot:is(:hover, :focus-visible) .seal {
+  filter: brightness(1);
+  transform: scale(1.08);
+}
+#boot:active .seal {
+  transform: scale(0.96);
+  transition-duration: 120ms;
+}
+.running #boot {
+  transition:
+    opacity 0.55s var(--exit),
+    transform 0.84s var(--travel-ease);
+  transform: translateY(-14px) scale(0.93);
+  opacity: 0;
+}
+#sound {
+  display: grid;
+  place-items: center;
+  position: relative;
+  height: 40px;
+  width: 54px;
+  border-radius: 24px;
+}
+body > #sound {
+  position: fixed;
+  z-index: 2;
+  right: max(14px, 4vw, env(safe-area-inset-right));
+  top: max(10px, 5dvh - 20px, env(safe-area-inset-top));
+  color: var(--paper);
+}
+#machine:not([hidden]):not(.running) ~ #sound {
+  display: none;
+}
+#machine.running ~ #sound,
+#machine.running ~ #skip-flight {
+  animation: develop-print 0.5s ease-out backwards;
+}
+#sound[data-playing] .play,
+#sound:not([data-playing]) .pause {
+  display: none;
+}
+.levels rect {
+  transform-origin: center;
+}
+#sound[data-playing] rect {
+  animation: signal 780ms ease-in-out infinite alternate;
+}
+#sound[data-playing] rect:nth-child(2) {
+  animation-duration: 530ms;
+}
+#sound[data-playing] rect:nth-child(3) {
+  animation-delay: -0.45s;
+  animation-duration: 640ms;
+}
+#sound[data-playing] rect:nth-child(4) {
+  animation-delay: -0.6s;
+}
+@keyframes signal {
+  from {
+    transform: scaleY(0.42);
+  }
+  to {
+    transform: scaleY(1.22);
+  }
+}
+#prologue {
+  position: fixed;
+  top: calc(43% + min(33dvh, 49vw));
+  inset-inline: 0;
+  margin: 0 auto;
+  width: min(90vw, 34em);
+  z-index: 1;
+  text-align: center;
+  pointer-events: none;
+  color: var(--paper);
+  font-size: clamp(18px, 2.5vmin, 26px);
+  letter-spacing: -0.024em;
+  line-height: 1.32;
+  text-wrap: balance;
+}
+#prologue .era {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 1.2em;
-  padding: 0 1.2em;
-  min-height: clamp(42px, 6.4vh, 58px);
-  border-radius: 3px;
-  background: var(--paper);
-  color: var(--blue);
-  font: 560 clamp(18px, 2.6vh, 23px)/1 var(--display);
+  gap: 1em;
+  font: 400 clamp(10px, 1.28vmin, 13px)/1.2 var(--mono);
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  letter-spacing: 0.02em;
-  text-decoration: none;
-  transition:
-    transform 0.25s,
-    box-shadow 0.25s;
+  margin-bottom: clamp(8px, 1.55dvh, 16px);
+  opacity: 0.74;
 }
-#boot svg {
-  width: 0.95em;
+#prologue .era::before,
+#prologue .era::after {
+  content: '';
+  width: 2.8em;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, currentColor);
 }
-#boot:is(:hover, :focus-visible) {
-  box-shadow:
-    0 0 0 3px var(--blue),
-    0 0 0 4px var(--paper);
-  transform: translateY(-2px);
-  outline-color: var(--paper);
+#prologue .era::after {
+  transform: scaleX(-1);
 }
-#machine.running {
-  animation: none;
-}
-.running .seal,
-.running #boot {
-  transition:
-    opacity 0.2s,
-    transform 0.32s;
-  opacity: 0;
-}
-.running #boot {
-  transform: translateY(5px);
+@media (max-height: 540px) {
+  #prologue {
+    top: 69%;
+    width: min(80vw, 33em);
+    font-size: 16px;
+  }
 }
 #skip-flight,
 #skip {
@@ -320,7 +427,8 @@ header a {
   width: 40px;
   position: relative;
 }
-.reset::before {
+.reset::before,
+.actions #sound::before {
   content: '';
   position: absolute;
   left: 0;
@@ -346,7 +454,7 @@ header a {
 #orbit:active {
   cursor: grabbing;
 }
-.actions a:hover {
+.actions :is(a, button):hover {
   background: rgb(var(--orbit-glow) / 0.13);
   color: #fff;
 }
@@ -524,7 +632,7 @@ footer > * {
   height: 100%;
   background: var(--accent);
   transform-origin: left;
-  animation: load-track 6.15s linear both;
+  animation: load-track 2.9s linear both;
 }
 @keyframes load-track {
   from {
@@ -734,15 +842,26 @@ footer > * {
   --corner: 18px;
   --gutter: clamp(20px, 4vw, 72px);
   --edge: clamp(18px, 3.5dvh, 44px);
+  --title-size: clamp(16px, min(13px + 0.72vw, 9px + 1.6dvh), 26px);
+  --detail-size: clamp(12px, min(9px + 0.47vw, 7px + 1dvh), 16px);
+  /* Leave a clear line between the work, its playback rail and the caption.
+     Use the same line heights for the reserve and the two lines below. */
+  --caption-height: max(44px, var(--title-size) * 1.25 + var(--detail-size) * 1.5);
+  --clearance: clamp(10px, 1.7dvh, 24px);
+  --top-space: calc(max(var(--edge), env(safe-area-inset-top)) + 40px + var(--clearance));
+  --bottom-space: calc(
+    max(var(--edge), env(safe-area-inset-bottom)) + var(--caption-height) + var(--clearance)
+  );
+  --media-height: calc(100dvh - var(--top-space) - var(--bottom-space) - var(--playback, 0px));
   position: fixed;
   inset: 0;
   margin: 0;
   width: 100%;
   height: 100%;
-  --window-width: min(71vw, 1030px, 112dvh);
+  --window-width: min(71vw, 1030px, 112dvh, var(--media-height) * 16 / 9);
   max-width: none;
   max-height: none;
-  padding: 0;
+  padding: var(--top-space) 0 var(--bottom-space);
   border: 0;
   background: transparent;
   color: white;
@@ -797,11 +916,11 @@ footer > * {
 #stack {
   grid-area: 1 / 1;
   align-self: center;
+  margin-bottom: var(--playback, 0px);
   position: relative;
   isolation: isolate;
   width: var(--window-width);
   min-width: 0;
-  top: var(--window-offset, 0px);
 }
 #front,
 .peek,
@@ -819,12 +938,12 @@ footer > * {
   content: '';
   position: absolute;
   pointer-events: none;
-  inset: -5px;
-  border-radius: calc(var(--corner) + 5px);
-  border: 1px solid #ffffff52;
+  inset: -3px;
+  border-radius: calc(var(--corner) + 3px);
+  border: 1px solid #ffffff32;
   box-shadow:
-    inset 0 0 0 4px #e8f2ff2e,
-    inset 0 1px 1px #fff8;
+    inset 0 0 0 2px #f8f8ff16,
+    inset 0 1px 1px #ffffff54;
 }
 .peek,
 .departing {
@@ -891,11 +1010,11 @@ footer > * {
   cursor: zoom-out;
 }
 #inspector:is([data-project='pendium'], [data-project='origin']) {
-  --window-width: min(88vw, 132dvh, 1280px, calc((100dvh - 136px) * 16 / 9));
+  --window-width: min(93vw, 132dvh, 1280px, var(--media-height) * 16 / 9);
 }
 /* Both Homebase cards keep their own bounds throughout the exchange. */
 #inspector[data-project='homebase'] {
-  --demo-height: min(70dvh, 720px);
+  --demo-height: min(70dvh, 720px, var(--media-height));
   --phone: min(75vw, var(--demo-height));
   --desktop: min(78vw, calc(var(--demo-height) * 1920 / 1286));
   --window-width: var(--desktop);
@@ -962,17 +1081,17 @@ footer > * {
 #filename {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  line-height: 1.35;
   min-width: 0;
   white-space: nowrap;
 }
 #project {
   font-weight: 500;
-  font-size: 16px;
+  font-size: var(--title-size);
+  line-height: 1.25;
   color: white;
 }
 #file {
-  font: 12px/1.5 var(--mono);
+  font: var(--detail-size)/1.5 var(--mono);
   color: var(--muted);
 }
 #file,
@@ -1023,10 +1142,12 @@ footer > * {
   outline-offset: 1px;
 }
 .external {
-  font: 12px var(--mono);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font: calc(var(--detail-size) + 2px)/1.25 var(--mono);
   color: var(--accent);
   white-space: nowrap;
-  padding: 12px 0;
 }
 #tools {
   justify-content: center;
@@ -1074,7 +1195,7 @@ footer > * {
   outline: 1.5px solid #edf4ff;
   outline-offset: 2px;
 }
-@media (max-width: 640px) {
+@media (max-width: 680px) {
   #titlebar {
     grid-template-columns: minmax(0, 1fr) auto auto;
     gap: 6px;
@@ -1093,23 +1214,13 @@ footer > * {
   #thumbnails {
     gap: 5px;
   }
-  #project {
-    font-size: 14px;
-  }
-  #file,
-  .external {
-    font-size: 11px;
-  }
   #thumbnails img {
     height: 24px;
   }
 }
 @media (max-width: 640px) {
   #inspector {
-    --window-width: min(84vw, 110dvh);
-  }
-  #inspector:is([data-project='pendium'], [data-project='origin']) {
-    --window-width: min(93vw, 128dvh);
+    --window-width: min(84vw, 110dvh, var(--media-height) * 16 / 9);
   }
   .peek {
     --spread: 6.5%;
@@ -1117,25 +1228,21 @@ footer > * {
 }
 @media (min-height: 541px) and (max-width: 820px) {
   #inspector[data-project='homebase'] {
-    --demo-height: min(78dvh, calc(100dvh - 230px));
     --phone: min(83vw, var(--demo-height));
     --desktop: min(83vw, calc(var(--demo-height) * 1920 / 1286));
-    --window-offset: -30px;
   }
 }
 @media (max-height: 540px) {
   #inspector[open] {
     --edge: 9px;
     --gutter: 14px;
-    --window-width: min(75vw, 112dvh, calc((100dvh - 132px) * 16 / 9));
+    --window-width: min(75vw, 112dvh, var(--media-height) * 16 / 9);
   }
   #inspector[open][data-project='homebase'] {
-    --demo-height: min(76dvh, calc(100dvh - 108px));
     --window-width: var(--desktop);
-    --window-offset: -12px;
   }
   #inspector[open]:is([data-project='pendium'], [data-project='origin']) {
-    --window-width: min(86vw, 132dvh, calc((100dvh - 120px) * 16 / 9));
+    --window-width: min(86vw, 132dvh, var(--media-height) * 16 / 9);
   }
 }
 /* Let each native layout fill the viewer at its own aspect ratio. */
@@ -1153,7 +1260,7 @@ footer > * {
     [data-project='overdrive']
   ) {
   --ratio: 1.6;
-  --window-width: min(89vw, 1120px, calc((100dvh - clamp(125px, 19dvh, 188px)) * var(--ratio)));
+  --window-width: min(89vw, 1120px, var(--media-height) * var(--ratio));
 }
 #inspector[open][data-project='dmv'] {
   --ratio: calc(3000 / 2326);
@@ -1169,13 +1276,20 @@ footer > * {
 }
 #inspector[open][data-project='dynasty'][data-trailer] {
   --ratio: calc(1276 / 720);
-  --window-width: min(94vw, 1120px, calc((100dvh - 138px) * var(--ratio)));
+  --window-width: min(94vw, 1120px, var(--media-height) * var(--ratio));
 }
 #inspector[open][data-project='marketplace'] {
-  --window-width: min(81vw, 1200px, calc((100dvh - 156px) * 16 / 9));
+  --ratio: calc(16 / 9);
+  --window-width: min(81vw, 1200px, var(--media-height) * var(--ratio));
+}
+#inspector[open][data-project='marketplace'][data-video]:not([data-mobile-files]) {
+  --ratio: calc(5 / 3);
+}
+#inspector[data-project='marketplace']:not([data-mobile-files]) #content {
+  aspect-ratio: var(--ratio);
 }
 #inspector[open][data-mobile-files] {
-  --window-width: min(84vw, 550px, calc((100dvh - 164px) * 0.8));
+  --window-width: min(84vw, 550px, var(--media-height) * 0.8);
 }
 #inspector[data-mobile-files] #content {
   aspect-ratio: 0.8;
@@ -1195,8 +1309,15 @@ footer > * {
 @media (max-aspect-ratio: 4/5) {
   #inspector[open]:is([data-project='overdrive'], [data-project='palm-quest']) {
     --ratio: 0.75;
-    --window-width: min(93vw, (100dvh - 164px) * var(--ratio));
+    --window-width: min(93vw, var(--media-height) * var(--ratio));
   }
+}
+/* Use the films' display ratios. The live-site recording uses non-square pixels. */
+#inspector[open][data-video][data-project='palm-quest'] {
+  --ratio: calc(3 / 2);
+}
+#inspector[open][data-video][data-project='overdrive'] {
+  --ratio: calc(16 / 9);
 }
 #inspector[data-project='dynasty'] #content {
   overflow: auto;
@@ -1241,7 +1362,7 @@ footer > * {
 }
 /* The portrait and rig are independent windows on the same desktop. */
 #inspector[open][data-project='woodies'] {
-  --window-width: min(88vw, 1030px, calc((100dvh - 148px) * 1.59));
+  --window-width: min(88vw, 1030px, var(--media-height) * 1.59);
 }
 #inspector[data-project='woodies'] #front {
   background: none;
@@ -1376,7 +1497,7 @@ footer > * {
 }
 @media (min-aspect-ratio: 3/4) and (max-aspect-ratio: 5/4) {
   #inspector[open][data-project='woodies'] {
-    --window-width: min(93vw, 980px, calc((100dvh - 148px) * 1.14));
+    --window-width: min(93vw, 980px, var(--media-height) * 1.14);
   }
   #inspector[data-project='woodies'] #content {
     aspect-ratio: 1.14;
@@ -1392,7 +1513,7 @@ footer > * {
 }
 @media (max-aspect-ratio: 3/4) {
   #inspector[open][data-project='woodies'] {
-    --window-width: min(91vw, 560px, calc((100dvh - 154px) * 0.585));
+    --window-width: min(91vw, 560px, var(--media-height) * 0.585);
   }
   #inspector[data-project='woodies'] #content {
     aspect-ratio: 0.585;
@@ -1415,8 +1536,7 @@ footer > * {
 }
 @media (max-height: 540px) and (orientation: landscape) {
   #inspector[open][data-project='woodies'] {
-    --window-width: min(91vw, calc((100dvh - 105px) * 1.59));
-    --window-offset: -7px;
+    --window-width: min(91vw, var(--media-height) * 1.59);
   }
   #inspector[data-project='woodies'] #content {
     aspect-ratio: 1.59;
@@ -1430,29 +1550,21 @@ footer > * {
     display: none;
   }
 }
-@media (max-width: 380px), (max-height: 405px) {
-  #project {
-    font-size: 13px;
-  }
-  #file {
-    font-size: 10px;
+@media (max-width: 360px), (max-height: 540px) {
+  #inspector {
+    --title-size: 15px;
+    --detail-size: 11px;
   }
 }
 #inspector[open][data-project='roblox'] {
   --ratio: 1.6;
-  --reserve: max(150px, 10dvh + 98px);
-  --window-width: min(94vw, 1440px, calc((100dvh - var(--reserve)) * var(--ratio)));
+  --window-width: min(94vw, 1440px, var(--media-height) * var(--ratio));
 }
 #inspector[open][data-project='roblox'][data-portrait] {
   --ratio: 0.75;
 }
 #inspector[data-project='roblox'] #content {
   aspect-ratio: var(--ratio);
-}
-@media (max-height: 540px) {
-  #inspector[open][data-project='roblox'] {
-    --reserve: 114px;
-  }
 }
 @media (prefers-reduced-transparency: reduce) {
   .glass {
@@ -1480,7 +1592,8 @@ footer > * {
   .contact {
     padding-inline: 10px;
   }
-  header a {
+  header a,
+  header #sound {
     height: 36px;
   }
   .reset {
@@ -1538,34 +1651,21 @@ footer > * {
   }
 }
 
-/* Put playback on its own rail, never over the work or the capture UI. */
-#inspector[data-video] #stack {
-  margin-bottom: 52px;
+/* Keep the mixed image and video deck steady when switching cards. */
+#inspector:is(
+  [data-video],
+  [data-project='marketplace'],
+  [data-project='overdrive'],
+  [data-project='palm-quest']
+) {
+  --playback: 52px;
 }
 #front > .clip-controls {
   position: absolute;
   top: calc(100% + 8px);
   inset-inline: 0;
-  color: #f3f6ff;
+  color: var(--paper);
 }
 #inspector.closing .clip-controls {
   visibility: hidden;
-}
-#inspector[open][data-video] {
-  --video-room: calc(100dvh - max(180px, 11dvh + 108px));
-}
-#inspector[open][data-video]:is([data-project='pendium'], [data-project='origin']) {
-  --window-width: min(93vw, 132dvh, 1280px, calc(var(--video-room) * 16 / 9));
-}
-#inspector[open][data-video][data-project='homebase'] {
-  --demo-height: min(70dvh, 720px, var(--video-room));
-}
-#inspector[open][data-video][data-project='roblox'] {
-  --window-width: min(94vw, 1440px, calc(var(--video-room) * var(--ratio)));
-}
-#inspector[open][data-video][data-trailer] {
-  --window-width: min(94vw, 1120px, calc(var(--video-room) * var(--ratio)));
-}
-#inspector[open][data-video][data-mobile-files] {
-  --window-width: min(84vw, 550px, calc(var(--video-room) * 0.8));
 }
