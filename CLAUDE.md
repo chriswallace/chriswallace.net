@@ -23,7 +23,7 @@ Since PR #65 `index.html` is no longer the desktop described under Architecture 
 - A chapter's words leave in the direction of travel through time and the next chapter's lines arrive from the other side, one after another (`describe` in `site.js`, `.leaving`, `arrive`, `depart`). Forward in time moves right to left, as the drag does.
 - A point of light runs along the timeline's rail from the chapter left to the one chosen, stretching as it moves, and the chosen label is stamped as it arrives (`travel`, `.playhead`, `--arrive`, `stamp`). Going forward from Now wraps round to At 19.
 - A chapter's links come out of its ring once the new keepsake has formed (`emerge`).
-- During the intro the rings are laid down one at a time while "One ring for each chapter" shows (`count` in `orbit.js`). As the intro ends, the chapters land on the timeline left to right while each one's ring lights in the orbit (`lightRings`), so the timeline reads as a map of the rings.
+- The opening never swings a keepsake in. Chris found the spinning particle wipe too much on first load and asked for something slower that builds: in the intro each keepsake is laid down from the bottom up in dithered layers with a lit edge, over 1.9 seconds, and the one before clears from the top down first (`buildTo` and `build` in `orbit.js`). Moving through the timeline afterwards keeps the particle turn. During the intro the rings are laid down one at a time while "One ring for each chapter" shows (`count` in `orbit.js`). As the intro ends, the chapters land on the timeline left to right while each one's ring lights in the orbit (`lightRings`), so the timeline reads as a map of the rings.
 - Reduced motion swaps everything at once and draws no playhead.
 
 ## Development Commands
