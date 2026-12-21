@@ -36,8 +36,48 @@
   min-width: 0;
   height: var(--clip-key);
   margin: 0;
-  accent-color: currentColor;
+  color: inherit;
   cursor: pointer;
+}
+/* Keep the entire touch target and native range keyboard behavior. The
+   painted track runs between the two extreme positions of the handle. */
+@media (forced-colors: none) {
+  .clip-controls input {
+    --fill: color-mix(in srgb, currentColor 72%, transparent);
+    --track: color-mix(in srgb, currentColor 22%, transparent);
+    --handle: 10px;
+    --halo: 0 0 0 0 transparent;
+    -webkit-appearance: none;
+    appearance: none;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: linear-gradient(to right, var(--fill) var(--played), var(--track) var(--played))
+      center / calc(100% - var(--handle)) 2px no-repeat;
+  }
+  .clip-controls input:enabled:is(:hover, :active, :focus-visible) {
+    --halo: 0 0 0 5px color-mix(in srgb, currentColor 12%, transparent);
+  }
+  .clip-controls input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: var(--handle);
+    height: var(--handle);
+    border: 0;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: var(--halo);
+  }
+  .clip-controls input::-moz-range-thumb {
+    width: var(--handle);
+    height: var(--handle);
+    border: 0;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: var(--halo);
+  }
+  .clip-controls input::-moz-range-track {
+    background: transparent;
+  }
 }
 .clip-controls input:disabled {
   opacity: .45;

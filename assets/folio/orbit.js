@@ -78,7 +78,8 @@ function createOrbit(canvas, describe, present) {
     pointer,
     burst = 0,
     impulse = 0
-  let seed = 847
+  let seed = 847,
+    scatterSeed = 0
   const dust = [],
     stars = []
   const gas = new Float32Array(512 * 256)
@@ -260,13 +261,16 @@ function createOrbit(canvas, describe, present) {
     const phase = turn === 1 ? 0 : sin(PI * turn) ** 2
     const spread = max(burst, phase)
     const twist = direction * phase * (turn < 0.5 ? 1 : -1)
-    // Rotate on a tilted axis as the solid breaks into a spiral. Cache the
-    // spiral by particle group rather than taking a sine for every pixel.
+    // Keep the swirl close to the object. As the outgoing shape dissolves,
+    // its pixels drift toward a shared cloud, then settle onto the next shape.
+    const dissolve = phase ** 4
+    const drift = (phase ** 3 * r * 1.8) / 255
+    const expansion = max(phase * 0.84, burst * 2.6)
     if (spread) {
       for (let i = 0; i < 256; i++) {
         const t = i / 255
-        const angle = twist * (0.48 + 1.75 * t) + burst * t
-        const scale = 1 + spread * t * t * 2.6
+        const angle = twist * (0.42 + 1.32 * t) + burst * t
+        const scale = (1 - dissolve) * (1 + expansion * t * t)
         spiralX[i] = cos(angle) * scale
         spiralY[i] = sin(angle) * scale
       }
@@ -283,12 +287,24 @@ function createOrbit(canvas, describe, present) {
       if (!spread) return put(x, y, z, value)
       const dx = x - cx,
         dy = y - cy
-      const hash = ((dx * 817 + dy * 131) ^ (dx * dy * 17)) & 255
-      if (phase > 0.75 && hash < (phase - 0.75) * 950) return
-      const a = spiralX[hash],
-        b = spiralY[hash]
-      const perspective = 1 / (1.0 - 0.26 * z * phase)
-      put(cx + (dx * a - dy * b) * perspective, cy + (dy * a + dx * b) * perspective, z, value)
+      // Seed once per turn so each pixel follows one path throughout the
+      // exchange. Differences of random bytes bias the spray toward the center.
+      const key = Math.imul(dx + dy * 4099, 0x9e3779b1) ^ scatterSeed
+      const hash = Math.imul(key ^ (key >>> 16), 0x45d9f3b)
+      const group = (key ^ (hash >>> 16)) & 255
+      if (group < dissolve * 177) return
+      const a = spiralX[group],
+        b = spiralY[group]
+      const kick = drift * (0.5 + (key >>> 24) / 510)
+      const sx = ((hash & 255) - ((hash >>> 8) & 255)) * kick
+      const sy = (((hash >>> 16) & 255) - (hash >>> 24)) * kick * 0.8
+      const perspective = 1 / (1 - 0.18 * z * phase)
+      put(
+        cx + (dx * a - dy * b) * perspective + sx * c - sy * s,
+        cy + (dy * a + dx * b) * perspective + sx * s + sy * c,
+        z,
+        value + (0.76 - value) * dissolve,
+      )
     }
     // The compass divisions stay registered to the object as each impression scatters.
     const spindle = (1 - min(spread, 1)) * 0.45 * build ** 3
@@ -330,19 +346,22 @@ function createOrbit(canvas, describe, present) {
       }
     }
     const ambient = 1 - 0.65 * emphasis.reduce((sum, weight) => sum + weight, 0)
+    const sweep = direction * phase * (1 - 2 * turn) * 2.4
+    const ringSpread = max(phase * 0.37, burst * 1.65)
+    const ringHeight = max(phase * 0.74, burst) * r
     for (const point of dust) {
       const weight = emphasis[point.belt]
       // A future chapter materializes grain by grain before its ring is unlocked.
       if (point.belt + point.kick > rings && point.kick >= weight * weight) continue
       const d = point.distance
       const a =
-        point.a + clock * point.speed + spin * 2 + burst * point.kick + twist * (0.76 + point.kick * 1.6)
+        point.a + clock * point.speed + spin * 2 + burst * point.kick + sweep * (0.76 + point.kick * 1.6)
       const x = cos(a) * d,
         z = sin(a) * d,
         y = z * p + point.lift
-      const size = r * (1 + spread * point.kick * 1.65)
+      const size = r * (1 + ringSpread * point.kick)
       const px = cx + (x * c - y * s) * size
-      const py = cy + (x * s + y * c) * size + (point.light - 0.6) * spread * r
+      const py = cy + (x * s + y * c) * size + (point.light - 0.6) * ringHeight
       // The dark core widens slightly behind the planet. The penumbra
       // spreads much faster, so the outer rings return to sunlight gradually.
       const along = 0.73 * x - 0.684 * z
@@ -417,7 +436,6 @@ function createOrbit(canvas, describe, present) {
   }
   function select(index, initial = false, travel = index < chapter ? -1 : 1) {
     if (index === chapter && !initial) return
-    direction = travel
     build = 1
     building = 0
     chapter = index
@@ -425,12 +443,22 @@ function createOrbit(canvas, describe, present) {
     changePalette()
     describe(index, travel)
     if (paused || initial || !active) {
+      direction = travel
       visible = index
       turn = initial && !paused ? 0.5 : 1
       yaw = 0
       rings = initial && !paused ? 0 : index + 1
       if (!active && !initial) render()
-    } else if (turn >= 0.5) turn = 0
+    } else if (turn === 1) {
+      direction = travel
+      scatterSeed = (random() * 0x100000000) | 0
+      turn = 0
+    } else if (turn >= 0.5) {
+      // Scrubbing again while the next shape is forming sends its particles
+      // back along their current paths, without snapping to the finished shape.
+      direction *= -1
+      turn = 1 - turn
+    }
     schedule()
   }
   // Only deliberate navigation makes a sound. Intro and route changes use select directly.
@@ -556,6 +584,8 @@ function createOrbit(canvas, describe, present) {
   }
   function prepare() {
     if (!dust.length) system()
+    // The opening print and the Now planet share the same band pattern.
+    return gas
   }
   // Lay the rings down one chapter at a time, starting after a pause.
   function count(perSecond, delay = 0) {
