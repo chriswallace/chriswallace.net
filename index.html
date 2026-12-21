@@ -20,26 +20,21 @@
     <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg" />
     <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png" />
 
-    <link rel="stylesheet" href="assets/folio/site.css?v=clip1" />
-    <link rel="stylesheet" href="assets/folio/clip-player.css" />
-    <link rel="stylesheet" href="assets/folio/palm.css" />
-    <link rel="stylesheet" href="assets/folio/overdrive.css" />
-    <script defer src="assets/folio/arden.js"></script>
-    <script defer src="assets/folio/memories.js"></script>
-    <script defer src="assets/folio/orbit.js"></script>
+    <!-- Only what the landing screen and the timeline need. The project windows'
+         code and Arden's 3D head load on demand (see loadViewer and loadArden). -->
+    <link rel="preload" href="assets/fonts/shoulders.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="assets/folio/site.css?v=story1" />
+    <script defer src="assets/folio/memories.js?v=story1"></script>
+    <script defer src="assets/folio/orbit.js?v=story1"></script>
     <script defer src="assets/folio/machine-audio.js"></script>
-    <script defer src="assets/folio/woodie.js"></script>
-    <script defer src="assets/folio/palm.js"></script>
-    <script defer src="assets/folio/overdrive.js"></script>
-    <script defer src="assets/folio/clip-player.js"></script>
-    <script defer src="assets/folio/site.js?v=clip1"></script>
+    <script defer src="assets/folio/site.js?v=story1"></script>
     <script defer src="assets/folio/marks.js"></script>
-    <script defer src="assets/folio/spray.js"></script>
+    <script defer src="assets/folio/spray.js?v=story1"></script>
   </head>
   <body>
     <div id="machine">
       <canvas id="ink" aria-hidden="true"></canvas>
-      <img id="plate" src="assets/folio/compass.png" fetchpriority="high" alt="" hidden />
+      <img id="plate" src="assets/folio/compass.webp" fetchpriority="high" alt="" hidden />
       <canvas id="dividers" aria-hidden="true"></canvas>
       <img class="seal" src="assets/folio/seal.svg" alt="" width="40" height="52" />
       <a id="boot" href="#terminal" aria-label="Boot" aria-keyshortcuts="Enter">
@@ -84,18 +79,13 @@
       </section>
       <footer>
         <div id="story" aria-live="polite" aria-atomic="true">
-          <p hidden>
-            At 19, I was diagnosed with cancer.<br /><span>I dropped out of college.</span
-            ><small>I built websites to support my family.</small>
-          </p>
-          <p hidden>
-            As a design executive, I led a team of 25.<br />We built products for tech and publishing.
-          </p>
-          <p hidden>I led the team that made 9,739 Woodies.<br />Their sale helped plant a million trees.</p>
-          <p hidden>At Candy Digital, I built two apps<br />and redesigned the site and checkout.</p>
-          <p hidden>I designed the flow for submitting<br />avatar bundles in Roblox Studio.</p>
-          <p id="later" hidden>Today I’m a husband and dad of three.</p>
-          <p>I design AI tools for small businesses.<br />After hours, I build my own apps and games.</p>
+          <p hidden><span>At 19, I was diagnosed with cancer.</span><br /><span>I dropped out of college.</span><small>I built websites to support my family.</small></p>
+          <p hidden><span>As a design executive, I led a team of 25.</span><br /><span>We built products for tech and publishing.</span></p>
+          <p hidden><span>I led the team that made 9,739 Woodies.</span><br /><span>Their sale helped plant a million trees.</span></p>
+          <p hidden><span>At Candy Digital, I built two apps</span><br /><span>and redesigned the site and checkout.</span></p>
+          <p hidden><span>I designed the flow for submitting</span><br /><span>avatar bundles in Roblox Studio.</span></p>
+          <p id="later" hidden><span>Today I’m a husband and dad of three.</span></p>
+          <p><span>I design AI tools for small businesses.</span><br /><span>After hours, I build my own apps and games.</span></p>
         </div>
         <nav id="timeline" aria-label="My design history">
           <button><span>At 19</span></button>
@@ -112,60 +102,60 @@
         </div>
         <nav class="work-pair agency" data-chapter="agency" aria-label="Agency work" hidden>
           <a class="glass" href="#lift" aria-haspopup="dialog">
-            <img src="assets/folio/sync.webp" width="52" height="36" alt="" />
+            <img src="assets/folio/chips/sync.webp" width="24" height="24" loading="lazy" decoding="async" alt="" />
             <span>Lift UX<small>AMC Story Sync</small></span>
           </a>
           <a class="glass" href="#dmv" aria-haspopup="dialog">
-            <img src="assets/folio/dmv/icon.webp" width="52" height="36" alt="" />
+            <img src="assets/folio/chips/dmv.webp" width="24" height="24" loading="lazy" decoding="async" alt="" />
             <span>California DMV<small>Redesign at 10up</small></span>
           </a>
         </nav>
         <nav class="work-pair woodies" data-chapter="woodies" aria-label="Woodies work" hidden>
           <a class="glass" href="#woodies" aria-haspopup="dialog">
-            <img src="assets/images/woodies/woodie-1188.webp" width="36" height="36" alt="" />
+            <img src="assets/folio/chips/woodie.webp" width="24" height="24" loading="lazy" decoding="async" alt="" />
             <span>Woodie #1188<small>3D avatar</small></span>
           </a>
           <a class="glass" href="#origin" aria-haspopup="dialog">
-            <img src="assets/video/woodies-origin-still.webp" width="52" height="36" alt="" />
+            <img src="assets/folio/chips/origin.webp" width="24" height="24" loading="lazy" decoding="async" alt="" />
             <span>Origin film<small>3:39</small></span>
           </a>
         </nav>
         <nav class="work-pair candy" data-chapter="candy" aria-label="Candy Digital work" hidden>
           <a class="glass" href="#dynasty"
-            ><img src="assets/images/work/candy/dynasty-home.webp" width="24" height="24" alt="" /><span
+            ><img src="assets/folio/chips/dynasty.webp" width="24" height="24" loading="lazy" decoding="async" alt="" /><span
               >MLB Dynasty</span
             ></a
           >
           <a class="glass" href="#palm-quest"
-            ><img src="assets/folio/palm/bg-entry2.webp" width="24" height="24" alt="" /><span
+            ><img src="assets/folio/chips/palm-quest.webp" width="24" height="24" loading="lazy" decoding="async" alt="" /><span
               >Palm Quest</span
             ></a
           >
           <a class="glass" href="#overdrive"
-            ><img src="assets/folio/candy/cover.webp" width="24" height="24" alt="" /><span
+            ><img src="assets/folio/chips/overdrive.webp" width="24" height="24" loading="lazy" decoding="async" alt="" /><span
               >DC Overdrive</span
             ></a
           >
           <a class="glass" href="#marketplace"
-            ><img src="assets/images/work/candy/checkout.webp" width="24" height="24" alt="" /><span
+            ><img src="assets/folio/chips/marketplace.webp" width="24" height="24" loading="lazy" decoding="async" alt="" /><span
               >Candy.com</span
             ></a
           >
         </nav>
         <nav class="work-pair" data-chapter="roblox" aria-label="Roblox work" hidden>
           <a class="glass" href="#roblox" aria-haspopup="dialog">
-            <img src="assets/folio/roblox/avatar.webp" width="28" height="28" alt="" />
+            <img src="assets/folio/chips/roblox.webp" width="24" height="24" loading="lazy" decoding="async" alt="" />
             <span>Watch prototype</span>
           </a>
         </nav>
         <nav class="work-pair now" data-chapter="now" aria-label="Current work">
           <a class="glass" href="#homebase" aria-haspopup="dialog"
-            ><img src="assets/images/dock/homebase.svg" width="32" height="32" alt="" /><span
+            ><img src="assets/images/dock/homebase.svg" width="24" height="24" loading="lazy" decoding="async" alt="" /><span
               >Homebase<small>Staff product designer</small></span
             ></a
           >
           <a class="glass" href="#pendium" aria-haspopup="dialog"
-            ><img src="assets/folio/pendium/keycap.webp" width="32" height="32" alt="" /><span
+            ><img src="assets/folio/chips/pendium.webp" width="24" height="24" loading="lazy" decoding="async" alt="" /><span
               >Pendium<small>Independent studio</small></span
             ></a
           >
