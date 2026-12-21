@@ -99,7 +99,7 @@ function describe(index, direction = index < shown ? -1 : 1) {
   const id = index === today ? 'now' : moments[index].dataset.project
   for (const pair of chapterPairs) pair.hidden = pair.dataset.chapter !== id
 }
-const { run, select, choose, highlight, prepare, count } = createOrbit($('#orbit'), describe, today)
+const { run, select, choose, highlight, prepare, count, buildTo } = createOrbit($('#orbit'), describe, today)
 // Build the planet and its dust while the reader is still on the landing screen,
 // so the hand-off from the flight has no long frame in it.
 idle(prepare, 3000)
@@ -723,7 +723,7 @@ function endIntro() {
   terminal.classList.add('ready')
   $('#sky').inert = false
   $('#startup').hidden = true
-  select(today)
+  buildTo(today)
   describe(today)
   if (!terminal.hidden) {
     $('#orbit').focus({ preventScroll: true, focusVisible: false })
@@ -737,17 +737,17 @@ function beginIntro() {
   $('#sky').inert = true
   $('#startup').hidden = false
   $('#status').textContent = 'Loading 20 years of work'
-  select(0, true)
+  buildTo(0, true)
   $('#skip').focus({ preventScroll: true })
   introTimer = setTimeout(() => {
-    select(today)
+    buildTo(today)
     memories[today].hidden = true
     $('#later').hidden = false
     $('#status').textContent = 'One ring for each chapter'
     // Lay the six rings down one after another while that line is read,
-    // starting once the planet has formed.
-    count(2.8, 0.45)
-    introTimer = setTimeout(endIntro, 2700)
+    // as the planet builds.
+    count(2.4, 0.6)
+    introTimer = setTimeout(endIntro, 3200)
   }, 2950)
 }
 $('#skip').onclick = endIntro

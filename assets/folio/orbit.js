@@ -71,6 +71,10 @@ function createOrbit(canvas, describe, present) {
     velocity = 0,
     variant = 0,
     growth = 5,
+    // The opening builds each keepsake in place instead of swinging it in:
+    // 1 is whole, 0 is nothing; `building` is +1 while it grows, -1 while it clears.
+    build = 1,
+    building = 0,
     pointer,
     burst = 0,
     impulse = 0
@@ -268,6 +272,14 @@ function createOrbit(canvas, describe, present) {
       }
     }
     function fragment(x, y, z, value) {
+      if (build < 1) {
+        // Lay the object down from the bottom up, a dithered layer at a time,
+        // with a lit edge where it is being laid, like a print being pulled.
+        const height = clamp((cy + r * 1.15 - y) / (r * 2.3), 0, 1)
+        const level = height * 0.82 + (bayer[(x & 3) + (y & 3) * 4] / 16) * 0.18
+        if (level > build || !build) return
+        if (build - level < 0.035) value += 0.55
+      }
       if (!spread) return put(x, y, z, value)
       const dx = x - cx,
         dy = y - cy
@@ -279,7 +291,7 @@ function createOrbit(canvas, describe, present) {
       put(cx + (dx * a - dy * b) * perspective, cy + (dy * a + dx * b) * perspective, z, value)
     }
     // The compass divisions stay registered to the object as each impression scatters.
-    const spindle = (1 - min(spread, 1)) * 0.45
+    const spindle = (1 - min(spread, 1)) * 0.45 * build ** 3
     for (let i = 0; i < 192; i++) {
       const a = (i * tau) / 192
       const dx = cos(a),
@@ -352,7 +364,14 @@ function createOrbit(canvas, describe, present) {
       last = now
       if (!paused) {
         turn = min(1, turn + dt / 0.86)
-        if (turn >= 0.5) visible = chapter
+        if (building) {
+          build = clamp(build + (building * dt) / (building > 0 ? 1.9 : 0.6), 0, 1)
+          if (build === 0) {
+            visible = chapter
+            building = 1
+          } else if (build === 1) building = 0
+        }
+        if (turn >= 0.5 && building >= 0) visible = chapter
         rings += clamp(chapter + 1 - rings, -dt * growth, dt * growth)
         if (abs(rings - chapter - 1) < 0.001) {
           rings = chapter + 1
@@ -388,6 +407,8 @@ function createOrbit(canvas, describe, present) {
       visible = chapter
       rings = chapter + 1
       yaw = 0
+      build = 1
+      building = 0
     }
     schedule()
   }
@@ -397,6 +418,8 @@ function createOrbit(canvas, describe, present) {
   function select(index, initial = false, travel = index < chapter ? -1 : 1) {
     if (index === chapter && !initial) return
     direction = travel
+    build = 1
+    building = 0
     chapter = index
     frameOrbit()
     changePalette()
@@ -509,6 +532,28 @@ function createOrbit(canvas, describe, present) {
     } else pointer = null
     schedule()
   }
+  // The opening's way from one keepsake to the next: clear the one shown from
+  // the top down, then build the next from the bottom up, with no spin.
+  function buildTo(index, first = false) {
+    if (paused) return select(index, true)
+    if (index === chapter && !first) return
+    direction = 1
+    turn = 1
+    yaw = 0
+    chapter = index
+    frameOrbit()
+    changePalette()
+    describe(index, 1)
+    if (first) {
+      visible = index
+      build = 0
+      building = 1
+      rings = 0
+      growth = 1.2
+      if (!active) render()
+    } else building = -1
+    schedule()
+  }
   function prepare() {
     if (!dust.length) system()
   }
@@ -528,5 +573,5 @@ function createOrbit(canvas, describe, present) {
       schedule()
     }
   }
-  return { run, select, choose, highlight, prepare, count }
+  return { run, select, choose, highlight, prepare, count, buildTo }
 }

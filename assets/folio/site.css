@@ -524,7 +524,7 @@ footer > * {
   height: 100%;
   background: var(--accent);
   transform-origin: left;
-  animation: load-track 5.65s linear both;
+  animation: load-track 6.15s linear both;
 }
 @keyframes load-track {
   from {
