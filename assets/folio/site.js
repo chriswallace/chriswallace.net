@@ -260,7 +260,7 @@ const projects = {
   },
   dynasty: {
     chapter: 'candy',
-    name: 'MLB Dynasty',
+    name: 'MLB Mobile Game',
     files: [['Launch site', 'assets/folio/candy/dynasty.webp']],
     phone: 'assets/folio/candy/dynasty-phone.webp',
   },
