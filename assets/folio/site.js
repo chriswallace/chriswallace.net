@@ -208,46 +208,173 @@ for (const button of memories) {
 
 const content = $('#content')
 const tools = $('#tools')
-const zoom = $('#scale')
 
 const studio = 'assets/folio/pendium/'
 const work = 'assets/images/work/'
 const avatar = 'assets/folio/roblox/avatar'
-const checkout = [
+const gallery = 'assets/folio/gallery/'
+// One picture or film. Each keeps its own shape (`ratio`, 16 by 9 unless given),
+// and setShape balances the sizes. `upright` replaces any of these on an upright
+// screen, where a wide piece has a taller crop (4 by 5 unless given). `at` says
+// which part a crop keeps. The prototypes and long pages have theirs in `shapes`.
+const piece = (label, src, thumb, { poster, ...look } = {}) => [label, src, poster, thumb, look]
+const uprightScreen = matchMedia('(max-aspect-ratio: 4/5)')
+const crop = (name, ratio = 0.8) => ({ src: gallery + name + '-phone.webp', ratio })
+const shapes = {
+  woodies: [1.59, 0.6],
+  overdrive: [1.6, 0.75],
+  'palm-quest': [1.6, 0.75],
+  dmv: [3000 / 2326, 9 / 16],
+  dynasty: [16 / 9, 9 / 16],
+}
+const checkout = piece(
   'Checkout for physical items',
   'assets/video/candy/checkout-taps.mp4',
-  work + 'candy/checkout.webp',
+  'candy-checkout',
+  { poster: work + 'candy/checkout.webp', ratio: 5 / 3, upright: { ratio: 0.8 } },
+)
+const candyWork = [
+  piece('Marketplace', work + 'candy/market.webp', 'candy-market', {
+    alt: 'The Candy.com marketplace: a grid of digital baseball cards with search and filters',
+    upright: crop('candy-market'),
+  }),
+  piece('Drop pages', work + 'candy/drop.webp', 'candy-drop', {
+    alt: 'Two drop pages, one for All-Star cards and one for an issue of The Flash',
+    upright: crop('candy-drop'),
+  }),
+  piece('Digital and physical', work + 'candy/claimed.webp', 'candy-claimed', {
+    alt: 'Two pages for the same Catwoman comic, one sold with a physical copy and one digital only',
+    upright: crop('candy-claimed'),
+  }),
+  piece('Candy League', gallery + 'league.webp', 'league', {
+    alt: 'The Candy League page: a stadium crowd behind the gold League badge',
+    upright: crop('league', 1200 / 1347),
+  }),
 ]
 const projects = {
   homebase: {
     name: 'Homebase Assistant',
     files: [
-      ['Shift coverage', 'assets/folio/coverage.mp4', 'assets/folio/coverage.webp'],
-      ['Attendance', 'assets/video/homebase/ask.mp4', 'assets/folio/attendance.webp'],
+      piece('Shift coverage', 'assets/video/homebase/assistant-cover.mp4', 'coverage', {
+        ratio: 1920 / 892,
+        upright: { ratio: 0.8 },
+        poster: gallery + 'coverage-film.webp',
+      }),
+      piece('Attendance', 'assets/video/homebase/ask.mp4', 'attendance', {
+        ratio: 1920 / 1286,
+        poster: 'assets/folio/attendance.webp',
+        upright: {
+          src: 'assets/video/homebase/ask-upright.mp4',
+          poster: gallery + 'ask-phone.webp',
+          ratio: 1104 / 1286,
+        },
+      }),
+      piece('Answer from timecards', work + 'homebase/assistant-answer.webp', 'answer', {
+        ratio: 1920 / 1290,
+        upright: crop('answer', 1104 / 1290),
+        alt: 'The Assistant answers a question about reliable employees with a table of on-time arrivals',
+      }),
     ],
   },
   pendium: {
     name: 'Pendium',
-    files: [['Studio reel', studio + 'studio-film.mp4', studio + 'identity.webp']],
+    files: [
+      piece('Studio reel', studio + 'studio-film.mp4', 'studio', {
+        poster: studio + 'identity.webp',
+        upright: {
+          src: studio + 'studio-film-upright.mp4',
+          poster: gallery + 'studio-film-phone.webp',
+          ratio: 9 / 16,
+        },
+      }),
+      piece('iPhone app', gallery + 'omello.webp', 'omello', {
+        ratio: 1.6,
+        name: 'Omello',
+        alt: 'The Omello site: two people on a dock at sunset under the line “Get closer to the people you love.”',
+        upright: { ...crop('omello', 9 / 16), at: 'top' },
+      }),
+      piece('Tower game', gallery + 'lofty.webp', 'lofty', {
+        ratio: 1.6,
+        name: 'Lofty Ambitions',
+        alt: 'The Lofty Ambitions site: a pixel-art tower with a sign that says “Now leasing”',
+        upright: { ...crop('lofty', 9 / 16), at: 'top' },
+      }),
+      piece('Mac app', gallery + 'treetop.webp', 'treetop', {
+        ratio: 1.6,
+        name: 'Treetop',
+        alt: 'The Treetop site: an aurora over a forest and the line “See the forest for the (work)trees.”',
+        upright: { ...crop('treetop', 9 / 16), at: 'top' },
+      }),
+    ],
   },
   roblox: {
     name: 'Roblox Studio',
-    files: [['Submit an avatar bundle', avatar + '.mp4', avatar + '.webp']],
-    portrait: { src: avatar + '-portrait.mp4', poster: avatar + '-portrait.webp' },
+    files: [
+      piece('Submit an avatar bundle', avatar + '.mp4', 'roblox', {
+        ratio: 1.6,
+        poster: avatar + '.webp',
+        upright: { src: avatar + '-portrait.mp4', poster: avatar + '-portrait.webp', ratio: 0.75 },
+      }),
+      piece('Checking every item', work + 'roblox/submit-table.webp', 'roblox-table', {
+        alt: 'A list of a character’s body, hair and clothes, each with its category and validation',
+        upright: crop('roblox-table'),
+      }),
+      piece('Building the bundle', work + 'roblox/submit-bundle.webp', 'roblox-bundle', {
+        alt: 'The step from the list of items to a bundle, with a preview of the character',
+        upright: crop('roblox-bundle'),
+      }),
+      piece('Item details', work + 'roblox/submit-details.webp', 'roblox-details', {
+        alt: 'One item open in the list, with its title, description, category and type',
+        upright: crop('roblox-details'),
+      }),
+      piece('Publishing summary', work + 'roblox/submit-summary.webp', 'roblox-summary', {
+        alt: 'The last step: each item with its publishing cost, beside the finished character',
+        upright: crop('roblox-summary'),
+      }),
+    ],
   },
   woodies: {
     name: 'Woodie #1188',
-    files: [['One of 9,739 ownable avatars', 'assets/images/woodies/woodie-1188.webp']],
+    files: [
+      ['One of 9,739 ownable avatars', 'assets/images/woodies/woodie-1188.webp', undefined, 'woodie'],
+      piece('The collection', gallery + 'woodies-collection.webp', 'woodies-collection', {
+        ratio: 2400 / 1268,
+        name: 'Woodies',
+        alt: 'A wall of Woodies portraits, each with its own hair, hat and colors',
+        upright: crop('woodies-collection'),
+      }),
+      piece('Trading cards', 'assets/images/woodies/wondermist-wall.webp', 'wondermist', {
+        name: 'Legends of Wondermist',
+        alt: 'The Legends of Wondermist logo over a wall of its illustrated cards',
+        upright: {
+          src: 'assets/images/woodies/card-merkle.webp',
+          ratio: 600 / 835,
+          alt: 'Merkle the Mother Tree, a card with a glowing-eyed face crowned with leaves and flowers',
+        },
+      }),
+      piece('Music player', 'assets/images/woodies/lofi.webp', 'lofi', {
+        ratio: 1200 / 630,
+        name: 'Woodies Lo-fi',
+        alt: 'Three Woodies round a campfire in a forest at night',
+        upright: crop('lofi'),
+      }),
+    ],
   },
   origin: {
     chapter: 'woodies',
     name: 'Woodies: Origin',
     files: [
-      [
-        'Short film with Woodblock',
-        'assets/video/woodies-origin.mp4',
-        'assets/video/woodies-origin-still.webp',
-      ],
+      piece('Short film with Woodblock', 'assets/video/woodies-origin.mp4', 'origin', {
+        poster: 'assets/video/woodies-origin-still.webp',
+      }),
+      piece('Arden in 3D', gallery + 'woodies-arden.webp', 'woodies-arden', {
+        alt: 'Arden, a tree boy with a leaf for a nose, in an autumn forest beside the Woodies Origin logo',
+        upright: crop('woodies-arden'),
+      }),
+      piece('Poster', work + 'woodies-origin-poster.webp', 'origin-poster', {
+        ratio: 2 / 3,
+        alt: 'The film’s poster: Arden under a great glowing tree',
+      }),
     ],
   },
   art: { name: 'Interplay', files: [['Generative print', 'assets/images/interplay/interplay-3384.webp']] },
@@ -255,44 +382,144 @@ const projects = {
   dmv: {
     chapter: 'agency',
     name: 'California DMV · 10up',
-    files: [['2020 · 34M first-week views', 'assets/folio/dmv/desktop.webp']],
+    files: [
+      ['2020 · 34M first-week views', 'assets/folio/dmv/desktop.webp', undefined, 'dmv-home'],
+      piece('Illustrations', gallery + 'dmv-art.webp', 'dmv-art', {
+        alt: 'Three illustrations of California roads: the Golden Gate Bridge, a coast road and Route 66',
+        upright: crop('dmv-art'),
+      }),
+      piece('Renewing a registration', gallery + 'dmv-renew.webp', 'dmv-renew', {
+        alt: 'The page for renewing a registration, on a phone and on a computer',
+        upright: crop('dmv-renew'),
+      }),
+      piece('Field offices', gallery + 'dmv-office.webp', 'dmv-office', {
+        alt: 'The Oakland field office page, with a chart of its busiest hours',
+        upright: crop('dmv-office'),
+      }),
+      piece('Brand guidelines', gallery + 'dmv-brand.webp', 'dmv-brand', {
+        alt: 'Pages from the DMV’s website brand guidelines: colors, type and illustration',
+        upright: crop('dmv-brand'),
+      }),
+    ],
     phone: 'assets/folio/dmv/mobile.webp',
   },
   dynasty: {
     chapter: 'candy',
     name: 'MLB Mobile Game',
-    files: [['Launch site', 'assets/folio/candy/dynasty.webp']],
-    phone: 'assets/folio/candy/dynasty-phone.webp',
+    files: [
+      piece('Prototype', 'assets/video/candy/game.mp4', 'game-film', {
+        // The film's pixels are not square.
+        ratio: 503 / 405,
+        upright: {
+          src: 'assets/video/candy/game-upright.mp4',
+          poster: gallery + 'game-film-phone.webp',
+          ratio: 850 / 1080,
+        },
+        poster: gallery + 'game-film.webp',
+      }),
+      piece('Game modes', gallery + 'game.webp', 'game', {
+        alt: 'Five phones on bright yellow with the game’s home screen, leagues, matchups and lineup',
+        upright: crop('game', 1200 / 1347),
+      }),
+      piece('Leagues and lineups', gallery + 'game-screens.webp', 'game-screens', {
+        ratio: 2400 / 1594,
+        alt: 'A close view of the game’s screens for league play, a lineup on the field and a matchup',
+        upright: crop('game-screens'),
+      }),
+      ['Launch site', 'assets/folio/candy/dynasty-2.webp', undefined, 'dynasty'],
+    ],
+    phone: 'assets/folio/candy/dynasty-phone-2.webp',
   },
   'palm-quest': {
     chapter: 'candy',
     name: 'Palm Quest',
     files: [
-      ['Entering the temple', 'assets/video/palm-quest/quest.mp4', 'assets/folio/candy/palm-quest.jpg'],
-      ['Interactive prototype', work + 'palm-quest/home.webp'],
+      piece('Entering the temple', 'assets/video/palm-quest/quest.mp4', 'palm-film', {
+        ratio: 3 / 2,
+        upright: { ratio: 1, at: 'left' },
+        poster: 'assets/folio/candy/palm-quest.jpg',
+      }),
+      ['Interactive prototype', work + 'palm-quest/home.webp', undefined, 'palm-home'],
+      piece('Quests', gallery + 'palm-quests.webp', 'palm-quests', {
+        alt: 'The quest list in glowing yellow type over a flooded stone temple',
+        upright: { ...crop('palm-quests', 9 / 16), at: 'top' },
+      }),
+      piece('Leaderboard', gallery + 'palm-leaderboard.webp', 'palm-leaderboard', {
+        alt: 'The leaderboard over a carved stone wheel lit by torches',
+        upright: crop('palm-leaderboard'),
+      }),
+      piece('Early exploration', work + 'palm-quest/terminal.webp', 'palm-terminal', {
+        alt: 'An early idea: an old computer terminal with a screen of green symbols',
+        upright: crop('palm-terminal'),
+      }),
     ],
   },
   overdrive: {
     chapter: 'candy',
     name: 'DC Overdrive',
     files: [
-      ['2024 reel', 'assets/video/candy/overdrive.mp4', 'assets/folio/candy/overdrive.jpg'],
-      ['Interactive prototype', work + 'candy/reader-xray.webp'],
+      piece('2024 reel', 'assets/video/candy/overdrive.mp4', 'overdrive-reel', {
+        poster: 'assets/folio/candy/overdrive.jpg',
+        upright: { ratio: 1 },
+      }),
+      ['Interactive prototype', work + 'candy/reader-xray.webp', undefined, 'overdrive-xray'],
+      piece('Reading a page', gallery + 'overdrive-comic.webp', 'overdrive-comic', {
+        alt: 'A Catwoman comic open in the reader on a tablet, with one panel picked out',
+        upright: crop('overdrive-comic', 1200 / 1347),
+      }),
+      piece('Comic details', gallery + 'overdrive-market.webp', 'overdrive-market', {
+        alt: 'The page for Justice League #1, with its cover, details and price',
+        upright: crop('overdrive-market', 1200 / 1347),
+      }),
+      piece('Puzzles', gallery + 'overdrive-quests.webp', 'overdrive-quests', {
+        alt: 'An investigation briefing with a set of puzzles hidden in the comic',
+        upright: crop('overdrive-quests', 1200 / 1347),
+      }),
     ],
   },
   marketplace: {
     chapter: 'candy',
     name: 'Candy.com',
     phoneFiles: [
-      ['Mobile navigation', 'assets/video/candy/mobile-nav.mp4', 'assets/folio/candy/mobile-nav.webp'],
+      piece('Mobile navigation', 'assets/video/candy/mobile-nav.mp4', 'candy-nav', {
+        ratio: 0.8,
+        poster: 'assets/folio/candy/mobile-nav.webp',
+      }),
       checkout,
+      ...candyWork,
     ],
-    files: [['Website redesign', work + 'candy/home.webp'], checkout],
+    files: [
+      piece('Website redesign', work + 'candy/home.webp', 'candy-home', {
+        alt: 'The redesigned Candy.com homepage',
+      }),
+      checkout,
+      ...candyWork,
+    ],
   },
   lift: {
     chapter: 'agency',
     name: 'AMC · Story Sync',
-    files: [['The Walking Dead', 'assets/video/story-sync.mp4', 'assets/folio/sync.webp']],
+    files: [
+      piece('The Walking Dead', 'assets/video/story-sync-hd.mp4', 'story-sync-film', {
+        poster: gallery + 'story-sync-film.webp',
+        upright: { ratio: 1, at: '40%' },
+      }),
+      piece('Synced to the episode', work + 'story-sync.webp', 'story-sync-knife', {
+        ratio: 1139 / 733,
+        upright: crop('story-sync-knife'),
+        alt: 'A Story Sync card about Daryl’s knife, shown as the knife appeared in the episode',
+      }),
+      piece('Second screen', gallery + 'story-sync-tablet.webp', 'story-sync-tablet', {
+        ratio: 1.5,
+        alt: 'A tablet showing the cast of The Walking Dead, on cracked earth among chains',
+        upright: crop('story-sync-tablet'),
+      }),
+      piece('The Fan Cut', work + 'mad-men-fan-cut.webp', 'fan-cut', {
+        name: 'AMC · Mad Men',
+        alt: 'The Mad Men: The Fan Cut site: its opening page over a gray skyline, and the form for sending a scene',
+        upright: crop('fan-cut'),
+      }),
+    ],
   },
 }
 const aliases = {
@@ -304,11 +531,11 @@ const aliases = {
   'woodies-film': ['origin'],
   'woodies-3d': ['woodies'],
   avatar: ['woodies'],
-  wondermist: ['woodies'],
-  cards: ['woodies'],
+  wondermist: ['woodies', 2],
+  cards: ['woodies', 2],
   studio: ['pendium'],
   apps: ['pendium'],
-  treetop: ['pendium'],
+  treetop: ['pendium', 3],
   arcade: ['pendium'],
   attendance: ['homebase', 1],
   'work-assistant': ['homebase'],
@@ -380,6 +607,7 @@ function stopTrailer() {
   dialog.removeAttribute('data-trailer')
   device.hidden = false
   backToSite.hidden = true
+  setDevice(dialog.hasAttribute('data-phone'))
 }
 function returnToSite() {
   stopTrailer()
@@ -399,6 +627,9 @@ function stopMedia() {
 }
 function setDevice(phone) {
   dialog.toggleAttribute('data-phone', phone)
+  // The long pages scroll inside their card.
+  dialog.toggleAttribute('data-page', !device.hidden)
+  if (!device.hidden) setShape(shapes[items[current].id][+phone])
   device.setAttribute('aria-label', phone ? 'Switch to desktop view' : 'Switch to phone view')
   device.title = device.getAttribute('aria-label')
 }
@@ -406,33 +637,53 @@ device.onclick = () => {
   const item = items[current]
   const phone = !dialog.hasAttribute('data-phone')
   setDevice(phone)
-  resetZoom()
   content.scrollTo(0, 0)
   content.querySelector('img').src = phone ? projects[item.id].phone : item.src
 }
+// An item as this screen shows it.
+function framed({ src, poster, look }) {
+  const { upright, ...rest } = look || {}
+  return { src, poster, ratio: 16 / 9, at: '', ...rest, ...(uprightScreen.matches && upright) }
+}
+// Give the front card its own shape at about the same area as the others
+// (--ratio and --grow, used by --window-width in site.css).
+let shape
+function setShape(ratio) {
+  shape = ratio
+  sizeCard(dialog, ratio)
+}
+function sizeCard(node, ratio) {
+  node.style.setProperty('--ratio', ratio)
+  node.style.setProperty('--grow', Math.sqrt(ratio / (uprightScreen.matches ? 0.8 : 16 / 9)))
+}
+// Turning the device swaps a picture for its other crop. A film keeps playing.
+uprightScreen.addEventListener('change', () => {
+  if (!dialog.open) return
+  drawPeeks()
+  if (content.querySelector(':scope > img') && !dialog.hasAttribute('data-trailer')) showFile(current)
+  else if (content.querySelector(':scope > video') || !shapes[items[current].id]) setShape(shape)
+  else if (!dialog.hasAttribute('data-trailer')) setShape(shapes[items[current].id][+uprightScreen.matches])
+})
 function showMedia(item) {
   stopMedia()
-  resetZoom()
-  // Pick a framing once per viewing so rotating the device never restarts playback.
-  const { id, name, label } = item
-  const portrait = projects[id].portrait
-  const usePortrait = !!portrait && matchMedia('(orientation: portrait)').matches
-  const { src, poster } = usePortrait ? portrait : item
-  dialog.toggleAttribute('data-portrait', usePortrait)
+  const { id, name, label, look } = item
+  const { src, poster, ratio, at, alt } = framed(item)
   content.removeAttribute('tabindex')
-  device.hidden = !projects[id].phone
-  const phone = !device.hidden && matchMedia('(max-width: 640px) and (orientation: portrait)').matches
+  device.hidden = !!look || !projects[id].phone
+  const phone = !device.hidden && uprightScreen.matches
   setDevice(phone)
+  if (look || !shapes[id]) setShape(ratio)
+  else if (device.hidden) setShape(shapes[id][+uprightScreen.matches])
   const demos = { woodies: woodie, overdrive, 'palm-quest': palm }
-  if (!poster && demos[id]) {
-    zoom.hidden = true
-    return demos[id].show(content, src)
-  }
+  if (!look && demos[id]) return demos[id].show(content, src)
   const media = document.createElement(poster ? 'video' : 'img')
   media.src = phone ? projects[id].phone : src
-  zoom.hidden = !!poster || id === 'dynasty'
+  if (look) {
+    media.style.objectFit = 'cover'
+    media.style.objectPosition = at
+  }
   if (poster) {
-    if (demos[id] || id === 'homebase' || id === 'roblox' || id === 'marketplace') {
+    if (id !== 'pendium' && id !== 'origin') {
       media.muted = true
       media.defaultMuted = true
     }
@@ -441,17 +692,15 @@ function showMedia(item) {
     media.poster = poster
     media.setAttribute('aria-label', name + ' · ' + label)
   } else {
-    media.alt = name + ' · ' + label
+    media.alt = alt || name + ' · ' + label
     media.draggable = false
-    media.onclick = () => zoom.click()
   }
-  if (id === 'dmv')
+  if (id === 'dmv' && !look)
     media.alt = 'California DMV’s 2020 homepage with the Golden Gate Bridge and links to online services'
   content.append(media)
   if (poster) addClipControls(media, id === 'pendium' || id === 'origin')
-  if (id === 'dynasty') {
+  if (id === 'dynasty' && !look) {
     content.tabIndex = 0
-    media.onclick = null
     media.alt = 'MLB Dynasty pre-registration website, deck builder, player cards and pack designs'
     const play = document.createElement('button')
     play.className = 'dynasty-play'
@@ -463,6 +712,7 @@ function showMedia(item) {
       trailer.setAttribute('aria-label', 'MLB Dynasty trailer')
       trailer.onended = returnToSite
       dialog.setAttribute('data-trailer', '')
+      setShape(1276 / 720)
       $('#file').textContent = 'Trailer'
       device.hidden = true
       backToSite.hidden = false
@@ -493,19 +743,26 @@ function addClipControls(video, sound = false) {
 function showProject(id, index = 0) {
   dialog.classList.remove('closing')
   const { name, files: desktop, phoneFiles } = projects[id]
-  const mobile = !!phoneFiles && matchMedia('(max-aspect-ratio: 4/5)').matches
-  dialog.toggleAttribute('data-mobile-files', mobile)
+  const mobile = !!phoneFiles && uprightScreen.matches
   const files = mobile ? phoneFiles : desktop
-  items = files.map(([label, src, poster]) => ({ id, name, label, src, poster, preview: poster || src }))
+  items = files.map(([label, src, poster, thumb, look]) => ({
+    id,
+    name: look?.name || name,
+    label,
+    src,
+    poster,
+    look,
+    thumb: thumb ? gallery + 'thumb/' + thumb + '.webp' : poster || src,
+  }))
   tools.hidden = items.length < 2
   thumbnails.replaceChildren()
   if (!tools.hidden) {
-    items.forEach(({ label, preview }, i) => {
+    items.forEach(({ label, thumb }, i) => {
       const button = document.createElement('button')
       button.title = label
       const img = new Image()
       img.alt = label
-      img.src = preview
+      img.src = thumb
       button.append(img)
       button.onclick = () => {
         if (i !== current) showFile(i, Math.sign(i - current))
@@ -527,7 +784,13 @@ function showFile(index, direction = 0) {
   finishTurn()
   const animate = direction && !reduced.matches
   const previous = content.firstElementChild
-  const origin = animate && getComputedStyle(cardAt(direction)).transform
+  const size = [front.offsetWidth, front.offsetHeight]
+  let origin
+  if (animate) {
+    const card = cardAt(direction)
+    const { transform, translate } = getComputedStyle(card)
+    origin = { transform, translate, width: card.offsetWidth }
+  }
   current = index
   const item = items[current]
   dialog.dataset.project = item.id
@@ -539,19 +802,32 @@ function showFile(index, direction = 0) {
     button.setAttribute('aria-pressed', i === current)
   })
 
-  // Back cards use the adjacent artwork or video poster. Only the top card plays.
+  drawPeeks()
+  showMedia(item)
+  if (animate) shuffleCards(previous, origin, direction, size)
+  front.style.removeProperty('transform')
+}
+
+// Back cards use the adjacent artwork or video poster, each in its own shape.
+// Only the top card plays.
+function drawPeeks() {
   peeks.forEach((peek, i) => {
     const step = i ? 1 : -1
     peek.hidden = items.length === 1 || (items.length === 2 && i === current)
     if (peek.hidden) return
     const adjacent = items[(current + step + items.length) % items.length]
-    peek.firstElementChild.src = adjacent.preview
-    peek.setAttribute('aria-label', 'Show ' + adjacent.label)
+    const { id, label, look } = adjacent
+    const { src, poster, at, ratio } = framed(adjacent)
+    const upright = uprightScreen.matches
+    // The prototypes and long pages have no look of their own. The Woodie shows its square portrait.
+    const page = !look && projects[id].phone
+    const img = peek.firstElementChild
+    img.src = page && upright ? page : poster || src
+    img.style.objectPosition = page ? 'top' : at
+    sizeCard(peek, look || !shapes[id] ? ratio : id === 'woodies' ? 1 : shapes[id][+upright])
+    peek.setAttribute('aria-label', 'Show ' + label)
     peek.onclick = () => turn(step)
   })
-  showMedia(item)
-  if (animate) shuffleCards(previous, origin, direction)
-  front.style.removeProperty('transform')
 }
 
 function cardAt(side) {
@@ -565,16 +841,21 @@ function finishTurn() {
   stack.querySelector('.departing')?.remove()
 }
 
-function shuffleCards(previous, origin, direction) {
+function shuffleCards(previous, origin, direction, size) {
   // Keep the departing video on its last frame until it reaches the back.
   const old = document.createElement('div')
   old.className = 'departing'
+  // It keeps its own shape while the next card takes the front.
+  old.style.cssText = `width: ${size[0]}px; height: ${size[1]}px; margin: auto; inset: 0 -100vw`
   old.setAttribute('aria-hidden', 'true')
   old.append(previous)
   stack.append(old)
 
   const destination = cardAt(-direction)
-  const end = getComputedStyle(destination).transform
+  // A card can be a little smaller behind than in front.
+  const scaled = (transform, from, to) => `${transform} scale(${from / to})`
+  const end = scaled(getComputedStyle(destination).transform, destination.offsetWidth, size[0])
+  const start = scaled(origin.transform, origin.width, front.offsetWidth)
   const lift = 'cubic-bezier(.32, 0, .46, 1)'
   const settle = 'cubic-bezier(.26, .68, .22, 1)'
   // Exchange depth when the edges clear each other. Mirror the path when turning back.
@@ -590,9 +871,9 @@ function shuffleCards(previous, origin, direction) {
       { transform: end, opacity: 0, zIndex: 0 },
     ]),
     animate(front, [
-      { transform: origin, easing: lift },
+      { transform: start, translate: origin.translate, easing: lift },
       { transform: arc(direction), offset: 0.4, easing: settle },
-      { transform: 'none' },
+      { transform: 'none', translate: 'none' },
     ]),
     animate(destination, [{ opacity: 0 }, { opacity: 0, offset: 0.8 }, { opacity: 1 }]),
   ]
@@ -622,7 +903,7 @@ dialog.onkeydown = (event) => {
   }
 }
 
-// Let the comic scanner, drawing canvas and zoomed images handle their own drags.
+// Let the comic scanner and drawing canvas handle their own drags.
 let swipe
 content.onpointerdown = (e) => {
   if (
@@ -630,8 +911,7 @@ content.onpointerdown = (e) => {
     !e.isPrimary ||
     e.button ||
     items.length < 2 ||
-    e.target.closest('[role="slider"], canvas, button') ||
-    content.classList.contains('magnified')
+    e.target.closest('[role="slider"], canvas, button')
   )
     return
   finishTurn()
@@ -666,22 +946,6 @@ content.onpointerup = content.onpointercancel = (e) => {
     front.style.removeProperty('transform')
     front.animate([{ transform }, { transform: 'none' }], { duration: 180, easing: 'ease-out' })
   }
-}
-
-function resetZoom() {
-  content.classList.remove('magnified')
-  zoom.setAttribute('aria-label', 'Zoom in')
-}
-zoom.onclick = () => {
-  if (content.classList.contains('magnified')) return resetZoom()
-  content.classList.add('magnified')
-  zoom.setAttribute('aria-label', 'Fit to window')
-  if (dialog.dataset.project === 'dmv') content.scrollTo(0, 0)
-  else
-    content.scrollTo(
-      (content.scrollWidth - content.clientWidth) / 2,
-      (content.scrollHeight - content.clientHeight) / 2,
-    )
 }
 // Use the live bounds on each trip. A uniform zoom preserves the media's
 // aspect ratio while the rounded crop unfolds from the shape of the label.
