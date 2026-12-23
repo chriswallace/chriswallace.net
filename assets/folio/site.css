@@ -987,13 +987,21 @@ footer > * {
   --bottom-space: calc(
     max(var(--edge), env(safe-area-inset-bottom)) + var(--caption-height) + var(--clearance)
   );
-  --media-height: calc(100dvh - var(--top-space) - var(--bottom-space) - var(--playback, 0px));
+  --media-height: calc(100dvh - var(--top-space) - var(--bottom-space) - var(--playback));
+  /* Room for a film's controls, kept under pictures too, so no card moves or changes size. */
+  --playback: 52px;
+  /* Each piece keeps its own shape (--ratio). --grow evens out the areas, so a
+     squarer piece is a little narrower and a little taller than a wide one. */
+  --ratio: calc(16 / 9);
+  --grow: 1;
+  --base: min(80vw, 1240px, var(--media-height) * 16 / 9);
   position: fixed;
   inset: 0;
   margin: 0;
   width: 100%;
   height: 100%;
-  --window-width: min(71vw, 1030px, 112dvh, var(--media-height) * 16 / 9);
+  --window-width: min(84vw, 1320px, var(--media-height) * var(--ratio), var(--base) * var(--grow));
+  --front-height: calc(var(--window-width) / var(--ratio));
   max-width: none;
   max-height: none;
   padding: var(--top-space) 0 var(--bottom-space);
@@ -1051,7 +1059,7 @@ footer > * {
 #stack {
   grid-area: 1 / 1;
   align-self: center;
-  margin-bottom: var(--playback, 0px);
+  margin-bottom: var(--playback);
   position: relative;
   isolation: isolate;
   width: var(--window-width);
@@ -1087,11 +1095,28 @@ footer > * {
   overflow: hidden;
 }
 .peek {
+  /* Each card behind keeps its own shape, sized by the same rule as the front one.
+     A narrower card moves out until its edge shows. A taller one is
+     held near the front's height and rises, clear of the film's controls. */
   --side: 1;
-  --spread: 9%;
-  transform: translate(calc(var(--side) * var(--spread)), -4%) rotate(calc(var(--side) * 6deg))
-    scale(var(--scale, 0.955));
-  transition: transform 240ms ease-out;
+  --spread: 0.09;
+  --width: min(
+    84vw,
+    1320px,
+    var(--media-height) * var(--ratio),
+    var(--base) * var(--grow),
+    var(--front-height) * 1.12 * var(--ratio)
+  );
+  --height: calc(var(--width) / var(--ratio));
+  --out: calc(max(0px, (var(--window-width) - var(--width)) / 2) + var(--window-width) * var(--spread));
+  --up: calc(max(0px, (var(--height) - var(--front-height)) / 2) + var(--height) * 0.04);
+  width: var(--width);
+  height: var(--height);
+  inset: -100vh -100vw;
+  margin: auto;
+  transform: translate(calc(var(--side) * var(--out)), calc(-1 * var(--up)))
+    rotate(calc(var(--side) * 6deg)) scale(var(--scale, 0.955));
+  transition: translate 240ms ease-out;
 }
 .peek:first-child {
   --side: -1;
@@ -1112,83 +1137,27 @@ footer > * {
 }
 @media (hover: hover) and (min-width: 641px) {
   .peek:hover {
-    --spread: 11%;
+    translate: calc(var(--side) * var(--window-width) * 0.02) 0;
   }
   .peek:hover img {
     opacity: 0.95;
   }
 }
 #content {
-  aspect-ratio: 16/9;
-  overflow: auto;
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: var(--ratio);
+  overflow: clip;
+  touch-action: pan-y pinch-zoom;
   border-radius: inherit;
   overscroll-behavior: contain;
   scrollbar-color: #7697cf80 transparent;
-}
-#content:not(.magnified) {
-  overflow: clip;
-  touch-action: pan-y pinch-zoom;
 }
 #content :is(img, video) {
   width: 100%;
   height: 100%;
   object-fit: contain;
   user-select: none;
-}
-#content > img {
-  cursor: zoom-in;
-}
-#content.magnified img {
-  height: auto;
-  max-width: none;
-  width: 200%;
-  cursor: zoom-out;
-}
-#inspector:is([data-project='pendium'], [data-project='origin']) {
-  --window-width: min(93vw, 132dvh, 1280px, var(--media-height) * 16 / 9);
-}
-/* Both Homebase cards keep their own bounds throughout the exchange. */
-#inspector[data-project='homebase'] {
-  --demo-height: min(70dvh, 720px, var(--media-height));
-  --phone: min(75vw, var(--demo-height));
-  --desktop: min(78vw, calc(var(--demo-height) * 1920 / 1286));
-  --window-width: var(--desktop);
-}
-#inspector[data-project='homebase'] #stack {
-  height: var(--phone);
-}
-#inspector[data-project='homebase'] :is(#front, .peek, .departing) {
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: var(--desktop);
-  height: calc(var(--desktop) * 1286 / 1920);
-}
-#inspector[data-project='homebase']
-  :is([data-index='0'] #front, .peek:first-child, [data-index='1'] .departing) {
-  width: var(--phone);
-  height: var(--phone);
-}
-#inspector[data-project='homebase'] #content {
-  height: 100%;
-  aspect-ratio: auto;
-}
-#inspector[data-project='homebase'] .peek {
-  --spread: 9%;
-  --scale: 0.91;
-  transition: none;
-}
-#inspector[data-project='homebase'] .peek:first-child {
-  --spread: calc((var(--desktop) - var(--phone)) / 2 + 6%);
-}
-@media (max-aspect-ratio: 1/1) {
-  #inspector[data-project='homebase'] .peek:first-child {
-    --scale: 0.78;
-    --spread: calc((var(--desktop) - var(--phone)) / 2 + 14%);
-  }
-}
-#inspector[data-project='homebase'] #thumbnails img {
-  object-position: center 24%;
 }
 #inspector[data-project='art'] {
   --window-width: min(82vw, 57dvh);
@@ -1246,14 +1215,10 @@ footer > * {
 #viewer-actions:not(:has(> :not([hidden]))) {
   display: none;
 }
-#inspector:has(.magnified) #scale .plus {
-  display: none;
-}
 #close {
   top: max(var(--edge), env(safe-area-inset-top));
 }
 #close,
-#scale,
 #device,
 #tools > button {
   display: grid;
@@ -1267,7 +1232,6 @@ footer > * {
     color 150ms;
 }
 #close:hover,
-#scale:hover,
 #device:hover,
 #tools > button:hover {
   background-color: #ffffff14;
@@ -1336,7 +1300,7 @@ footer > * {
     gap: 6px;
   }
 }
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-width: 860px) and (max-aspect-ratio: 4/5) {
   #thumbnails {
     display: none;
   }
@@ -1354,33 +1318,21 @@ footer > * {
   }
 }
 @media (max-width: 640px) {
-  #inspector {
-    --window-width: min(84vw, 110dvh, var(--media-height) * 16 / 9);
-  }
   .peek {
-    --spread: 6.5%;
-  }
-}
-@media (min-height: 541px) and (max-width: 820px) {
-  #inspector[data-project='homebase'] {
-    --phone: min(83vw, var(--demo-height));
-    --desktop: min(83vw, calc(var(--demo-height) * 1920 / 1286));
+    --spread: 0.065;
   }
 }
 @media (max-height: 540px) {
   #inspector[open] {
     --edge: 9px;
     --gutter: 14px;
-    --window-width: min(75vw, 112dvh, var(--media-height) * 16 / 9);
-  }
-  #inspector[open][data-project='homebase'] {
-    --window-width: var(--desktop);
-  }
-  #inspector[open]:is([data-project='pendium'], [data-project='origin']) {
-    --window-width: min(86vw, 132dvh, var(--media-height) * 16 / 9);
   }
 }
-/* Let each native layout fill the viewer at its own aspect ratio. */
+@media (max-aspect-ratio: 4/5) {
+  #inspector {
+    --base: min(84vw, var(--media-height) * 0.8);
+  }
+}
 #device svg:last-child,
 #inspector[data-phone] #device svg:first-child {
   display: none;
@@ -1388,79 +1340,13 @@ footer > * {
 #inspector[data-phone] #device svg:last-child {
   display: block;
 }
-#inspector[open]:is(
-    [data-project='dmv'],
-    [data-project='dynasty'],
-    [data-project='palm-quest'],
-    [data-project='overdrive']
-  ) {
-  --ratio: 1.6;
-  --window-width: min(89vw, 1120px, var(--media-height) * var(--ratio));
-}
-#inspector[open][data-project='dmv'] {
-  --ratio: calc(3000 / 2326);
-}
-#inspector[open][data-project='dmv'][data-phone] {
-  --ratio: calc(1170 / 2529);
-}
-#inspector[open][data-project='dynasty'] {
-  --ratio: calc(770 / 432);
-}
-#inspector[open][data-project='dynasty'][data-phone] {
-  --ratio: calc(200 / 405);
-}
-#inspector[open][data-project='dynasty'][data-trailer] {
-  --ratio: calc(1276 / 720);
-  --window-width: min(94vw, 1120px, var(--media-height) * var(--ratio));
-}
-#inspector[open][data-project='marketplace'] {
-  --ratio: calc(16 / 9);
-  --window-width: min(81vw, 1200px, var(--media-height) * var(--ratio));
-}
-#inspector[open][data-project='marketplace'][data-video]:not([data-mobile-files]) {
-  --ratio: calc(5 / 3);
-}
-#inspector[data-project='marketplace']:not([data-mobile-files]) #content {
-  aspect-ratio: var(--ratio);
-}
-#inspector[open][data-mobile-files] {
-  --window-width: min(84vw, 550px, var(--media-height) * 0.8);
-}
-#inspector[data-mobile-files] #content {
-  aspect-ratio: 0.8;
-}
-#inspector[data-mobile-files] #content video {
-  object-fit: cover;
-}
-#inspector:is(
-    [data-project='dmv'],
-    [data-project='dynasty'],
-    [data-project='palm-quest'],
-    [data-project='overdrive']
-  )
-  #content {
-  aspect-ratio: var(--ratio);
-}
-@media (max-aspect-ratio: 4/5) {
-  #inspector[open]:is([data-project='overdrive'], [data-project='palm-quest']) {
-    --ratio: 0.75;
-    --window-width: min(93vw, var(--media-height) * var(--ratio));
-  }
-}
-/* Use the films' display ratios. The live-site recording uses non-square pixels. */
-#inspector[open][data-video][data-project='palm-quest'] {
-  --ratio: calc(3 / 2);
-}
-#inspector[open][data-video][data-project='overdrive'] {
-  --ratio: calc(16 / 9);
-}
-#inspector[data-project='dynasty'] #content {
+/* The long pages scroll inside their card. */
+#inspector[data-page] #content {
   overflow: auto;
-  position: relative;
   scrollbar-width: none;
   container-type: inline-size;
 }
-#inspector[data-project='dynasty'] #content img {
+#inspector[data-page] #content img {
   height: auto;
   cursor: default;
 }
@@ -1496,24 +1382,22 @@ footer > * {
   visibility: hidden;
 }
 /* The portrait and rig are independent windows on the same desktop. */
-#inspector[open][data-project='woodies'] {
-  --window-width: min(88vw, 1030px, var(--media-height) * 1.59);
-}
-#inspector[data-project='woodies'] #front {
+#inspector[data-project='woodies'][data-index='0'] #front {
   background: none;
   box-shadow: none;
 }
-#inspector[data-project='woodies'] #front::after {
+#inspector[data-project='woodies'][data-index='0'] #front::after {
   display: none;
 }
-#inspector[data-project='woodies'] #content {
-  aspect-ratio: 1.59;
+#inspector[data-project='woodies'][data-index='0'] #content {
   overflow: visible;
 }
 .woodie {
   --bar: clamp(26px, 4.6dvh, 38px);
   position: relative;
   height: 100%;
+  aspect-ratio: 1.59;
+  margin-inline: auto;
   font: clamp(10px, 1.45dvh, 12px)/1 var(--mono);
   letter-spacing: 0.01em;
   color: #f3fffa;
@@ -1630,30 +1514,9 @@ footer > * {
 .portrait-only .sculpture {
   display: none;
 }
-@media (min-aspect-ratio: 3/4) and (max-aspect-ratio: 5/4) {
-  #inspector[open][data-project='woodies'] {
-    --window-width: min(93vw, 980px, var(--media-height) * 1.14);
-  }
-  #inspector[data-project='woodies'] #content {
-    aspect-ratio: 1.14;
-  }
-  .portrait {
-    width: 53%;
-    height: 66%;
-  }
-  .sculpture {
-    width: 50%;
-    height: 73%;
-  }
-}
-@media (max-aspect-ratio: 3/4) {
-  #inspector[open][data-project='woodies'] {
-    --window-width: min(91vw, 560px, var(--media-height) * 0.585);
-  }
-  #inspector[data-project='woodies'] #content {
-    aspect-ratio: 0.585;
-  }
+@media (max-aspect-ratio: 4/5) {
   .woodie {
+    aspect-ratio: auto;
     --bar: clamp(25px, 3.9dvh, 35px);
   }
   .portrait {
@@ -1669,14 +1532,6 @@ footer > * {
     height: 56%;
   }
 }
-@media (max-height: 540px) and (orientation: landscape) {
-  #inspector[open][data-project='woodies'] {
-    --window-width: min(91vw, var(--media-height) * 1.59);
-  }
-  #inspector[data-project='woodies'] #content {
-    aspect-ratio: 1.59;
-  }
-}
 @container (max-width: 183px) {
   .woodie .file-caption {
     padding: 0 9px;
@@ -1690,16 +1545,6 @@ footer > * {
     --title-size: 15px;
     --detail-size: 11px;
   }
-}
-#inspector[open][data-project='roblox'] {
-  --ratio: 1.6;
-  --window-width: min(94vw, 1440px, var(--media-height) * var(--ratio));
-}
-#inspector[open][data-project='roblox'][data-portrait] {
-  --ratio: 0.75;
-}
-#inspector[data-project='roblox'] #content {
-  aspect-ratio: var(--ratio);
 }
 @media (prefers-reduced-transparency: reduce) {
   .glass {
@@ -1787,15 +1632,6 @@ footer > * {
   }
 }
 
-/* Keep the mixed image and video deck steady when switching cards. */
-#inspector:is(
-  [data-video],
-  [data-project='marketplace'],
-  [data-project='overdrive'],
-  [data-project='palm-quest']
-) {
-  --playback: 52px;
-}
 #front > .clip-controls {
   position: absolute;
   top: calc(100% + 8px);
@@ -1834,7 +1670,7 @@ footer > * {
   #dismiss-note,
   #inspector,
   #close,
-  #inspector[data-project='woodies'] #content {
+  #inspector[data-project='woodies'][data-index='0'] #content {
     cursor: var(--dismiss);
   }
   #stack,
@@ -1842,13 +1678,8 @@ footer > * {
   .woodie {
     cursor: var(--arrow);
   }
-  #content > img {
-    cursor: url('cursors/zoom-in.svg') 10 10, zoom-in;
-  }
-  #content.magnified > img {
-    cursor: url('cursors/zoom-out.svg') 10 10, zoom-out;
-  }
-  #inspector[data-project='dynasty'] #content img {
-    cursor: var(--arrow);
-  }
+}
+/* The Woodie's two windows float free, so no cards show behind them. */
+#inspector[data-project='woodies'][data-index='0'] .peek {
+  visibility: hidden;
 }
