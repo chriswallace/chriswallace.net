@@ -2,7 +2,7 @@
 function createEditions(ctx, caption) {
   const cues = { manuscript: 1.05, print: 5.25, desktop: 9.75, web: 13.75, ai: 18.2, end: 23.2 }
   const chapters = [
-    [cues.manuscript, '1200s', 'The manuscript', 'We drew each letter by hand.'],
+    [cues.manuscript, '1200s', 'The manuscript', 'People drew each letter by hand.'],
     [cues.print, '1450s', 'Movable type', 'One page of type could make a thousand copies.'],
     [cues.desktop, '1980s', 'The desktop', 'Cut and paste moved to the keyboard.'],
     [cues.web, '1990s–2000s', 'The web', 'I got my start designing pages you could visit.'],

@@ -389,6 +389,15 @@ header {
   gap: 18px;
   font-size: 14px;
 }
+/* The heading in words, for search engines and screen readers: the name on screen is drawn on a canvas. */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 h1 {
   font: 440 clamp(21px, 2.9dvh, 29px)/1 var(--display);
   text-transform: uppercase;
