@@ -112,7 +112,7 @@
   const { width, height } = screen
   const desktop = matchMedia('(hover: hover) and (pointer: fine) and (min-width: 641px)')
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-  const labels = ['Chris Wallace', 'Builder', 'Designer', 'Product Creator']
+  const labels = ['Chris Wallace', 'AI Builder', 'Product Designer', 'Creative Technologist']
   let next = 0
   let dots = []
   let frame

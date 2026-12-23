@@ -3,33 +3,64 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Chris Wallace — Product Designer and Creative Technologist</title>
-    <meta name="description" content="Chris Wallace, product designer at Homebase and founder of Pendium." />
+    <title>Chris Wallace — Product designer and AI builder</title>
+    <meta name="description" content="Chris Wallace is a product designer and AI builder who uses AI to craft brands, products and experiences. Staff product designer at Homebase, founder of Pendium." />
     <link rel="canonical" href="https://chriswallace.net/" />
     <meta name="theme-color" content="#1f2120" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://chriswallace.net/" />
-    <meta property="og:title" content="Chris Wallace — Product Designer and Creative Technologist" />
+    <meta property="og:title" content="Chris Wallace — Product designer and AI builder" />
     <meta
       property="og:description"
-      content="An interactive pixel planet and current work by Chris Wallace."
+      content="Product designer and AI builder. See the work, from hand-built websites to AI products, on an interactive pixel planet."
     />
     <meta property="og:image" content="https://chriswallace.net/assets/folio/share.jpg" />
     <meta property="og:image:alt" content="A blue pixel planet and the work of Chris Wallace." />
     <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://chriswallace.net/#website",
+            "url": "https://chriswallace.net/",
+            "name": "Chris Wallace",
+            "about": { "@id": "https://chriswallace.net/#chris" }
+          },
+          {
+            "@type": "Person",
+            "@id": "https://chriswallace.net/#chris",
+            "name": "Chris Wallace",
+            "url": "https://chriswallace.net/",
+            "jobTitle": "Staff product designer",
+            "description": "Product designer and AI builder",
+            "knowsAbout": ["Product design", "Artificial intelligence", "Brand design", "Creative technology"],
+            "worksFor": { "@type": "Organization", "name": "Homebase", "url": "https://www.joinhomebase.com/" },
+            "sameAs": ["https://www.linkedin.com/in/chriswallace2", "https://x.com/chriswallace"]
+          },
+          {
+            "@type": "Organization",
+            "name": "Pendium",
+            "url": "https://pendium.co/",
+            "founder": { "@id": "https://chriswallace.net/#chris" }
+          }
+        ]
+      }
+    </script>
     <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg" />
     <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png" />
 
     <!-- Only what the landing screen and the timeline need. The project windows'
          code and Arden's 3D head load on demand (see loadViewer and loadArden). -->
     <link rel="preload" href="assets/fonts/shoulders.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="assets/folio/site.css?v=dolly2" />
+    <link rel="stylesheet" href="assets/folio/site.css?v=words1" />
     <script defer src="assets/folio/memories.js?v=notes2"></script>
     <script defer src="assets/folio/orbit.js?v=ringfade1"></script>
     <script defer src="assets/folio/machine-audio.js?v=ringfade2"></script>
     <script defer src="assets/folio/site.js?v=ringfade1"></script>
-    <script defer src="assets/folio/marks.js?v=notes2"></script>
-    <script defer src="assets/folio/editions.js?v=web2"></script>
+    <script defer src="assets/folio/marks.js?v=words1"></script>
+    <script defer src="assets/folio/editions.js?v=words1"></script>
     <script defer src="assets/folio/spray.js?v=ringfade2"></script>
   </head>
   <body>
@@ -58,7 +89,8 @@
     </button>
     <main id="terminal" hidden>
       <header>
-        <h1 aria-label="Chris Wallace">
+        <h1>
+          <span class="unseen">Chris Wallace, product designer and AI builder</span>
           <button id="identity" aria-label="Chris Wallace, show next role" disabled>
             <img src="assets/folio/seal.svg" alt="" width="35" height="46" />
             <canvas width="600" height="192" aria-hidden="true"></canvas>
@@ -95,7 +127,7 @@
           <button data-note="note-woodies" aria-haspopup="dialog" aria-controls="note" hidden><span>I led the team that made 9,739 Woodies.</span><br /><span>Their sale helped plant a million trees.</span></button>
           <button data-note="note-candy" aria-haspopup="dialog" aria-controls="note" hidden><span>At Candy Digital, I built two apps</span><br /><span>and redesigned the site and checkout.</span></button>
           <button data-note="note-roblox" aria-haspopup="dialog" aria-controls="note" hidden><span>I designed the flow for submitting</span><br /><span>avatar bundles in Roblox Studio.</span></button>
-          <button data-note="note-now" aria-haspopup="dialog" aria-controls="note"><span>I design AI tools for small businesses.</span><br /><span>After hours, I build my own apps and games.</span></button>
+          <button data-note="note-now" aria-haspopup="dialog" aria-controls="note"><span>I design AI products for small businesses.</span><br /><span>After hours, I build my own with AI.</span></button>
         </div>
         <nav id="timeline" aria-label="My design history">
           <button><span>At 19</span></button>
@@ -182,7 +214,7 @@
           <h2 id="note-title"></h2>
           <div id="note-first" hidden>
             <p>At 19, I was diagnosed with cancer and dropped out of college. Building websites became a way to support my family.</p>
-            <p>I’d lay out a whole page in Photoshop, slice the artwork into pieces, then put it back together in Dreamweaver. That’s how I learned both sides of making a website.</p>
+            <p>I’d lay out a whole page in Photoshop, slice the artwork into pieces, then put it back together in Dreamweaver. That’s how I learned to be both the designer and the builder.</p>
           </div>
           <div id="note-agency" hidden>
             <p>At Lift UX, we built a second screen for <em>The Walking Dead</em>. Fans could vote in polls on AMC Story Sync as an episode unfolded on TV.</p>
@@ -201,8 +233,8 @@
             <p>Look at the corners of the thumbnails in the prototype. A checkmark stays with each piece, so you can scan the grid to see what’s ready.</p>
           </div>
           <div id="note-now" hidden>
-            <p>At Homebase, I design an assistant for the moments that interrupt a manager’s day. Someone calls out. Who can cover the shift?</p>
-            <p>I’m also a husband and dad of three. Pendium is my independent studio, where I get to take an idea all the way from a sketch to an app or a game.</p>
+            <p>At Homebase, I’m a staff product designer working on an AI assistant for the moments that interrupt a manager’s day. Someone calls out. Who can cover the shift?</p>
+            <p>I’m also a husband and dad of three. Pendium is my independent studio, where I use AI to take an idea all the way from a sketch to an app or a game. AI makes the building faster. Taste and craft decide what’s worth keeping.</p>
           </div>
         </article>
       </dialog>
