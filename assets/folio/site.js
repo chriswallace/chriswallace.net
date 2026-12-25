@@ -260,9 +260,8 @@ const projects = {
         upright: { ratio: 0.8 },
         poster: gallery + 'coverage-film.webp',
       }),
-      piece('Attendance', 'assets/video/homebase/ask.mp4', 'attendance', {
-        ratio: 1920 / 1286,
-        poster: 'assets/folio/attendance.webp',
+      piece('Web app', 'assets/video/homebase/web-app.mp4', 'web-app', {
+        poster: gallery + 'web-app.webp',
         upright: {
           src: 'assets/video/homebase/ask-upright.mp4',
           poster: gallery + 'ask-phone.webp',
