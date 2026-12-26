@@ -2,7 +2,7 @@
 // that holds the compass. `spray.js` keeps the clock and the story. Its drawing functions
 // call these instead of filling pixels, once a frame: begin, the parts, then present.
 import { draw, frame, sampler, storage, surface, target, texture, uniforms } from 'vgpu'
-import { levelsOf, premultiply } from '../levels.js'
+import { breath, levelsOf, premultiply } from '../levels.js'
 import strokeShader from './strokes.wgsl'
 import dotShader from './dots.wgsl'
 import glintShader from './glints.wgsl'
@@ -56,9 +56,13 @@ export async function createLandingPainter(gpu, canvas, { grains, haze, pieces }
   const globe = light(globeShader, 'vs_main')
   const develop = draw(gpu, { shader: developShader, vertices: 3, set: { plate, sheet } })
   const fine = sampler(gpu, { minFilter: 'linear', magFilter: 'linear', mipmapFilter: 'linear' })
-  const parts = pieces.map(({ picture, x, y }) => {
+  const parts = []
+  for (const cut of pieces) {
+    await breath()
+    const { picture, x, y } = cut()
     const { width, height } = picture
-    const levels = levelsOf(premultiply(picture))
+    await breath()
+    const levels = await levelsOf(premultiply(picture))
     const print = texture(gpu, {
       kind: '2d', size: [width, height], format: 'rgba8unorm', mipLevelCount: levels.length,
       usage: ['texture_binding', 'copy_dst'], label: 'print',
@@ -69,8 +73,8 @@ export async function createLandingPainter(gpu, canvas, { grains, haze, pieces }
       ),
     )
     const item = draw(gpu, { shader: handShader, vertices: 6, blend: 'premultiplied', set: { print, smooth_: fine } })
-    return { item, x, y, width, height }
-  })
+    parts.push({ item, x, y, width, height })
+  }
   await Promise.all([
     ...[...Object.values(strokes), ...Object.values(dots), glints, globe].map((item) => item.compile(sheet)),
     ...[develop, ...parts.map((part) => part.item)].map((item) => item.compile(screen)),

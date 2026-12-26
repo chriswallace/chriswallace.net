@@ -631,7 +631,7 @@ const viewerFiles = [
   'assets/folio/palm.css',
   'assets/folio/overdrive.css',
   'assets/folio/clip-player.js?v=rail1',
-  'assets/folio/woodie.js',
+  'assets/folio/woodie.js?v=gpu1',
   'assets/folio/palm.js',
   'assets/folio/overdrive.js',
 ]

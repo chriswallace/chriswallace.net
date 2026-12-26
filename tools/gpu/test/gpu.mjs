@@ -12,7 +12,8 @@ const { create, globals } = await import(
   pathToFileURL(require.resolve('webgpu', { paths: [require.resolve('vgpu/package.json'), join(require.resolve('vgpu/package.json'), '../../@vgpu/adapter-node')] })).href
 )
 for (const name of Object.keys(globals)) globalThis[name] ??= globals[name]
-const native = create([])
+// 'backend=null' runs every call and draws nothing, to time the page without a GPU's work.
+const native = create(process.env.DAWN ? [process.env.DAWN] : [])
 globalThis.allowSoftwareGpu = true
 
 class Context {

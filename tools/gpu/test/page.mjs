@@ -176,7 +176,7 @@ export async function openPage({
     return existsSync(path) ? readFileSync(path, 'utf8') : ''
   })].join('\n;').replace(/\bimport\('/g, "importer('")
   page.code = code
-  const expose = '\n;return { select, choose, run, buildTo, endIntro, beginIntro, route, highlight, upgrade, woodie: typeof woodie === "undefined" ? null : woodie, loadGraphics, get graphics() { return graphics } }'
+  const expose = '\n;return { select, choose, run, buildTo, endIntro, beginIntro, route, highlight, upgrade: typeof upgrade === "undefined" ? null : upgrade, get graphics() { return typeof graphics === "undefined" ? null : graphics } }'
   page.site = new Function(...Object.keys(scope), code + expose)(...Object.values(scope))
 
   // One display frame: what is due runs, then what asked for a frame.
@@ -196,6 +196,10 @@ export async function openPage({
     frames = []
     for (const { task } of due) task(time)
     return { frame: now() - middle, timers: middle - start }
+  }
+  // Time that goes by while the main thread is held up.
+  page.skip = (ms) => {
+    time += ms
   }
   page.run = (ms, dt = 1000 / 60) => {
     const costs = []

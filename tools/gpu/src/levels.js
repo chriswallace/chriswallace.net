@@ -1,6 +1,7 @@
 // Smaller and smaller copies of a picture, each half the one before, so the GPU can
 // draw it at any size without speckle. Expects premultiplied RGBA.
-export function levelsOf({ data, width, height }, least = 12) {
+// It takes a breath after each few rows, so the page can go on drawing meanwhile.
+export async function levelsOf({ data, width, height }, least = 12) {
   const levels = [{ data, width, height }]
   while (width > least * 2 && height > least * 2) {
     const source = data
@@ -9,6 +10,7 @@ export function levelsOf({ data, width, height }, least = 12) {
     height >>= 1
     data = new Uint8ClampedArray(width * height * 4)
     for (let y = 0, o = 0; y < height; y++) {
+      if (y && y % 90 === 0) await breath()
       for (let x = 0; x < width; x++) {
         const at = y * 2 * row + x * 8
         for (let k = 0; k < 4; k++, o++) {
@@ -20,6 +22,9 @@ export function levelsOf({ data, width, height }, least = 12) {
   }
   return levels
 }
+// Lets the page draw a frame before the work goes on.
+export const breath = () => new Promise((resolve) => setTimeout(resolve))
+
 export function premultiply({ data, width, height }) {
   const out = new Uint8ClampedArray(data)
   for (let i = 0; i < out.length; i += 4) {

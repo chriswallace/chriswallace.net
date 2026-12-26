@@ -239,6 +239,7 @@
     return [pinned(long, 0), pinned(base, angle), pinned(base, -angle), pinned(base, 0)]
   }
   // Cut the print into its moving parts once. The GPU turns and scales them from then on.
+  // Each cut waits until it is asked for, so that no frame has to hold all four.
   function cutPieces() {
     const cuts = [
       [hand, 0, 0, 1448, 730],
@@ -246,7 +247,7 @@
       [jaws[1], 526, 495, 922, 591],
       [pin, 472, 437, 108, 108],
     ]
-    return cuts.map(([path, x, y, width, height]) => {
+    return cuts.map(([path, x, y, width, height]) => () => {
       const sheet = document.createElement('canvas')
       sheet.width = width
       sheet.height = height
