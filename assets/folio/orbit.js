@@ -1,6 +1,9 @@
-// Orthographic pixel renderer. Planet and rings share a depth buffer.
+// Orthographic pixel renderer. Planet and rings share a depth buffer. This file keeps
+// every clock and choice, and draws in 2D. Once `gpu.js` has its shaders ready, `render`
+// hands each frame to it instead (see `upgrade`), and both draw the same picture.
 function createOrbit(canvas, describe, present) {
   // Redraw a still frame once a late model arrives; a running loop picks it up itself.
+  let painter = null
   const drawMemory = makeMemories(() => {
     if (paused || !active) render()
   })
@@ -82,6 +85,8 @@ function createOrbit(canvas, describe, present) {
     scatterSeed = 0
   const dust = [],
     stars = []
+  // The three together, as a new object each time they are remade.
+  let world
   const gas = new Float32Array(512 * 256)
   const spiralX = new Float32Array(256),
     spiralY = new Float32Array(256)
@@ -174,6 +179,7 @@ function createOrbit(canvas, describe, present) {
     }
     stars.length = 0
     for (let i = 0; i < 290; i++) stars.push({ x: rand(), y: rand(), t: rand() * tau })
+    world = { dust, stars, gas }
   }
   // Keep one projection for the mesh, its orbit and the glass links.
   let camera = roll,
@@ -203,8 +209,8 @@ function createOrbit(canvas, describe, present) {
       height = canvas.clientHeight
     if (!width || !height) return
     const size = max(width < 700 ? 0.95 : 1.18, width / 1300, height / 920)
-    w = canvas.width = Math.round(width / size)
-    h = canvas.height = Math.round(height / size)
+    w = Math.round(width / size)
+    h = Math.round(height / size)
     cx = w >> 1
     // Render the stars and spray behind the glass but frame the globe in the clear area.
     extent = sky.clientHeight / (2 * size)
@@ -212,9 +218,16 @@ function createOrbit(canvas, describe, present) {
 
     unit = size
     frameOrbit()
-    bitmap = ctx.createImageData(w, h)
-    pixels = new Uint32Array(bitmap.data.buffer)
-    depth = new Float32Array(w * h)
+    if (painter) {
+      bitmap = true
+      painter.resize(w, h)
+    } else {
+      canvas.width = w
+      canvas.height = h
+      bitmap = ctx.createImageData(w, h)
+      pixels = new Uint32Array(bitmap.data.buffer)
+      depth = new Float32Array(w * h)
+    }
     render()
   }
   // In both directions the compass drives both canvases on one clock. The planet
@@ -222,6 +235,7 @@ function createOrbit(canvas, describe, present) {
   let flight = null
   const silver = [0, 32, 68, 106, 140, 169, 193]
   const developing = new Uint32Array(7)
+  const developing8 = new Uint8Array(developing.buffer)
   function approach({ travel, blue, reveal, ringFade, dt, engraving }) {
     const first = !flight
     if (first && active) {
@@ -248,14 +262,13 @@ function createOrbit(canvas, describe, present) {
     const ground = new Uint8Array(developing.buffer, 0, 3)
     sky.parentElement.style.setProperty('--ground', 'rgb(' + ground.join(' ') + ')')
     canvas.style.opacity = reveal
+    if (painter) painter.canvas.style.opacity = reveal
     if (first) resize()
     else render()
     return flight
   }
   function render() {
     if (!bitmap) return
-    pixels.fill(0)
-    depth.fill(-10)
     // Open the orbit around the stage so dust clears the actors' faces.
     const agency = visible === 1
     const stage = agency || visible === 0 ? cos(PI * turn) ** 2 : 0
@@ -272,6 +285,58 @@ function createOrbit(canvas, describe, present) {
       flight.y = cy * unit
       flight.r = r * unit
     }
+    // Each chapter leaves a band of particles behind. Scatter the outgoing
+    // object, then pull the same field of pixels into the next one.
+    const phase = turn === 1 ? 0 : sin(PI * turn) ** 2
+    const spread = max(burst, phase)
+    const twist = direction * phase * (turn < 0.5 ? 1 : -1)
+    // The compass divisions stay registered to the object as each impression scatters.
+    const ringFade = flight?.ringFade ?? 1
+    const spindle = (1 - min(spread, 1)) * 0.45 * build ** 3
+    // Each whole belt fades in place. Reading the same progress backwards
+    // on reboot makes the outermost visible belt the first to disappear.
+    const opacity = ringFade < 1 ? belts.map((_, index) => {
+      const t = clamp((ringFade - index * 0.11) / (1 - chapter * 0.11), 0, 1)
+      return t * t * (3 - 2 * t)
+    }) : null
+    const ambient = 1 - 0.65 * emphasis.reduce((sum, weight) => sum + weight, 0)
+    const sweep = direction * phase * (1 - 2 * turn) * 2.4
+    const ringSpread = max(phase * 0.37, burst * 1.65)
+    const ringHeight = max(phase * 0.74, burst) * r
+    // The chapter's keepsake, drawn with whatever `plot` it is given. Today has the planet.
+    let hover = 0,
+      keepsake = null
+    if (visible !== present) {
+      const arden = visible === 2
+      const motion = visible === 3 ? spin * tau * 1.75 : (arden ? 0.14 : 0.24) * sin(clock * 0.72)
+      const angle = (agency ? -0.09 : arden ? -0.095 : visible === 0 ? -0.18 : -0.35) + yaw + motion + twist * 1.32
+      const view = agency ? 0.09 + 0.025 * sin(clock * 0.62) : visible === 0 ? 0.19 : 0.24
+      hover = arden ? r * (0.18 + 0.045 * sin(clock * 1.48)) : 0
+      keepsake = (plot) =>
+        drawMemory(visible, angle, cx, cy - hover, r / 16, plot, view, { width: w, height: h }, clock)
+    }
+    if (painter) {
+      return painter.render(
+        {
+          world,
+          tones: flight ? developing8 : rgba,
+          emphasis,
+          opacity,
+          scene: {
+            camera: [c, s, p, q],
+            center: [cx, cy],
+            object: [cx, cy - hover],
+            home: homeY,
+            seed: scatterSeed,
+            r, clock, spin, far, phase, twist, burst, spread, build,
+            spindle, ringFade, ambient, sweep, ringSpread, ringHeight, rings,
+          },
+        },
+        keepsake,
+      )
+    }
+    pixels.fill(0)
+    depth.fill(-10)
     const tones = flight ? developing : colors
     const put = (x, y, z, value, opacity = 1) => {
       x = Math.round(x)
@@ -315,11 +380,6 @@ function createOrbit(canvas, describe, present) {
         }
       }
     }
-    // Each chapter leaves a band of particles behind. Scatter the outgoing
-    // object, then pull the same field of pixels into the next one.
-    const phase = turn === 1 ? 0 : sin(PI * turn) ** 2
-    const spread = max(burst, phase)
-    const twist = direction * phase * (turn < 0.5 ? 1 : -1)
     // Keep the swirl close to the object. As the outgoing shape dissolves,
     // its pixels drift toward a shared cloud, then settle onto the next shape.
     const dissolve = phase ** 4
@@ -365,9 +425,6 @@ function createOrbit(canvas, describe, present) {
         value + (0.76 - value) * dissolve,
       )
     }
-    // The compass divisions stay registered to the object as each impression scatters.
-    const ringFade = flight?.ringFade ?? 1
-    const spindle = (1 - min(spread, 1)) * 0.45 * build ** 3
     for (let i = 0; ringFade && i < 192; i++) {
       const a = (i * tau) / 192
       const dx = cos(a),
@@ -377,13 +434,8 @@ function createOrbit(canvas, describe, present) {
         put(cx + dx * j, cy + dy * j, -7, spindle * (i % 2 ? 0.45 : 0.75), ringFade)
       }
     }
-    if (visible !== present) {
-      const arden = visible === 2
-      const motion = visible === 3 ? spin * tau * 1.75 : (arden ? 0.14 : 0.24) * sin(clock * 0.72)
-      const angle = (agency ? -0.09 : arden ? -0.095 : visible === 0 ? -0.18 : -0.35) + yaw + motion + twist * 1.32
-      const hover = arden ? r * (0.18 + 0.045 * sin(clock * 1.48)) : 0
-      const view = agency ? 0.09 + 0.025 * sin(clock * 0.62) : visible === 0 ? 0.19 : 0.24
-      drawMemory(visible, angle, cx, cy - hover, r / 16, fragment, view, { width: w, height: h }, clock)
+    if (keepsake) {
+      keepsake(fragment)
     } else {
       const n = Math.floor(r)
       for (let j = -n; j <= n; j++) {
@@ -410,16 +462,6 @@ function createOrbit(canvas, describe, present) {
       ctx.putImageData(bitmap, 0, 0)
       return
     }
-    // Each whole belt fades in place. Reading the same progress backwards
-    // on reboot makes the outermost visible belt the first to disappear.
-    const opacity = ringFade < 1 ? belts.map((_, index) => {
-      const t = clamp((ringFade - index * 0.11) / (1 - chapter * 0.11), 0, 1)
-      return t * t * (3 - 2 * t)
-    }) : null
-    const ambient = 1 - 0.65 * emphasis.reduce((sum, weight) => sum + weight, 0)
-    const sweep = direction * phase * (1 - 2 * turn) * 2.4
-    const ringSpread = max(phase * 0.37, burst * 1.65)
-    const ringHeight = max(phase * 0.74, burst) * r
     for (const point of dust) {
       if (opacity && !opacity[point.belt]) continue
       const weight = emphasis[point.belt]
@@ -477,7 +519,8 @@ function createOrbit(canvas, describe, present) {
   function tick(now) {
     frame = null
     if (!active || document.hidden) return
-    if (now - last >= 1000 / 36) {
+    // The 2D drawing holds to 36 frames a second. The GPU keeps up with the display.
+    if (painter || now - last >= 1000 / 36) {
       const dt = min(0.065, (now - last) / 1000)
       last = now
       advance(dt, now)
@@ -621,6 +664,7 @@ function createOrbit(canvas, describe, present) {
     if (flight) {
       flight = null
       canvas.style.removeProperty('opacity')
+      painter?.canvas.style.removeProperty('opacity')
       sky.parentElement.style.removeProperty('--ground')
     }
     active = enabled
@@ -683,5 +727,22 @@ function createOrbit(canvas, describe, present) {
       schedule()
     }
   }
-  return { run, select, choose, highlight, prepare, count, buildTo, approach }
+  // Take over from the 2D drawing between two frames, or give the work back to it if
+  // the GPU goes away. Both draw the same pixels, so the change does not show.
+  function upgrade(next) {
+    painter = next
+    if (bitmap) {
+      bitmap = null
+      if (painter) painter.canvas.style.opacity = canvas.style.opacity
+      if (!dust.length) system()
+      const running = active
+      active = true
+      resize()
+      active = running
+    }
+    // Keep the 2D canvas for the pointer and the keys, but not its pixels.
+    if (painter) canvas.width = canvas.height = 1
+    schedule()
+  }
+  return { run, select, choose, highlight, prepare, count, buildTo, approach, upgrade }
 }

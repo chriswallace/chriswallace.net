@@ -1,0 +1,18 @@
+{
+  "name": "chriswallace-gpu",
+  "private": true,
+  "type": "module",
+  "description": "The site's graphics, built with vgpu. Not published: only assets/folio/gpu.js and woodie-gpu.js are.",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test/*.test.mjs",
+    "render": "node test/render.mjs",
+    "speed": "node test/speed.mjs"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "esbuild": "^0.28.2",
+    "jsdom": "^31.3.0",
+    "vgpu": "^0.7.1"
+  }
+}
