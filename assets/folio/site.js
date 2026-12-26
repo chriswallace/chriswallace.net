@@ -341,11 +341,8 @@ const projects = {
       }),
       piece('Web app', 'assets/video/homebase/web-app.mp4', 'web-app', {
         poster: gallery + 'web-app.webp',
-        upright: {
-          src: 'assets/video/homebase/ask-upright.mp4',
-          poster: gallery + 'ask-phone.webp',
-          ratio: 1104 / 1286,
-        },
+        // The same wide film in a smaller file. A crop would lose too much of the app.
+        upright: { src: 'assets/video/homebase/web-app-phone.mp4' },
       }),
       piece('Answer from timecards', work + 'homebase/assistant-answer.webp', 'answer', {
         ratio: 1920 / 1290,
@@ -365,23 +362,41 @@ const projects = {
           ratio: 9 / 16,
         },
       }),
-      piece('iPhone app', gallery + 'omello.webp', 'omello', {
+      piece('AI training', gallery + 'emeri.webp', 'emeri', {
+        ratio: 1374 / 715,
+        name: 'Emeri',
+        alt: 'The Emeri site: a white bird over a city at night and the line “Get more from AI at work.”',
+        upright: crop('emeri', 809 / 1132),
+      }),
+      piece('AI receptionist', gallery + 'hollerback.webp', 'hollerback', {
+        ratio: 1960 / 1183,
+        name: 'Hollerback',
+        alt: 'The Hollerback site: a technician at work under the line “You’re on the job. We’re on the phone.”',
+        upright: crop('hollerback', 809 / 1484),
+      }),
+      piece('Skills for AI agents', gallery + 'standing-orders.webp', 'standing-orders', {
         ratio: 1.6,
-        name: 'Omello',
-        alt: 'The Omello site: two people on a dock at sunset under the line “Get closer to the people you love.”',
-        upright: { ...crop('omello', 9 / 16), at: 'top' },
+        name: 'Standing Orders',
+        alt: 'The Standing Orders site: “Hand this to your agent. Say ‘Automate every part of my business.’” beside a yellow report',
+        upright: crop('standing-orders', 809 / 1484),
       }),
       piece('Tower game', gallery + 'lofty.webp', 'lofty', {
         ratio: 1.6,
         name: 'Lofty Ambitions',
         alt: 'The Lofty Ambitions site: a pixel-art tower with a sign that says “Now leasing”',
-        upright: { ...crop('lofty', 9 / 16), at: 'top' },
+        upright: crop('lofty', 809 / 1484),
       }),
       piece('Mac app', gallery + 'treetop.webp', 'treetop', {
-        ratio: 1.6,
+        ratio: 1960 / 971,
         name: 'Treetop',
-        alt: 'The Treetop site: an aurora over a forest and the line “See the forest for the (work)trees.”',
-        upright: { ...crop('treetop', 9 / 16), at: 'top' },
+        alt: 'The Treetop site: a fire lookout above the mountains and the line “Clean up Git worktrees.”',
+        upright: crop('treetop', 809 / 951),
+      }),
+      piece('iPhone app', gallery + 'omello.webp', 'omello', {
+        ratio: 1.6,
+        name: 'Omello',
+        alt: 'The Omello site: a smiling golden character and the line “Relationship help when you need it most.”',
+        upright: crop('omello', 809 / 1484),
       }),
     ],
   },
@@ -613,7 +628,7 @@ const aliases = {
   cards: ['woodies', 2],
   studio: ['pendium'],
   apps: ['pendium'],
-  treetop: ['pendium', 3],
+  treetop: ['pendium', 5],
   arcade: ['pendium'],
   attendance: ['homebase', 1],
   'work-assistant': ['homebase'],
