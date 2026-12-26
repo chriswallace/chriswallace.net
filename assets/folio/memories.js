@@ -1,5 +1,7 @@
 // Build the keepsakes in a 32-unit space. Each exposed face is drawn in the
 // planet's depth buffer, so a ring can pass in front of or behind any part.
+// `put` plots one pixel. When the GPU draws, it is a kit instead (`put.boxes` and
+// the rest, from tools/gpu/src/orbit), which takes each part whole.
 function makeMemories(ready) {
   const models = []
   let parts
@@ -126,6 +128,7 @@ function makeMemories(ready) {
       theater ??= makeTheater()
       theater(centerX, centerY, scale, put, axes, clock)
     }
+    if (put.boxes) return put.boxes(models[index], axes)
     const vector = (axis, n) => axis.map((t) => t * n * scale)
     for (const part of models[index]) {
       const { x, y, z, width, height, depth, tone } = part
@@ -172,7 +175,9 @@ function paint(w, h, shade) {
   for (let i = 0; i < pixels.length; i++) pixels[i] = shade((i % w) - w / 2, Math.floor(i / w) - h / 2)
   return { width: w, height: h, pixels }
 }
-function projectCards(cx, cy, scale, put, [X, Y, Z], trim) {
+function projectCards(cx, cy, scale, put, axes, trim) {
+  if (put.place) return put.place(axes, trim)
+  const [X, Y, Z] = axes
   const { cos, sin, floor, ceil, max, abs } = Math
   // Project the local corners, then walk the destination pixel grid.
   // Invert the camera once per plane so rotation never opens pinholes.
@@ -222,6 +227,7 @@ function projectCards(cx, cy, scale, put, [X, Y, Z], trim) {
 function makeWorkspace() {
   const { floor, min, max } = Math
   const screen = paint(96, 64, () => 0)
+  screen.live = true // repainted for every frame
   const cursor = card([
     '00.........',
     '090........',
@@ -615,6 +621,7 @@ function makeBaseball() {
       s = sin(angle)
     const pitch = 0.28 * sin(angle * 0.75),
       q = sqrt(1 - pitch * pitch)
+    if (put.ball) return put.ball(angle, pitch, nearest, stitches)
     for (let j = -floor(radius); j <= radius; j++) {
       const y = j / radius
       const edge = floor(radius * sqrt(1 - y * y))
@@ -664,6 +671,7 @@ function makeArden(mesh) {
     const pitch = 0.056,
       q = Math.sqrt(1 - pitch * pitch)
     const factor = 2.62
+    if (put.head) return put.head(yaw, pitch, vertices, faces, texture)
     const scale = radius * factor
     for (let i = 0; i < vertices.length; i += 8) {
       const x = vertices[i],

@@ -1,5 +1,8 @@
 // Each chapter is a small printing plate. Sample its ink once so every particle
 // launches from the drawn symbol, including its cutouts, at any display scale.
+// Every print here draws in 2D until `gpu.js` is ready, then `site.js` gives each one a
+// painter (tools/gpu/src/marks), which takes the same print and the same flecks.
+window.prints = []
 ;(() => {
   const plates = [
     'M5 2V27L12 21L17 31L22 28L17 19H28Z',
@@ -45,6 +48,21 @@
     }
     let frame
     let hovering = false
+    let painter = null
+    const flecks = new Float32Array(particles.length * 4)
+    window.prints.push({
+      canvas,
+      color: [255, 253, 242],
+      most: particles.length,
+      upgrade(next) {
+        cancelAnimationFrame(frame)
+        painter = null
+        draw()
+        painter = next
+        painter?.load(ctx.getImageData(0, 0, canvas.width, canvas.height))
+        draw()
+      },
+    })
     function launch(p, start) {
       p.start = start
       p.life = 420 + Math.random() * 220
@@ -53,11 +71,14 @@
     }
     function draw(now) {
       frame = null
-      ctx.clearRect(-42, -23, 116, 78)
-      ctx.globalAlpha = 1
-      if (plates[index]) ctx.fill(stamp, 'evenodd')
-      else ctx.stroke(stamp)
-      if (now === undefined || reduced.matches) return
+      if (!painter) {
+        ctx.clearRect(-42, -23, 116, 78)
+        ctx.globalAlpha = 1
+        if (plates[index]) ctx.fill(stamp, 'evenodd')
+        else ctx.stroke(stamp)
+      }
+      if (now === undefined || reduced.matches) return painter?.render(1, flecks, 0)
+      let count = 0
       const held = hovering || button.matches(':focus-visible')
       let active = false
       for (const p of particles) {
@@ -69,9 +90,17 @@
         active = true
         const t = (now - p.start) / p.life
         if (t < 0) continue
+        let x = p.x + p.vx * t
+        let y = p.y + p.vy * t + 12 * t * t
+        if (painter) {
+          // The 2D drawing steps a fleck a whole unit at a time. Here it can glide.
+          flecks.set([(x - 16) * 1.6 + 92, (y - 16) * 1.6 + 62, 2.4, 1 - t], 4 * count++)
+          continue
+        }
         ctx.globalAlpha = 1 - t
-        ctx.fillRect(Math.round(p.x + p.vx * t), Math.round(p.y + p.vy * t + 12 * t * t), 1.5, 1.5)
+        ctx.fillRect(Math.round(x), Math.round(y), 1.5, 1.5)
       }
+      painter?.render(1, flecks, count)
       if (active) frame = requestAnimationFrame(draw)
     }
     function scatter() {
@@ -119,6 +148,19 @@
   let hovering = false
   let focused = false
   let progress = 0
+  let painter = null
+  let flecks = new Float32Array(0)
+  window.prints.push({
+    canvas: screen,
+    color: [248, 247, 239],
+    most: Math.ceil(width / 3) * Math.ceil(height / 3),
+    upgrade(next) {
+      painter = next
+      ctx.clearRect(0, 0, width, height)
+      painter?.load(plate.getImageData(0, 0, width, height))
+      draw(progress)
+    },
+  })
 
   function typeset(label) {
     plate.clearRect(0, 0, width, height)
@@ -131,7 +173,9 @@
       (height + metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2,
       width - 84,
     )
-    const pixels = plate.getImageData(0, 0, width, height).data
+    const print = plate.getImageData(0, 0, width, height)
+    painter?.load(print)
+    const pixels = print.data
     dots = []
     for (let y = 0; y < height; y += 3) {
       for (let x = 0; x < width; x += 3) {
@@ -147,24 +191,32 @@
     }
   }
   function draw(t) {
-    ctx.clearRect(0, 0, width, height)
-    if (t <= 0) return
+    if (!painter) ctx.clearRect(0, 0, width, height)
+    if (t <= 0) return painter?.render(0, flecks, 0)
     // Settle into the unsampled letterforms for sharp type at rest.
     const crisp = Math.max(0, (t - 0.68) / 0.32)
-    if (crisp > 0) {
+    if (crisp > 0 && !painter) {
       ctx.globalAlpha = crisp
       ctx.drawImage(ink, 0, 0)
     }
-    if (t >= 1) return
+    if (t >= 1) return painter?.render(1, flecks, 0)
+    if (flecks.length < dots.length * 4) flecks = new Float32Array(dots.length * 4)
+    let count = 0
     for (const dot of dots) {
       const u = Math.min(1, (t - dot.delay) / 0.46)
       if (u <= 0) continue
       const flow = 1 - (1 - u) ** 3
       const x = dot.x - Math.min(98, dot.x) * (1 - flow)
       const y = height / 2 + (dot.y - height / 2) * flow
-      ctx.globalAlpha = dot.alpha * Math.min(1, 5 * u) * (1 - crisp)
+      const alpha = dot.alpha * Math.min(1, 5 * u) * (1 - crisp)
+      if (painter) {
+        flecks.set([x, y, 3, alpha], 4 * count++)
+        continue
+      }
+      ctx.globalAlpha = alpha
       ctx.fillRect(x, y, 3, 3)
     }
+    painter?.render(crisp, flecks, count)
   }
   function flow(show) {
     cancelAnimationFrame(frame)

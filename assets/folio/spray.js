@@ -1,4 +1,6 @@
 // The idle compass opens onto the orbit. ?intro=history plays the longer film.
+// The drawing functions fill pixels in 2D until `gpu.js` is ready. After that each one
+// hands its numbers to `painter` (tools/gpu/src/landing), which draws the same picture.
 ;(() => {
   const screen = document.querySelector('#machine')
   const boot = document.querySelector('#boot')
@@ -41,6 +43,7 @@
   }
 
   let w, h, cx, cy, radius, scale, light, bitmap, pixels
+  let painter = null
   let frame,
     sound,
     returning = false,
@@ -65,14 +68,20 @@
     const width = screen.clientWidth,
       height = screen.clientHeight
     scale = min(3, max(1.5, devicePixelRatio), sqrt(8294400 / (width * height)))
-    w = ink.width = round(width * scale)
-    h = ink.height = round(height * scale)
+    w = round(width * scale)
+    h = round(height * scale)
     cx = w >> 1
     cy = round(h * 0.51)
+    drawn = ''
+    if (painter) {
+      bitmap = true
+      return painter.resize(w, h)
+    }
+    ink.width = w
+    ink.height = h
     tool.width = w
     tool.height = h
     pen.imageSmoothingQuality = 'high'
-    drawn = ''
     light = new Float32Array(w * h)
     bitmap = ctx.createImageData(w, h)
     pixels = new Uint32Array(bitmap.data.buffer)
@@ -97,6 +106,7 @@
     light[i + w + 1] += power * fx * fy
   }
   function glint(x, y, size, power) {
+    if (painter) return painter.glint(cx + round(x), cy + round(y), size, power)
     dot(x, y, power * 2)
     for (let i = 1; i < size; i++) {
       const value = power * (1 - i / size) ** 2
@@ -114,6 +124,7 @@
   }
   function expose(lift, extent) {
     const tones = running && (returning || !editions) ? silver : ramp
+    if (painter) return painter.develop(tones === silver)
     // Only the print moves at rest. Leave the surrounding paper untouched.
     const left = max(0, floor(cx - extent * 2.78))
     const top = lift ? 0 : max(0, floor(cy - extent * 1.65))
@@ -137,7 +148,8 @@
   // Fine divisions and the four cardinal points of the instrument.
   function dial(r, angle, power) {
     if (!power) return
-    const samples = round(tau * r * 1.5)
+    painter?.dial(r, angle, power)
+    const samples = painter ? 0 : round(tau * r * 1.5)
     for (let i = 0; i < samples; i++) {
       const a = (i / samples) * tau
       const x = cos(a) * r,
@@ -151,7 +163,7 @@
       const x = cos(a),
         y = sin(a)
       const major = i % 20 === 0
-      const length = r * (major ? 0.048 : i % 5 ? 0.012 : 0.025)
+      const length = painter ? 0 : r * (major ? 0.048 : i % 5 ? 0.012 : 0.025)
       for (let j = 0; j < length; j++) {
         const d = r * 1.008 + j
         stroke(x * d, y * d, power * (major ? 166 : 84))
@@ -159,7 +171,7 @@
       if (i % 30 === 0) glint(x * r * 0.98, y * r * 0.98, 4 * scale, power * 176)
     }
     for (const sign of [-1, 1]) {
-      for (let i = 0; i < r * 0.18; i++) {
+      for (let i = 0; !painter && i < r * 0.18; i++) {
         const value = power * (1 - i / (r * 0.18))
         const d = (r * 1.08 + i) * sign
         dot(d, 0, value * 170)
@@ -193,11 +205,11 @@
   let drawn = ''
   function compass(t, power) {
     if (!power || !print.naturalWidth) {
-      if (drawn) pen.clearRect(0, 0, tool.width, tool.height)
+      if (drawn && !painter) pen.clearRect(0, 0, tool.width, tool.height)
       drawn = ''
       return
     }
-    if (running || !drawn) tool.style.opacity = power
+    if (!painter && (running || !drawn)) tool.style.opacity = power
     const unit = radius / 374
     const lift = ease(t, 0.32, 1.45)
     const extended = 0.09 + 0.21 * ease(w / h, 0.5, 0.94)
@@ -206,11 +218,44 @@
     const tip = 374 * cos(angle) + 542 * sin(angle)
     const pivot = -(542 * cos(angle) - 374 * sin(angle)) - lift * 1600
     const pose = [angle.toFixed(5), lift.toFixed(5), unit, tool.width, tool.height, w, h].join()
-    if (pose !== drawn) {
-      drawn = pose
-      engrave(unit, angle, pivot)
-    }
+    if (painter) painter.hand(handPieces(unit, angle, pivot), power)
+    else if (pose !== drawn) engrave(unit, angle, pivot)
+    drawn = pose
     sprays(t, power, unit, tip, lift)
+  }
+  // The same four placements as `engrave`, as one matrix each: [a, b, c, d, e, f].
+  function handPieces(unit, angle, pivot) {
+    const turned = ([a, b, c, d, e, f], rotation) => {
+      const u = cos(rotation),
+        v = sin(rotation)
+      return [a * u + c * v, b * u + d * v, c * u - a * v, d * u - b * v, e, f]
+    }
+    const moved = ([a, b, c, d, e, f], x, y) => [a, b, c, d, a * x + c * y + e, b * x + d * y + f]
+    const pinned = (matrix, rotation) => moved(turned(matrix, rotation), -526, -491)
+    const base = moved([unit, 0, 0, unit, cx, cy], 0, pivot)
+    const reach = max(1, (cy / unit - 390) / 610)
+    const arm = moved(turned(base, -0.98 + angle * 0.08), 0, 48 * (reach - 1))
+    const long = arm.map((n, i) => (i < 4 ? n * reach : n))
+    return [pinned(long, 0), pinned(base, angle), pinned(base, -angle), pinned(base, 0)]
+  }
+  // Cut the print into its moving parts once. The GPU turns and scales them from then on.
+  function cutPieces() {
+    const cuts = [
+      [hand, 0, 0, 1448, 730],
+      [jaws[0], 0, 495, 526, 591],
+      [jaws[1], 526, 495, 922, 591],
+      [pin, 472, 437, 108, 108],
+    ]
+    return cuts.map(([path, x, y, width, height]) => {
+      const sheet = document.createElement('canvas')
+      sheet.width = width
+      sheet.height = height
+      const cut = sheet.getContext('2d', { willReadFrequently: true })
+      cut.translate(-x, -y)
+      cut.clip(path, 'evenodd')
+      cut.drawImage(print, 0, 0)
+      return { x, y, picture: cut.getImageData(0, 0, width, height) }
+    })
   }
   function engrave(unit, angle, pivot) {
     pen.clearRect(0, 0, tool.width, tool.height)
@@ -243,10 +288,12 @@
   }
   function sprays(t, power, unit, tip, lift) {
     const spray = power * (0.82 + focus * 0.38 + t)
+    painter?.sprays(radius, tip * unit, spray, clock, focus)
     for (const side of [-1, 1]) {
       const x = side * tip * unit,
         y = -lift * 1600 * unit
       glint(x, y, radius * 0.082, 315 * spray)
+      if (painter) continue
       for (let j = 0; j < 1900; j++) {
         const p = grains[j + (side === 1 ? 1200 : 0)]
         const age = (p.a / tau + (clock + t * 2) * (0.43 + p.flux)) % 1
@@ -267,6 +314,7 @@
 
   // Trace the limb, then sweep a pen along successive lines of latitude.
   function engraving(r, time, power, progress) {
+    if (painter) return painter.engraving(cx, cy, r, time, power, progress)
     const n = floor(r)
     const outline = ease(progress, 0, 0.6)
     const samples = round(tau * r * 1.5)
@@ -294,6 +342,7 @@
   }
   function rays(power) {
     if (!power) return
+    if (painter) return painter.rays(radius, power)
     const count = 256
     for (let i = 0; i < count; i++) {
       const a = (i * tau) / count
@@ -309,6 +358,10 @@
   function eclipse(r, phase, energy, time, power) {
     const dx = cos(phase),
       dy = sin(phase)
+    if (painter) {
+      painter.eclipse(phase, energy, time, power)
+      return glint(dx * r, dy * r, r * (0.24 + energy * 0.25), power * 276)
+    }
     const bound = min(cy, h - cy, round(r * 2.8))
     for (let y = -min(cy, bound); y < min(cy, bound); y++) {
       let i = (cy + y) * w + cx - min(cx, bound)
@@ -380,7 +433,9 @@
         stroke(px, py, flux * (1 + z * 0.42))
       }
       const samples = min(9000, round(size * tau * 1.65))
-      for (let j = 0; j < samples; j++) {
+      const count = floor(grains.length * (0.14 + orbit * 0.86) * density)
+      painter?.ring({ across: [xx, xy], down: [yx, yy], lean: yz, size, brightness, phase, samples, grains: count })
+      for (let j = 0; !painter && j < samples; j++) {
         const angle = (j / samples) * tau
         const x = cos(angle),
           y = sin(angle)
@@ -389,8 +444,7 @@
         project(x, y, value)
         if (open && j % 3 && gleam > 0.3) project(x * 0.978, y * 0.978, value * 0.46 * open)
       }
-      const count = floor(grains.length * (0.14 + orbit * 0.86) * density)
-      for (let j = 0; j < count; j++) {
+      for (let j = 0; !painter && j < count; j++) {
         const p = grains[(j + 379 * i) % grains.length]
         const spray = p.offset * (0.38 + 0.35 * energy)
         const angle = p.a + phase - spray * 1.4
@@ -405,6 +459,7 @@
         glint(px, py, min(18, size * 0.035), 135 * brightness)
       }
     }
+    painter?.orbits(hole, energy)
   }
 
   function instrument(elapsed, base) {
@@ -490,7 +545,7 @@
     frame = null
     if (screen.hidden || document.hidden) return
     const dt = min(0.1, (now - last) / 1000)
-    if (dt < (running ? 0.012 : 0.031) && !reduced.matches) {
+    if (!painter && dt < (running ? 0.012 : 0.031) && !reduced.matches) {
       frame = requestAnimationFrame(draw)
       return
     }
@@ -505,8 +560,12 @@
     }
     const seconds = running ? max(0, (now - start) / 1000) : 0
     // Clear enlarged arcs on the same frame that restores the idle print.
-    if (running || !drawn) ctx.clearRect(0, 0, w, h)
-    if (running && (returning || !editions)) return dolly(seconds, dt)
+    if (painter) painter.begin(cx, cy)
+    else if (running || !drawn) ctx.clearRect(0, 0, w, h)
+    if (running && (returning || !editions)) {
+      dolly(seconds, dt)
+      return painter?.present()
+    }
     if (seconds < 1.52) {
       instrument(seconds, min(h * 0.151, w * 0.267))
       expose(running, radius)
@@ -524,6 +583,7 @@
       )
       editions.draw(seconds, w, h, scale)
     }
+    painter?.present()
     if (running && seconds >= editions.duration) finish(true)
     else if (!reduced.matches) frame = requestAnimationFrame(draw)
   }
@@ -538,6 +598,27 @@
     bitmap = null
     refresh()
   }).observe(screen)
+
+  // Hand the drawing over once the shaders are ready, or take it back if the GPU goes
+  // away. The film keeps its own 2D drawing, and a flight under way is left to finish.
+  window.openingPlate = {
+    wanted: !editions && !!ctx,
+    get busy() {
+      return running
+    },
+    parts: () => ({ grains, haze, pieces: cutPieces() }),
+    upgrade(next) {
+      painter = next
+      bitmap = null
+      drawn = ''
+      if (painter) ink.width = tool.width = 0
+      if (!screen.hidden) {
+        cancelAnimationFrame(frame)
+        last = 0
+        draw(performance.now())
+      }
+    },
+  }
 
   function silence() {
     sound?.stop()
@@ -554,6 +635,8 @@
       ink.width = 0
       bitmap = pixels = light = null
       tool.width = 0
+      // Give the memory back until the reader reboots.
+      painter?.resize(1, 1)
       drawn = ''
     } else if (returning) {
       drawn = ''

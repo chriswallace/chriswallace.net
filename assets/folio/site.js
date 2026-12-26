@@ -116,7 +116,7 @@ function describe(index, direction = index < shown ? -1 : 1) {
   const id = index === today ? 'now' : moments[index].dataset.project
   for (const pair of chapterPairs) pair.hidden = pair.dataset.chapter !== id
 }
-const { run, select, choose, highlight, prepare: prepareOrbit, count, buildTo, approach } =
+const { run, select, choose, highlight, prepare: prepareOrbit, count, buildTo, approach, upgrade } =
   createOrbit($('#orbit'), describe, today)
 // Build the planet and its dust while the reader is still on the landing screen,
 // so the hand-off from the last engraving has no long frame in it.
