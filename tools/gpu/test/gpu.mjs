@@ -3,6 +3,8 @@
 import { createRequire } from 'node:module'
 import { pathToFileURL } from 'node:url'
 import { join } from 'node:path'
+import { readFileSync } from 'node:fs'
+import { createCanvas, loadImage } from '@napi-rs/canvas'
 import { root } from './page.mjs'
 
 const require = createRequire(import.meta.url)
@@ -59,6 +61,26 @@ class Context {
   }
 }
 
+// Dawn in Node takes no pictures, so hand it their bytes, with alpha left alone.
+globalThis.createImageBitmap = async (blob) => {
+  const { data, info } = await decode(Buffer.from(await blob.arrayBuffer()))
+  return { ...info, data, close() {} }
+}
+GPUQueue.prototype.copyExternalImageToTexture = function ({ source }, target, size) {
+  this.writeTexture(target, source.data, { bytesPerRow: source.width * 4 }, size)
+}
+async function decode(bytes) {
+  const picture = await loadImage(bytes)
+  const { width, height } = picture
+  const sheet = createCanvas(width, height).getContext('2d')
+  sheet.drawImage(picture, 0, 0)
+  return { data: new Uint8Array(sheet.getImageData(0, 0, width, height).data), info: { width, height } }
+}
+// The page's own files, by the addresses that it uses.
+const web = globalThis.fetch
+globalThis.fetch = async (url, ...rest) =>
+  String(url).startsWith('assets/') ? new Response(readFileSync(join(root, url))) : web(url, ...rest)
+
 const gpu = {
   requestAdapter: (options) => native.requestAdapter(options),
   getPreferredCanvasFormat: () => 'bgra8unorm',
@@ -70,6 +92,7 @@ export function withGpu(page) {
   page.webgpu = (canvas) => new Context(canvas)
   page.scope.navigator.gpu = gpu
   Object.defineProperty(globalThis, 'navigator', { value: { gpu, userAgent: 'test' }, configurable: true })
+  page.scope.requestAnimationFrame && (globalThis.requestAnimationFrame = page.scope.requestAnimationFrame)
+  globalThis.cancelAnimationFrame = page.scope.cancelAnimationFrame
   page.readGpu = (canvas) => page.contexts.get(canvas).context.read()
 }
-export const loadGpu = (file = join(root, 'assets/folio/gpu.js')) => import(pathToFileURL(file).href)

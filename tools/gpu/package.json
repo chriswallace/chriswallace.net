@@ -5,7 +5,7 @@
   "description": "The site's graphics, built with vgpu. Not published: only assets/folio/gpu.js and woodie-gpu.js are.",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node --test test/",
+    "test": "node --test test/*.test.mjs",
     "render": "node test/render.mjs",
     "speed": "node test/speed.mjs"
   },

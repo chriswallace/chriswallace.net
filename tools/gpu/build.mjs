@@ -45,7 +45,8 @@ function pack(shaders) {
   return lines.concat(exports).join('\n')
 }
 
-const wgsl = {
+// `edit` lets a test break a shader on purpose.
+const wgsl = (edit = (text) => text) => ({
   name: 'wgsl',
   setup({ onResolve, onLoad }) {
     onResolve({ filter: /\.wgsl$/ }, ({ path, resolveDir }) => ({ path: join(resolveDir, path), namespace: 'wgsl' }))
@@ -61,12 +62,12 @@ const wgsl = {
         const resolved = await resolveShader({ entry, minify: true, validate: false })
         const fault = resolved.diagnostics.find(({ severity }) => severity === 'error')
         if (fault) throw new Error(`${entry}: ${fault.message}`)
-        shaders.push(prepareShader(resolved, entry))
+        shaders.push(prepareShader(edit(resolved.wgsl, entry), entry))
       }
       return { contents: pack(shaders), loader: 'js' }
     })
   },
-}
+})
 // The shaders that a pass runs. The others only hold what these import.
 export const entries = (folder) =>
   ['orbit', 'landing', 'marks', 'woodie']
@@ -75,8 +76,8 @@ export const entries = (folder) =>
     .filter((file) => file.endsWith('.wgsl') && readFileSync(file, 'utf8').includes('@group'))
     .sort()
 
-export async function bundle(outdir = join(here, '../../assets/folio')) {
-  const result = await build({
+export async function bundle({ outdir = join(here, '../../assets/folio'), write = true, edit } = {}) {
+  return build({
     absWorkingDir: here,
     entryPoints: { gpu: 'src/index.js', 'woodie-gpu': 'src/woodie/index.js' },
     outdir,
@@ -88,9 +89,9 @@ export async function bundle(outdir = join(here, '../../assets/folio')) {
     metafile: true,
     external: ['./woodie-gpu.js'],
     banner: { js: '/* Built from tools/gpu by build.mjs, with vgpu 0.7.1 (MIT, Vercel Labs). Edit the sources, not this file. */' },
-    plugins: [wgsl],
+    write,
+    plugins: [wgsl(edit)],
   })
-  return result
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

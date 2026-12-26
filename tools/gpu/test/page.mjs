@@ -6,7 +6,7 @@
 // every WebGPU one. `step` runs one display frame and says how long the page
 // kept the main thread for it.
 import { readFileSync, existsSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { join } from 'node:path'
 import { JSDOM } from 'jsdom'
 import { createCanvas, loadImage, Path2D } from '@napi-rs/canvas'
@@ -27,6 +27,8 @@ export async function openPage({
   html = join(root, 'index.html'),
   hash = '',
   search = '',
+  // Another build of gpu.js, for a test that breaks it.
+  graphics,
   reducedMotion = false,
   // Called with the window before the page's scripts run, to add WebGPU to it.
   before = () => {},
@@ -98,8 +100,8 @@ export async function openPage({
         return value(this)
       },
     })
-  box('clientWidth', (el) => (el.closest('#timeline') ? 560 : view.width))
-  box('clientHeight', (el) => (el.id === 'sky' ? view.sky : el.closest('#timeline') ? 55 : view.height))
+  box('clientWidth', (el) => (el.closest('#timeline') ? 560 : el.closest('.sculpture') || el.className === 'model' ? 320 : view.width))
+  box('clientHeight', (el) => (el.closest('.sculpture') || el.className === 'model' ? 550 : el.id === 'sky' ? view.sky : el.closest('#timeline') ? 55 : view.height))
   box('offsetTop', (el) => (el.id === 'sky' ? view.top : 0))
   box('offsetWidth', (el) => (el.closest('#timeline') ? 93 : view.width))
   box('offsetHeight', () => 55)
@@ -167,17 +169,22 @@ export async function openPage({
   // jsdom's own context would slow every global they read.
   const files = [...readFileSync(html, 'utf8').matchAll(/<script defer src="([^"?]+)/g)].map((m) => m[1])
   const arden = readFileSync(join(folio, 'arden.js'), 'utf8')
+  // The page asks for its graphics with import(), which `importer` answers here.
+  scope.importer = (file) => import(pathToFileURL(graphics ?? join(folio, file.split('?')[0])).href)
   const code = [arden, ...files.map((file) => {
     const path = join(folio, file.replace('assets/folio/', ''))
     return existsSync(path) ? readFileSync(path, 'utf8') : ''
-  })].join('\n;')
+  })].join('\n;').replace(/\bimport\('/g, "importer('")
   page.code = code
-  const expose = '\n;return { select, choose, run, buildTo, endIntro, beginIntro, route, highlight, upgrade }'
+  const expose = '\n;return { select, choose, run, buildTo, endIntro, beginIntro, route, highlight, upgrade, woodie: typeof woodie === "undefined" ? null : woodie, loadGraphics, get graphics() { return graphics } }'
   page.site = new Function(...Object.keys(scope), code + expose)(...Object.values(scope))
 
   // One display frame: what is due runs, then what asked for a frame.
+  page.steps = 0
+  page.log = []
   page.step = (dt = 1000 / 60) => {
     time += dt
+    page.steps++
     const start = now()
     for (const [id, timer] of [...timers].sort((a, b) => a[1].at - b[1].at)) {
       if (timer.at > time) continue
@@ -194,6 +201,15 @@ export async function openPage({
     const costs = []
     for (let t = 0; t < ms; t += dt) costs.push(page.step(dt).frame)
     return costs
+  }
+  // Turns the clock until something that also waits on real work has happened.
+  page.until = async (done, limit = 20000, dt = 33) => {
+    const start = now()
+    while (!done()) {
+      if (now() - start > limit) throw new Error('Gave up waiting for: ' + done)
+      page.step(dt)
+      await new Promise((resolve) => setTimeout(resolve, 2))
+    }
   }
   page.settle = () => new Promise((resolve) => setImmediate(resolve))
   page.go = async (to) => {

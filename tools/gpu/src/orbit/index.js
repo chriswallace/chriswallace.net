@@ -48,13 +48,11 @@ export async function createOrbitPainter(gpu, canvas) {
     label: 'orbit',
   })
   // The object alone: how light each pixel is, and how near.
-  const object = target(gpu, {
-    size: [2, 2],
-    format: 'rg32float',
-    depth: 'depth32float',
-    clearColor: [0, -20, 0, 0],
-    label: 'object',
-  })
+  const layer = (label) =>
+    target(gpu, { size: [2, 2], format: 'rg32float', depth: 'depth32float', clearColor: [0, -20, 0, 0], label })
+  const object = layer('object')
+  // In a turn, a keepsake's far faces scatter too, so its cloud is as thick as it was solid.
+  const behind = layer('behind')
   const paint = (shader, options = {}) => draw(gpu, { shader, depth: nearest, ...options })
   const spindle = paint(spindleShader, { blend: 'premultiplied', set: { scene } })
   const whole = paint(objectShader, {
@@ -62,20 +60,22 @@ export async function createOrbitPainter(gpu, canvas) {
     entry: { vertex: 'vs_whole', fragment: 'fs_whole' },
     set: { scene, drawn: object },
   })
-  const loose = paint(objectShader, {
-    entry: { vertex: 'vs_loose', fragment: 'fs_loose' },
-    set: { scene, drawn: object },
-  })
+  const [loose, looser] = [object, behind].map((drawn) =>
+    paint(objectShader, { entry: { vertex: 'vs_loose', fragment: 'fs_loose' }, set: { scene, drawn } }),
+  )
   const stars = paint(starShader, { set: { scene } })
   const dust = paint(dustShader, { blend: 'premultiplied', set: { scene } })
   const planet = paint(planetShader, { vertices: 6, set: { scene } })
   const ball = paint(ballShader, { vertices: 6, set: { scene, pose } })
-  const boxes = paint(boxShader, { vertices: 6, set: { scene, view } })
-  const cards = paint(cardShader, { vertices: 6, set: { scene, view } })
-  const head = paint(headShader, { set: { scene, pose } })
+  // A keepsake's parts come in pairs: the near faces, and the far ones for its cloud.
+  const both = (shader, options) =>
+    ['greater-equal', 'less-equal'].map((compare) => paint(shader, { ...options, depth: { compare, write: true } }))
+  const boxes = both(boxShader, { vertices: 6, set: { scene, view } })
+  const cards = both(cardShader, { vertices: 6, set: { scene, view } })
+  const head = both(headShader, { set: { scene, pose } })
   await Promise.all([
-    ...[stars, spindle, dust, whole, loose].map((item) => item.compile(screen)),
-    ...[planet, ball, boxes, cards, head].map((item) => item.compile(object)),
+    ...[stars, spindle, dust, whole, loose, looser].map((item) => item.compile(screen)),
+    ...[planet, ball, ...boxes, ...cards, ...head].map((item) => item.compile(object)),
   ])
 
   // The dust, the stars and the clouds change only when the reader shuffles them.
@@ -104,7 +104,7 @@ export async function createOrbitPainter(gpu, canvas) {
   const art = storage(gpu, ART * 4, 'read')
   const cardData = new Float32Array(MAX_CARDS * 16)
   const cardBuffer = storage(gpu, cardData.byteLength, 'read')
-  cards.set({ art, cards: cardBuffer })
+  for (const side of cards) side.set({ art, cards: cardBuffer })
   const shelf = new Map()
   let shelved = 0
   let cardCount = 0
@@ -127,7 +127,7 @@ export async function createOrbitPainter(gpu, canvas) {
   const kit = {
     place(axes, trim) {
       setView(axes)
-      if (!queue.includes(cards)) queue.push(cards)
+      if (!queue.some(([item]) => item === cards)) queue.push([cards])
       return (part, x, y, z, step = 0.25, angle = 0, flip = 1, u = part.width / 2, v = part.height / 2, sy = step) => {
         if (cardCount === MAX_CARDS) return
         const row = [x, y, z, angle, step, sy, flip, trim && part !== trim ? 1 : 0, u, v, part.width, part.height, shelve(part), 0, 0, 0]
@@ -141,7 +141,7 @@ export async function createOrbitPainter(gpu, canvas) {
         kits.set(parts, (model = { buffer: store(new Float32Array(data)), count: parts.length * 3 }))
       }
       setView(axes)
-      boxes.set({ boxes: model.buffer })
+      for (const side of boxes) side.set({ boxes: model.buffer })
       queue.push([boxes, { instances: model.count }])
     },
     ball(yaw, pitch, lookup, stitches) {
@@ -152,14 +152,15 @@ export async function createOrbitPainter(gpu, canvas) {
         ball.set({ nearest: store(lookup), stitches: store(seam) })
       }
       pose.set({ yaw: [Math.cos(yaw), Math.sin(yaw)], pitch: [pitch, Math.sqrt(1 - pitch * pitch)] })
-      queue.push(ball)
+      queue.push([[ball]])
     },
     head(yaw, pitch, vertices, faces, texture) {
       if (!headFaces) {
         headFaces = faces.length
         const even = new Uint16Array(faces.length + (faces.length & 1))
         even.set(faces)
-        head.set({ vertices: store(vertices), faces: store(even), grain: store(texture) })
+        const mesh = { vertices: store(vertices), faces: store(even), grain: store(texture) }
+        for (const side of head) side.set(mesh)
       }
       pose.set({ yaw: [Math.cos(yaw), Math.sin(yaw)], pitch: [pitch, Math.sqrt(1 - pitch * pitch)] })
       queue.push([head, { vertices: headFaces }])
@@ -173,8 +174,13 @@ export async function createOrbitPainter(gpu, canvas) {
     height = h
     screen.resize([w, h])
     object.resize([w, h])
+    behind.resize([w, h])
   }
-  const encode = (pass, item) => (Array.isArray(item) ? pass.draw(...item) : pass.draw(item))
+  const encode = (pass, side) => {
+    for (const [sides, options] of queue) {
+      pass.draw(sides[side], sides === cards ? { instances: cardCount } : options)
+    }
+  }
 
   // `state` is one frame of `orbit.js`; `build` fills the kit with the keepsake.
   function render(state, keepsake) {
@@ -194,20 +200,21 @@ export async function createOrbitPainter(gpu, canvas) {
     queue = []
     cardCount = 0
     if (keepsake) keepsake(kit)
-    else queue.push(planet)
+    else queue.push([[planet]])
     if (cardCount) cardBuffer.write(cardData.subarray(0, cardCount * 16))
     const { r, spread, ringFade } = values
     const side = 2 * Math.ceil(r * 1.7) + 1
+    const deep = spread && queue.length > 0 && queue.every(([sides]) => sides.length > 1)
     frame(gpu, (f) => {
       if (queue.length) {
-        f.pass({ target: object, clearDepth: 0 }, (pass) => {
-          for (const item of queue) encode(pass, item === cards ? [cards, { instances: cardCount }] : item)
-        })
+        f.pass({ target: object, clearDepth: 0 }, (pass) => encode(pass, 0))
+        if (deep) f.pass({ target: behind, clearDepth: 1 }, (pass) => encode(pass, 1))
       }
       f.pass({ target: screen, clearDepth: 0 }, (pass) => {
         pass.draw(stars, { instances: counts.stars })
         if (ringFade) pass.draw(spindle, { instances: 192 * (Math.ceil(r * 0.32) + 1) })
         if (queue.length) {
+          if (deep) pass.draw(looser, { instances: side * side })
           if (spread) pass.draw(loose, { instances: side * side })
           else pass.draw(whole)
         }

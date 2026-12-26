@@ -121,6 +121,85 @@ const { run, select, choose, highlight, prepare: prepareOrbit, count, buildTo, a
 // Build the planet and its dust while the reader is still on the landing screen,
 // so the hand-off from the last engraving has no long frame in it.
 idle(prepareOrbit, 3000)
+
+// Everything that moves starts out drawn in 2D, so the first screen waits for nothing.
+// Where the browser has WebGPU, `gpu.js` (vgpu and the shaders, built from tools/gpu)
+// loads once the page is idle, and takes each drawing over with the same picture.
+// Without WebGPU, with data saving on, or if the GPU goes away, the 2D drawing stays.
+let graphics = null
+async function loadGraphics() {
+  if (!navigator.gpu || navigator.connection?.saveData || location.protocol === 'file:') return
+  const { open } = await import('./gpu.js?v=1')
+  const gpu = await open()
+  if (!gpu) return
+  const opening = window.openingPlate
+  const handed = []
+  let lost = false
+  gpu.lost.then(() => {
+    lost = true
+    graphics = null
+    for (const giveBack of handed) giveBack()
+  })
+  // A second canvas on the first one's place, because a canvas can't change its kind.
+  const cover = (canvas) => {
+    const sheet = document.createElement('canvas')
+    sheet.className = 'gpu'
+    sheet.setAttribute('aria-hidden', 'true')
+    if (canvas.id) sheet.id = canvas.id + '-gpu'
+    return sheet
+  }
+  const take = (canvas, sheet, painter, upgrade, covered = [canvas]) => {
+    if (lost) return
+    canvas.after(sheet)
+    upgrade(painter)
+    for (const item of covered) item.hidden = true
+    handed.push(() => {
+      sheet.remove()
+      for (const item of covered) item.hidden = false
+      upgrade(null)
+    })
+  }
+  const calm = async () => {
+    // Leave a flight that has begun, and the print's first fade, as they are.
+    const ink = $('#ink')
+    await Promise.allSettled((ink.getAnimations?.() ?? []).map((animation) => animation.finished))
+    while (opening.busy) await new Promise((done) => setTimeout(done, 250))
+  }
+  const jobs = {
+    async orbit() {
+      const canvas = $('#orbit')
+      const sheet = cover(canvas)
+      const painter = await gpu.orbit(sheet)
+      await calm()
+      // This canvas still takes the pointer and the keys, so it isn't hidden.
+      take(canvas, sheet, painter, upgrade, [])
+    },
+    async opening() {
+      if (!opening.wanted) return
+      await $('#plate').decode()
+      const sheet = cover($('#ink'))
+      const painter = await gpu.landing(sheet, opening.parts())
+      await calm()
+      take($('#ink'), sheet, painter, opening.upgrade, [$('#ink'), $('#dividers')])
+    },
+    async prints() {
+      for (const print of window.prints) {
+        const { canvas, color, most } = print
+        const sheet = cover(canvas)
+        const painter = await gpu.print(sheet, { width: canvas.width, height: canvas.height, color, most })
+        take(canvas, sheet, painter, print.upgrade)
+      }
+    },
+  }
+  graphics = gpu
+  // What is on the screen now goes first.
+  const order = machine.hidden ? ['orbit', 'opening', 'prints'] : ['opening', 'orbit', 'prints']
+  for (const job of order) await jobs[job]().catch(() => {})
+}
+const ready = () => idle(() => loadGraphics().catch(() => {}), 3000)
+if (document.readyState === 'complete') ready()
+else window.addEventListener('load', ready, { once: true })
+
 let hoveredMoment = -1
 let focusedMoment = -1
 moments.forEach((button, i) => {

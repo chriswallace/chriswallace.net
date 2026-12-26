@@ -149,7 +149,7 @@ body {
 #terminal.approaching {
   background: var(--ground, #1f2120);
 }
-#terminal.approaching #orbit {
+#terminal.approaching :is(#orbit, #orbit-gpu) {
   opacity: 0;
 }
 #terminal.approaching :is(header, footer, .work-pair) {
@@ -162,6 +162,7 @@ body {
   animation: develop-print 600ms var(--enter) backwards;
 }
 #ink,
+#ink-gpu,
 #dividers {
   position: absolute;
   inset: 0;
@@ -474,6 +475,16 @@ header a {
   touch-action: none;
   image-rendering: pixelated;
   outline-offset: -4px;
+}
+/* The same picture, drawn by the GPU. #orbit stays under it for the pointer and the keys. */
+#orbit-gpu {
+  position: absolute;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  image-rendering: pixelated;
+  pointer-events: none;
 }
 #orbit:active {
   cursor: grabbing;
@@ -1031,10 +1042,10 @@ footer > * {
   opacity: 1;
   transition: opacity 280ms;
 }
-#terminal :is(header, #orbit, #story, #timeline, .work-pair) {
+#terminal :is(header, #orbit, #orbit-gpu, #story, #timeline, .work-pair) {
   transition: filter 320ms;
 }
-#terminal:has(dialog[open]:not(.closing)) :is(header, #orbit, #story, #timeline, .work-pair) {
+#terminal:has(dialog[open]:not(.closing)) :is(header, #orbit, #orbit-gpu, #story, #timeline, .work-pair) {
   filter: blur(19px) saturate(122%);
 }
 #inspector[open] :is(#titlebar, #close) {
@@ -1551,7 +1562,7 @@ footer > * {
     --tint: color-mix(in srgb, rgb(var(--orbit-ink)) 90%, rgb(var(--orbit-glow)));
     --blur: 0px;
   }
-  #terminal:has(dialog[open]:not(.closing)) :is(header, #orbit, #story, #timeline, .work-pair) {
+  #terminal:has(dialog[open]:not(.closing)) :is(header, #orbit, #orbit-gpu, #story, #timeline, .work-pair) {
     filter: none;
   }
   #inspector::before,

@@ -65,21 +65,36 @@ const woodie = (() => {
     }
   }
   async function load() {
+    const models = {
+      model: 'assets/models/woodie-1188.glb',
+      idle: 'assets/models/woodie-idle.glb',
+      walk: 'assets/models/woodie-walk.glb',
+    }
+    const place = (surface, model) => {
+      surface.setAttribute('aria-hidden', 'true')
+      surface.className = 'model'
+      canvas.replaceWith(surface)
+      return model
+    }
+    // vgpu is already on the page where there is WebGPU, and saves loading three.js.
+    if (graphics) {
+      try {
+        const surface = document.createElement('canvas')
+        const model = await graphics.woodie(surface, models)
+        await model.ready
+        return place(surface, model)
+      } catch {
+        // WebGL can still show it.
+      }
+    }
     if (location.protocol !== 'file:' && window.WebGLRenderingContext) {
       try {
         const { mount } = await import('../js/woodie-viewer.min.js')
         // Load offscreen so a failed WebGL context can be replaced by a 2D one.
         const surface = document.createElement('canvas')
-        const model = mount(surface, {
-          model: 'assets/models/woodie-1188.glb',
-          idle: 'assets/models/woodie-idle.glb',
-          walk: 'assets/models/woodie-walk.glb',
-        })
+        const model = mount(surface, models)
         await model.ready
-        surface.setAttribute('aria-hidden', 'true')
-        surface.className = 'model'
-        canvas.replaceWith(surface)
-        return model
+        return place(surface, model)
       } catch {
         // A browser with WebGL disabled can still show every angle.
       }
