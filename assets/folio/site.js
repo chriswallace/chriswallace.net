@@ -341,11 +341,8 @@ const projects = {
       }),
       piece('Web app', 'assets/video/homebase/web-app.mp4', 'web-app', {
         poster: gallery + 'web-app.webp',
-        upright: {
-          src: 'assets/video/homebase/ask-upright.mp4',
-          poster: gallery + 'ask-phone.webp',
-          ratio: 1104 / 1286,
-        },
+        // The same wide film in a smaller file. A crop would lose too much of the app.
+        upright: { src: 'assets/video/homebase/web-app-phone.mp4' },
       }),
       piece('Answer from timecards', work + 'homebase/assistant-answer.webp', 'answer', {
         ratio: 1920 / 1290,
