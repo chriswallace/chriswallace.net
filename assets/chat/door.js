@@ -141,6 +141,7 @@ export function door(q, { calm, say = {}, done }) {
   let H = 0
   let T = 0
   let R = 1
+  let room = [0, 0]
   const size = () => {
     if (W === q.clientWidth && H === q.clientHeight) return
     W = q.clientWidth
@@ -149,11 +150,11 @@ export function door(q, { calm, say = {}, done }) {
     R = Math.min(2, devicePixelRatio || 1)
     pane.width = Math.round(W * R)
     pane.height = Math.round(H * R)
-    dust = pane.width && pane.height ? speckle() : null
+    dust ||= speckle()
     const wide = Math.round(W * (1 + SIDE * 2))
     const tall = Math.round(T + W * (OVER + UNDER))
-    out.width = wide * R
-    out.height = tall * R
+    room = [wide * R, tall * R]
+    out.width = out.height = 0
     Object.assign(out.style, { width: `${wide}px`, height: `${tall}px`, left: `${Math.round((W - wide) / 2)}px`, top: `${-Math.round(W * OVER)}px` })
   }
 
@@ -207,8 +208,7 @@ export function door(q, { calm, say = {}, done }) {
   /** The grain of the frost, for the whole card. */
   function speckle() {
     const g = make('canvas', '')
-    g.width = pane.width
-    g.height = pane.height
+    g.width = g.height = 192
     const c = g.getContext('2d')
     const i = c.createImageData(g.width, g.height)
     for (let n = 0; n < i.data.length; n += 4) {
@@ -217,7 +217,7 @@ export function door(q, { calm, say = {}, done }) {
       i.data[n + 3] = Math.abs(v - 0.5) * 44
     }
     c.putImageData(i, 0, 0)
-    return g
+    return pc.createPattern(g, 'repeat')
   }
   let dust = null
   /** The frost: thin at the top, almost solid under the words and the buttons. */
@@ -227,7 +227,11 @@ export function door(q, { calm, say = {}, done }) {
     if (!on) return
     pc.save()
     pc.globalAlpha = on
-    if (dust) pc.drawImage(dust, 0, 0)
+    if (dust) {
+      pc.setTransform(1, 0, 0, 1, 0, 0)
+      pc.fillStyle = dust
+      pc.fillRect(0, 0, pane.width, pane.height)
+    }
     pc.setTransform(R, 0, 0, R, 0, 0)
     const g = pc.createLinearGradient(0, 0, 0, H)
     for (const [at, o] of [[0, 0.34], [0.44, 0.36], [0.63, 0.84], [0.78, 0.95], [1, 0.95]]) g.addColorStop(at, `rgba(252, 249, 240, ${o})`)
@@ -468,10 +472,12 @@ export function door(q, { calm, say = {}, done }) {
     shake(1.7)
   }
   function through() {
+    if (mode !== 'hide') return void (out.width && (out.width = out.height = 0))
+    if (!out.width) [out.width, out.height] = room
     const c = out.getContext('2d')
     c.setTransform(1, 0, 0, 1, 0, 0)
     c.clearRect(0, 0, out.width, out.height)
-    if (mode !== 'hide' || t < TEAR || !sheet.complete) return
+    if (t < TEAR || !sheet.complete) return
     const n = t - TEAR
     const u = Math.min(W, T / 0.96)
     const k = (u * 1.294) / FILM

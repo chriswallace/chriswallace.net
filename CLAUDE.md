@@ -8,7 +8,7 @@ Personal site for Chris Wallace (designer and founder, now building Homebase Ass
 
 ## The current page: the chat (December 30, 2026)
 
-`index.html` is a plain chat, like iMessage, on cream paper. Chris tells his life story in short messages, and his films, pictures, products and posters come as messages too. The reader presses a question to go on, or Fast mode to skip to the end. Everything it loads is in `assets/chat/`: `chat.css`, `chat.js`, `door.js` (the Hide or Run card), `sounds.js`, `fonts/` and `media/`. It has no build step. The sections below describe earlier pages and are kept for their history. Their files are still in the repository, but the page does not load them.
+`index.html` is a plain chat, like iMessage, on cream paper. Chris tells his life story in short messages, and his films, pictures, products and posters come as messages too. The reader sends a question from the message box to go on. The menu on his avatar has Skip to end and Start again. Everything it loads is in `assets/chat/`: `chat.css`, `chat.js`, `door.js` (the Hide or Run card), `sounds.js`, `fonts/` and `media/`. It has no build step. The sections below describe earlier pages and are kept for their history. Their files are still in the repository, but the page does not load them.
 
 - **The words are Chris's.** They are all in `index.html`. Change them only when he asks. Keep the plain words, with no slogans.
 - Each `<section>` is a chapter, and its `data-ask` is the question that leads to the next one. `data-note` and `data-emoji` on a message are what shows while it types. An emoji needs its two files in `media/emoji/` (Noto Emoji Animation, CC BY 4.0).
@@ -16,6 +16,7 @@ Personal site for Chris Wallace (designer and founder, now building Homebase Ass
 - What he settled: no 3D scenes, no fullscreen scenes, no bubbles around media, text on the left, the same line breaks when a message gets smaller, and no counts on the Hide or Run card, because there is nothing that counts real picks.
 - Without the script, or if it fails, the whole story shows. With reduced motion, films wait and stills show.
 - Bump the `?v=` of a changed file, in `index.html` and in the `import()` lines of `chat.js`: GitHub Pages caches files for ten minutes.
+- For speed, the first typing row ("pouring the coffee…") is in `index.html` with its own styles, and `chat.css` loads after it. If you change how that row looks, change both. Pictures and film posters (`loading="lazy"`, `data-poster`) load one chapter ahead, in `prime()` in `chat.js`.
 
 ## An earlier page: the orbit portfolio (December 20, 2026)
 

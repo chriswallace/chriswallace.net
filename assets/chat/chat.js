@@ -9,6 +9,7 @@ const main = $('main') // what scrolls: the page itself never does
 const chat = $('#chat')
 const sections = $$('main section')
 const EASE = 'cubic-bezier(0.23, 1, 0.32, 1)'
+const GLIDE = 'cubic-bezier(0.32, 0.06, 0.12, 1)'
 const TAIL = 12 // the height of a bubble's tail
 
 if (matchMedia('(hover: hover)').matches) $$('.tap').forEach((t, i) => (t.textContent = 'click'))
@@ -16,8 +17,8 @@ if (matchMedia('(hover: hover)').matches) $$('.tap').forEach((t, i) => (t.textCo
 // ---- The bubbles -------------------------------------------------------------
 const all = $$('.msg')
 const face = (c) => `assets/chat/media/emoji/${c}${calm() ? '-still' : ''}.webp`
-const typing = Object.assign(document.createElement('div'), { id: 'typing', className: 'msg in', innerHTML: '<i></i><i></i><i></i><img width="104" height="104" alt=""><span></span>' })
-typing.setAttribute('aria-hidden', 'true')
+const typing = $('#typing')
+let boot = true // it is on the screen since the page opened
 
 const bar = $('#bar')
 const send = $('#ask')
@@ -43,25 +44,50 @@ function measure() {
 
 /** Balance the lines of a message, and make its bubble no wider than they are. It is measured at
     its large size and the width is kept in ems, so the lines never change when it shrinks. */
-function hug(m) {
-  if (!m.matches('p') || !m.offsetWidth) return
-  const small = !m.classList.contains('new') && !m.matches('.you')
-  if (small) m.classList.add('new')
-  m.style.width = ''
-  const size = parseFloat(getComputedStyle(m).fontSize)
-  const tall = m.offsetHeight
-  if (tall > size * 3) {
-    let low = size * 5
-    let high = m.offsetWidth
-    while (high - low > 1) {
-      const mid = (low + high) / 2
-      m.style.width = `${mid}px`
-      if (m.offsetHeight > tall || m.scrollWidth > m.clientWidth) low = mid
-      else high = mid
-    }
-    m.style.width = `${((Math.ceil(high) + 2) / size).toFixed(3)}em`
+const even = CSS.supports('text-wrap', 'balance')
+const reach = document.createRange()
+function hug(...list) {
+  const all = list.filter((m) => m.matches('p') && m.offsetWidth).map((m) => ({ m, small: !m.classList.contains('new') && !m.matches('.you') }))
+  for (const { m, small } of all) {
+    if (small) m.classList.add('new')
+    m.style.width = ''
+    if (even) m.style.textWrap = 'balance'
   }
-  if (small) m.classList.remove('new')
+  for (const o of all) {
+    const { m } = o
+    const css = getComputedStyle(m)
+    o.size = parseFloat(css.fontSize)
+    o.tall = m.offsetHeight
+    if (o.tall <= o.size * 3) continue // one line
+    if (!even || o.tall > o.size * 9) {
+      o.slow = true
+      continue
+    }
+    let [l, r] = [Infinity, -Infinity]
+    for (const n of m.childNodes) {
+      if (n.nodeType === 1 && n.matches('.sent, .react, .puff')) continue
+      reach.selectNodeContents(n)
+      for (const b of reach.getClientRects()) if (b.width) (l = Math.min(l, b.left)), (r = Math.max(r, b.right))
+    }
+    o.wide = (r - l) / (m.getBoundingClientRect().width / m.offsetWidth || 1) + parseFloat(css.paddingLeft) + parseFloat(css.paddingRight)
+  }
+  for (const { m, small, size, tall, wide, slow } of all) {
+    m.style.textWrap = ''
+    let high = wide
+    if (slow || high) {
+      let low = slow ? size * 5 : high * 0.88 // a little closer than the browser's own balance
+      if (slow) high = m.offsetWidth
+      else m.style.width = `${high}px`
+      while (high - low > 1) {
+        const mid = (low + high) / 2
+        m.style.width = `${mid}px`
+        if (m.offsetHeight > tall || m.scrollWidth > m.clientWidth) low = mid
+        else high = mid
+      }
+    }
+    if (high) m.style.width = `${((Math.ceil(high) + 2) / size).toFixed(3)}em`
+    if (small) m.classList.remove('new')
+  }
 }
 
 /** Where a message stands on the page, with no regard to how it is turned. */
@@ -84,7 +110,7 @@ function center(m, quick = false, back = false) {
   main.scrollTop = Math.max(0, Math.round(main.scrollTop + (tall ? r.top - from - (back ? CEIL : 16) : r.bottom - from - main.clientHeight + FLOOR)))
   aim = main.scrollTop
   const move = before - chat.getBoundingClientRect().top
-  if (!quick && !calm() && Math.abs(move) > 1) glide = chat.animate([{ transform: `translateY(${move}px)` }, { transform: 'none' }], { duration: 620, easing: EASE })
+  if (!quick && !calm() && Math.abs(move) > 1) glide = chat.animate([{ transform: `translateY(${move}px)` }, { transform: 'none' }], { duration: 560, easing: GLIDE })
   clearTimeout(look)
   look = setTimeout(check, 900)
 }
@@ -131,12 +157,12 @@ function light(m) {
 
 /** Dust goes out from under a page that lands. */
 function dust(m, el) {
-  const [w, h] = [el.offsetWidth, el.offsetHeight]
+  const [w, h, x, y] = [el.offsetWidth, el.offsetHeight, el.offsetLeft, el.offsetTop]
   for (let i = 0; i < 18; i++) {
     const a = (i / 18) * Math.PI * 2 + (i % 3) * 0.1
     const d = Object.assign(document.createElement('span'), { className: 'dust' })
     const size = 7 + ((i * 5) % 11)
-    Object.assign(d.style, { width: `${size}px`, height: `${size}px`, left: `${el.offsetLeft + w / 2 + Math.cos(a) * w * 0.5 - size / 2}px`, top: `${el.offsetTop + h / 2 + Math.sin(a) * h * 0.5 - size / 2}px` })
+    Object.assign(d.style, { width: `${size}px`, height: `${size}px`, left: `${x + w / 2 + Math.cos(a) * w * 0.5 - size / 2}px`, top: `${y + h / 2 + Math.sin(a) * h * 0.5 - size / 2}px` })
     m.append(d)
     const far = 26 + ((i * 7) % 22)
     d.animate([{ opacity: 0.95, transform: 'scale(0.5)' }, { opacity: 0, transform: `translate(${Math.cos(a) * far}px, ${Math.sin(a) * far}px) scale(1.5)` }], { duration: 420 + ((i * 53) % 240), easing: 'cubic-bezier(0.1, 0.7, 0.3, 1)', fill: 'forwards' }).onfinish = () => d.remove()
@@ -149,9 +175,10 @@ const STARS = [
   [0.98, 0.9, 40, 210, 1], [0.84, 1.05, 19, 380, -1], [0.07, 1.01, 28, 330, -1], [-0.02, 0.84, 16, 520, 1],
 ]
 function shine(m, el, from) {
+  const [L, U, W, H] = [el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight]
   for (const [x, y, size, delay, way] of STARS) {
     const s = Object.assign(document.createElement('span'), { className: 'star', innerHTML: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 0c1.300 9.800 4.800 14.200 16 16-11.200 1.800-14.700 6.200-16 16-1.300-9.800-4.800-14.200-16-16C11.200 14.200 14.700 9.800 16 0z" fill="currentColor"/><path d="M16 8c.7 4.600 2.500 7.200 8 8-5.500.8-7.300 3.400-8 8-.7-4.600-2.500-7.200-8-8 5.500-.8 7.300-3.400 8-8z" fill="#fff3c4"/></svg>' })
-    Object.assign(s.style, { width: `${size}px`, left: `${el.offsetLeft + x * el.offsetWidth - size / 2}px`, top: `${el.offsetTop + y * el.offsetHeight - size / 2}px`, opacity: 0 })
+    Object.assign(s.style, { width: `${size}px`, left: `${L + x * W - size / 2}px`, top: `${U + y * H - size / 2}px`, opacity: 0 })
     m.append(s)
     const t = (k, r) => `scale(${k}) rotate(${r * way}deg)`
     s.animate(
@@ -222,7 +249,7 @@ function open(m) {
     setTimeout(() => {
       if (!m.classList.contains('in') || calm()) return
       hear.stamp?.()
-      chat.animate([{ transform: 'none' }, { transform: 'translateY(7px)' }, { transform: 'translateY(-4px)' }, { transform: 'translateY(2px)' }, { transform: 'none' }], { duration: 260 })
+      chat.animate([{ transform: 'none' }, { transform: 'translateY(7px)' }, { transform: 'translateY(-4px)' }, { transform: 'translateY(2px)' }, { transform: 'none' }], { duration: 260, composite: 'add' })
       dust(m, now)
       shine(m, now, 90)
     }, HIT)
@@ -311,7 +338,7 @@ function open(m) {
 const waiting = (s) => $$('.msg:not(.in):not(.you)', s)
 function bring(list) {
   list.forEach((m) => m.classList.add('in'))
-  list.forEach(hug)
+  hug(...list)
 }
 
 // ---- The chat ------------------------------------------------------------------
@@ -342,9 +369,39 @@ const rest = (ms, id) =>
     beat()
   })
 
-/** Get the emoji of these chapters before they are needed. */
-function ready(...list) {
-  for (const s of list) for (const m of s ? $$('[data-emoji]', s) : []) for (const c of m.dataset.emoji.split('|')) new Image().src = face(c)
+/** Get the pictures of a chapter a little before it comes. */
+const primed = new Set()
+const needs = [] // what else a chapter has to load: [its section, how]
+function prime(s, soon = false) {
+  if (!s || primed.has(s)) return
+  primed.add(s)
+  for (const i of $$('img', s)) {
+    if (soon) i.fetchPriority = 'low'
+    i.loading = 'eager'
+  }
+  for (const v of $$('video[data-poster]', s)) if (calm() || !v.closest('.deck')) v.poster = v.dataset.poster
+  for (const m of $$('[data-emoji]', s)) for (const c of m.dataset.emoji.split('|')) fetchFace(c)
+  for (const [x, f] of needs) if (x === s) f()
+}
+/** An emoji stands still until its moving picture is here. */
+const moving = new Map()
+function fetchFace(c) {
+  if (calm() || moving.has(c)) return
+  const i = Object.assign(new Image(), { src: `assets/chat/media/emoji/${c}.webp` })
+  moving.set(c, false)
+  i.decode().then(() => moving.set(c, i), () => moving.delete(c))
+}
+function show(img, c) {
+  img.dataset.c = c
+  if (calm() || moving.get(c)) return void (img.src = face(c))
+  if (!boot) img.src = `assets/chat/media/emoji/${c}-still.webp`
+  const i = Object.assign(new Image(), { src: `assets/chat/media/emoji/${c}.webp` })
+  i.decode().then(() => img.dataset.c === c && !calm() && (moving.set(c, i), (img.src = i.src)), () => {})
+}
+/** The pictures of a message are here, or it has waited long enough. */
+const seen = (m, ms = 1800) => {
+  const all = [...$$('img:not(.veil)', m), ...$$('video[poster]', m).map((v) => Object.assign(new Image(), { src: v.poster }))]
+  return all.length ? Promise.race([Promise.all(all.map((i) => i.decode().catch(() => {}))), new Promise((r) => setTimeout(r, ms))]) : null
 }
 function pop(el) {
   if (!calm()) el.animate([{ transform: 'scale(0.4) rotate(-30deg)' }, { transform: 'scale(1.2) rotate(6deg)', offset: 0.6 }, { transform: 'none' }], { duration: 380, easing: 'ease-out' })
@@ -363,11 +420,11 @@ async function play(n) {
   offer(false)
   over(false)
   s.classList.add('here')
-  ready(s, sections[n + 1])
-  for (const d of [s, sections[n + 1]].flatMap((x) => (x ? $$('.deck', x) : []))) {
-    unpack(d)
-    if (!calm()) $('video', d).preload = 'auto'
-  }
+  prime(s)
+  const load = () => !calm() && $$('.deck', s).forEach((d) => ($('video', d).preload = 'auto'))
+  // the next chapter, when this one has what it needs
+  const next = () => (load(), setTimeout(() => prime(sections[n + 1], true), 250))
+  n ? next() : seen(photo, 6000).then(next)
   for (const v of $$('.skit video', s)) calm() ? (v.poster = 'assets/chat/media/boardroom2-still.webp') : (v.preload = 'auto')
   const brisk = s.id === 'hello' // the first words come soon after the photo
   for (const m of waiting(s)) {
@@ -377,35 +434,37 @@ async function play(n) {
       const notes = (m.dataset.note || '').split('|').filter(Boolean)
       const faces = (m.dataset.emoji || '').split('|')
       $('span', typing).textContent = notes[0] || ''
-      if (notes.length) $('img', typing).src = face(faces[0])
+      if (notes.length) show($('img', typing), faces[0])
       typing.classList.toggle('noted', notes.length > 0)
-      s.insertBefore(typing, m)
+      if (typing.nextElementSibling !== m) s.insertBefore(typing, m)
       newest = typing
       const less = grow(typing)
       if (follow) {
         light(typing)
         center(typing)
       }
-      if (!calm()) typing.animate([{ opacity: 0, transform: `translateY(${16 + less}px)` }, { opacity: 1, offset: 0.4 }, { opacity: 1, transform: 'none' }], { duration: 620, easing: EASE })
+      if (!calm() && !boot) typing.animate([{ opacity: 0, transform: `translateY(${16 + less}px)` }, { opacity: 1, offset: 0.4 }, { opacity: 1, transform: 'none' }], { duration: 620, easing: EASE })
       const quick = hurried
       hurried = false
       if (notes.length && !quick) {
         for (let k = 0; k < notes.length && !hurried; k++) {
           const t = $('span', typing)
           t.textContent = notes[k]
-          if (k) $('img', typing).src = face(faces[k])
+          if (k) show($('img', typing), faces[k])
           if (m.matches('.modem')) k ? hear.shake?.() : hear.dial?.()
-          pop($('img', typing))
+          if (!boot) pop($('img', typing))
           if (k && !calm()) t.animate([{ opacity: 0, transform: 'translateY(9px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: EASE })
-          await rest(+m.dataset.wait || (m.matches('.modem') ? 1250 : 950), id)
+          await rest(boot ? Math.max(200, 1500 - performance.now()) : +m.dataset.wait || (m.matches('.modem') ? 1250 : 950), id)
           if (id !== run) return
         }
       } else await rest(quick ? 280 : brisk ? 650 : words ? Math.min(850, 380 + size * 7) : 700, id)
       hurried = false
       if (id !== run) return
     }
-    if (m.matches('.deck')) {
-      await unpack(m)
+    boot = false
+    const wait = m.matches('.deck') ? unpack(m) : words ? null : seen(m, m === photo ? 6000 : 1800)
+    if (wait) {
+      await wait
       if (id !== run) return
     }
     typing.remove()
@@ -443,7 +502,7 @@ async function play(n) {
 
 /** At the end of the chat, the button starts it again. */
 const redo = $('#again')
-const speed = $('#fast')
+const speed = $('#skip')
 function over(on) {
   if (on === !redo.hidden) return
   redo.hidden = !on
@@ -456,12 +515,33 @@ redo.addEventListener('click', () => {
   main.focus({ preventScroll: true })
 })
 
-/** When there is no room for all of the Fast mode button next to the question, only its bolt stays. */
-function room() {
-  speed.classList.remove('small')
-  speed.classList.toggle('small', !send.hidden && send.getBoundingClientRect().left < speed.getBoundingClientRect().right + 8)
+/** His avatar opens a small menu: skip to the end, or go back to the start. */
+const menu = $('#menu')
+function list(on) {
+  if (on === !menu.hidden) return
+  hold = on ? performance.now() + 9000 : 0 // the chat waits meanwhile
+  avatar.setAttribute('aria-expanded', on)
+  if (on) {
+    menu.hidden = false
+    if (!calm()) menu.animate([{ opacity: 0, transform: 'translateX(-50%) translateY(-10px) scale(0.6)' }, { opacity: 1, offset: 0.4 }, { opacity: 1, transform: 'translateX(-50%)' }], { duration: 300, easing: 'cubic-bezier(0.3, 1.35, 0.5, 1)' })
+    $('button:not([hidden])', menu).focus({ preventScroll: true })
+    return
+  }
+  const had = menu.contains(document.activeElement)
+  if (had) avatar.focus({ preventScroll: true })
+  if (calm()) return void (menu.hidden = true)
+  menu.animate([{ opacity: 1, transform: 'translateX(-50%)' }, { opacity: 0, transform: 'translateX(-50%) scale(0.85)' }], { duration: 120, easing: 'ease-out' }).onfinish = () => (menu.hidden = true)
 }
-addEventListener('resize', room)
+document.addEventListener('pointerdown', (e) => !menu.hidden && !e.target.closest('#menu, .avatar') && list(false))
+menu.addEventListener('keydown', (e) => {
+  const all = $$('button:not([hidden])', menu)
+  const to = { ArrowDown: 1, ArrowUp: -1 }[e.key]
+  if (e.key === 'Escape') list(false)
+  else if (to) all[(all.indexOf(document.activeElement) + to + all.length) % all.length].focus()
+  else return
+  e.preventDefault()
+  e.stopPropagation()
+})
 
 /** His photo leaves the chat and becomes the avatar at the top: a circle closes on his face, and the face flies up. */
 const photo = $('.card.me')
@@ -477,6 +557,7 @@ function seat(on, still = false) {
     taken = false
     photo.classList.remove('gone')
     avatar.hidden = true
+    menu.hidden = true
     return
   }
   const pic = $('img', photo)
@@ -496,7 +577,7 @@ function seat(on, still = false) {
     const y = tops[i] - (m.getBoundingClientRect().top - moved)
     m.animate([{ transform: `translateY(${y}px)` }, { transform: 'none' }], { duration: 860, delay: 40 + i * 30, easing: LEAVE, fill: 'backwards' })
   })
-  const b = $('img', avatar).getBoundingClientRect()
+  const b = $('.mug', avatar).getBoundingClientRect()
   const [w, t] = [a.width, a.height]
   const [cx, cy, r] = [w * FACE.x, t * FACE.y, (w * FACE.d) / 2]
   const fly = Object.assign(document.createElement('div'), { className: 'fly mask' })
@@ -545,7 +626,8 @@ addEventListener('resize', () => (flight?.(), brawl?.()))
 /** A Woodie wants his place. It shakes in the chat, jumps up, and pushes him out of the circle. */
 const WOODS = sections.findIndex((s) => s.id === 'woodies')
 let taken = false // the Woodie has won
-const grand = ['chris-face-large', 'woodie-1243-head'].map((n) => Object.assign(new Image(), { src: `assets/chat/media/${n}.webp` })) // for the push, when the circle is large
+const grand = ['chris-face-large', 'woodie-1243-head'].map(() => new Image()) // for the push, when the circle is large
+needs.push([sections[WOODS], () => ['chris-face-large', 'woodie-1243-head'].forEach((n, i) => (grand[i].src = `assets/chat/media/${n}.webp`, i && ($('.bark', avatar).loading = 'eager')))])
 const sharp = (i, small) => (grand[i].complete && grand[i].naturalWidth ? grand[i] : small)
 let brawl = null
 function takeover(m) {
@@ -654,14 +736,89 @@ function wear(on) {
   if (!calm() && !avatar.hidden && !flight) $('.ring', avatar).animate([{ transform: 'scale(0.72)' }, { transform: 'scale(1.1)', offset: 0.55 }, { transform: 'none' }], { duration: 320, easing: 'ease-out' })
 }
 
-/** The next question, on a button at the end of the chat. */
+/** The next question, in a message box at the end of the chat. It types itself in, then the send button lights up. */
+const words = $('span', send)
+let keys = 0
+let hint = 0
 function offer(on) {
-  if (on) $('span', send).textContent = sections[at].dataset.ask
+  if (on) {
+    words.textContent = sections[at].dataset.ask
+    send.setAttribute('aria-label', 'Send: ' + sections[at].dataset.ask)
+  }
   if (on === !send.hidden) return
+  clearTimeout(keys)
+  clearTimeout(hint)
+  send.classList.remove('point')
+  if (!on && !calm()) empty()
   send.hidden = !on
   document.body.classList.toggle('asking', on)
-  room()
-  if (on && !calm()) send.animate([{ opacity: 0, transform: 'translateY(26px) scale(0.92)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(0.3, 1.5, 0.5, 1)' })
+  if (!on) return
+  const text = words.textContent
+  const done = Object.assign(document.createElement('b'), { textContent: '' })
+  const left = Object.assign(document.createElement('i'), { textContent: text }) // it holds the place, so nothing moves
+  words.replaceChildren(done, document.createElement('u'), left)
+  const put = (n) => {
+    done.textContent = text.slice(0, n)
+    left.textContent = text.slice(n)
+    send.classList.toggle('full', n === text.length)
+    if (n === text.length) hint = setTimeout(() => send.classList.add('point'), 240) // rings go out from the button until it is pressed
+    if (n < text.length) keys = setTimeout(put, text[n] === ' ' ? 62 : 24 + ((n * 37) % 23), n + 1)
+  }
+  if (calm()) return put(text.length)
+  put(0)
+  clearTimeout(keys)
+  keys = setTimeout(put, 380, 1)
+  send.animate([{ opacity: 0, transform: 'translateY(30px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(0.3, 1.3, 0.5, 1)' })
+}
+/** The message is sent: the empty box goes away. */
+function empty() {
+  const box = send.cloneNode(true)
+  box.removeAttribute('id')
+  box.className = 'box'
+  box.inert = true
+  $('span', box).textContent = ''
+  $('.waves', box).remove()
+  main.before(box)
+  box.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(16px)' }], { duration: 260, delay: 120, easing: 'ease-in-out', fill: 'both' }).finished.then(() => box.remove(), () => box.remove())
+}
+/** As in iMessage: the box itself becomes the bubble. It lifts off, and it draws in around the words on the way up. */
+function flow(p, text, field, size, time) {
+  const seat = p.getBoundingClientRect().top - chat.getBoundingClientRect().top // the chat moves under it meanwhile
+  const above = p.previousElementSibling
+  const pad = parseFloat(getComputedStyle(p).paddingLeft)
+  const mix = (a, b, t) => a + (b - a) * t
+  const out = (t, k) => 1 - (1 - Math.min(1, Math.max(0, t))) ** k
+  const from = performance.now()
+  const wide = p.offsetWidth
+  const tall = p.offsetHeight
+  p.classList.add('flow')
+  const step = (now) => {
+    const t = Math.min(1, Math.max(0, (now - from) / time))
+    if (t === 1 || !p.isConnected) {
+      p.classList.remove('flow')
+      p.removeAttribute('style')
+      hug(p)
+      return
+    }
+    const home = main.getBoundingClientRect()
+    const left = home.left + p.offsetLeft
+    const top = chat.getBoundingClientRect().top + seat
+    const up = 1 - (1 - t) ** 3 * (1 - 0.9 * t) // it leaves at once
+    const over = Math.sin(Math.PI * Math.min(1, Math.max(0, (t - 0.45) / 0.55))) * 5 * (1 - t) // a very small spring
+    const in_ = out((t - 0.06) / 0.94, 3.4)
+    const s = mix(size, 1, in_)
+    const x = mix(text.left, left + pad, in_) - pad * s // where the words are
+    const y = Math.max(mix(field.top + field.height / 2, top + tall / 2, up) - over, above ? above.getBoundingClientRect().bottom + 6 + tall / 2 : 0) // never over his last message
+    const a = mix(field.left, left, in_)
+    const b = mix(field.right, left + wide, in_)
+    const high = mix(field.height, tall, in_)
+    p.style.transform = `translate(${x - left}px, ${y - top - tall / 2}px) scale(${s})`
+    p.style.setProperty('--l', `${(a - x) / s}px`)
+    p.style.setProperty('--r', `${(x + wide * s - b) / s}px`)
+    p.style.setProperty('--v', `${(tall * s - high) / 2 / s}px`)
+    requestAnimationFrame(step)
+  }
+  step(from)
 }
 /** The reader sends it: it flies up from the button into the chat. */
 function ask() {
@@ -669,19 +826,20 @@ function ask() {
   shut?.(false)
   state = 'typing'
   const s = sections[at]
-  const b = send.getBoundingClientRect()
+  const b = words.getBoundingClientRect()
+  const field = send.getBoundingClientRect()
   if (!at) seat(true)
   const p = Object.assign(document.createElement('p'), { className: 'msg you in', textContent: s.dataset.ask })
   s.append(p)
   hug(p)
+  const size = parseFloat(getComputedStyle(words).fontSize) / parseFloat(getComputedStyle(p).fontSize)
   offer(false)
   newest = p
   follow = true
   light(p)
   center(p)
   whoosh?.()
-  const r = p.getBoundingClientRect()
-  if (!calm()) p.animate([{ transform: `translate(${b.right - r.right}px, ${b.bottom - r.bottom}px) scale(${b.width / r.width}, ${b.height / r.height})` }, { transform: 'none' }], at ? { duration: 520, easing: EASE } : { duration: 900, easing: LEAVE })
+  if (!calm()) flow(p, b, field, size, at ? 560 : 960)
   main.focus({ preventScroll: true })
   // Delivered, then Read. Now and then he reacts to the question.
   const note = Object.assign(document.createElement('span'), { className: 'sent', textContent: 'Delivered' })
@@ -691,7 +849,7 @@ function ask() {
   rest(at ? 420 : 750, id).then(async () => {
     if (id !== run) return
     note.textContent = 'Read'
-    const back = [, 1, , 0, , 2, 3, , 0, 0][at]
+    const back = [, 1, , 1, 2, , , 3, , 0][at]
     if (back !== undefined) react(p, back)
     await rest(back === undefined ? 280 : 480, id)
     if (id === run) play(at + 1)
@@ -723,7 +881,9 @@ function jump(to, first = false) {
   typing.remove()
   if (n) seat(true, first)
   if (n > WOODS) taken = true
+  boot = false
   for (let i = 0; i < n; i++) {
+    prime(sections[i], true)
     sections[i].classList.add('here')
     bring(waiting(sections[i]))
   }
@@ -758,12 +918,13 @@ function hurry() {
 addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('button, a, video, .deck, #picker')) return
   if (e.key === ' ') state === 'asking' ? ask() : hurry()
+  else if (e.key === 'Enter' && state === 'asking') ask() // as in any message box
   else if (e.key.toLowerCase() === 'p') pause(!paused)
   else return
   e.preventDefault()
 })
 
-// ---- Fast mode ----------------------------------------------------------------
+// ---- Skip to end ----------------------------------------------------------------
 // All that is left of the chat, his questions too, races past in a few seconds. It stops at the end. A reader who takes
 // hold of the page on the way stops it there.
 let race = null
@@ -781,29 +942,34 @@ function fast() {
   hurried = false
   hold = 0
   taken = true
+  boot = false
+  prime(sections.at(-1))
   const fresh = []
   for (let n = at; n < sections.length; n++) {
     const s = sections[n]
+    prime(s, true)
     s.classList.add('here')
     const left = waiting(s)
-    bring(left)
+    left.forEach((m) => m.classList.add('in'))
     fresh.push(...left)
     if (n < sections.length - 1 && !$('.you', s)) {
       const p = Object.assign(document.createElement('p'), { className: 'msg you in', textContent: s.dataset.ask })
       s.append(p)
-      hug(p)
       fresh.push(p)
     }
   }
+  // the lines of the first ones now, of the others a few in each frame, before they are on the screen
+  const lines = fresh.filter((m) => m.matches('p'))
+  hug(...lines.splice(0, 5))
   at = sections.length - 1
   newest = $$('.msg', sections[at]).at(-1)
   grow(newest)
   stood = null
   const end = (landed = true) => {
     race = null
+    hug(...lines.splice(0))
     state = 'done'
-    speed.removeAttribute('aria-pressed')
-    if (speed === document.activeElement) main.focus({ preventScroll: true })
+    avatar.classList.remove('racing')
     aim = Math.max(0, main.scrollHeight - main.clientHeight)
     follow = landed
     if (landed) {
@@ -813,7 +979,7 @@ function fast() {
     over(true)
   }
   if (calm()) return end()
-  speed.setAttribute('aria-pressed', 'true')
+  avatar.classList.add('racing')
   follow = false
   aim = Infinity
   const card = fresh.includes(newest) ? newest : null
@@ -829,6 +995,7 @@ function fast() {
     if (id !== run || !race) return
     t0 ||= now
     const u = Math.min(1, (now - t0) / T)
+    if (lines.length) hug(...lines.splice(0, 3))
     main.scrollTop = from + far() * pace(u)
     // each message jumps up a little as it comes in
     const low = main.getBoundingClientRect().bottom - 20
@@ -844,7 +1011,18 @@ function fast() {
   race = end
   requestAnimationFrame(go)
 }
-speed.addEventListener('click', fast)
+avatar.addEventListener('click', () => (race ? race(false) : list(menu.hidden)))
+speed.addEventListener('click', () => {
+  list(false)
+  main.focus({ preventScroll: true })
+  fast()
+})
+$('#back').addEventListener('click', () => {
+  list(false)
+  main.focus({ preventScroll: true })
+  whoosh?.()
+  again()
+})
 for (const k of ['wheel', 'touchstart']) main.addEventListener(k, () => race?.(false), { passive: true })
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[href^="#"]')
@@ -878,7 +1056,7 @@ main.addEventListener('scroll', () => (due ||= requestAnimationFrame(scrolled)),
 let wide = innerWidth
 addEventListener('resize', () => {
   if (innerWidth !== wide) {
-    $$('p.msg').forEach(hug)
+    hug(...$$('p.msg'))
   }
   wide = innerWidth
   measure()
@@ -917,7 +1095,7 @@ function react(m, k) {
     p.animate([{ opacity: 0, transform: 'scale(0.4)' }, { opacity: 1, offset: 0.25 }, { opacity: 0, transform: `translate(${x}px, ${-46 - (i % 2) * 16}px) rotate(${x}deg)` }], { duration: 760, delay: 60 + i * 50, easing: 'cubic-bezier(0.2, 0.7, 0.4, 1)', fill: 'backwards' }).onfinish = () => p.remove()
   }
 }
-const picker = Object.assign(document.createElement('div'), { id: 'picker', hidden: true, innerHTML: KINDS.map(([, name, icon]) => `<button type="button" aria-label="${name}">${icon}</button>`).join('') })
+const picker = Object.assign(document.createElement('div'), { id: 'picker', hidden: true, innerHTML: KINDS.map(([, name, icon]) => `<button type="button" aria-label="${name}">${icon.replace('<img', '<img loading="lazy"')}</button>`).join('') })
 picker.setAttribute('role', 'menu')
 let picked = null
 function pick(m) {
@@ -978,11 +1156,16 @@ $$('.poll').forEach((q) => {
     onward = setTimeout(() => newest === q && state === 'typing' && ((hold = 0), skip?.()), mode === 'hide' ? 1400 : 900)
   }
   const face = () => $('.react', q) || react(q, all[1].getAttribute('aria-pressed') === 'true' ? 1 : 3)
-  const doors = import('./door.js?v=1').then(
-    ({ door }) => (scene = door(q, { calm, say: hear, done: ended })),
-    () => {},
-  )
-  q.scene = doors
+  let doors = null
+  const open = () => (doors ||= q.scene = import('./door.js?v=2').then(
+    ({ door }) => (place.remove(), (scene = door(q, { calm, say: hear, done: ended }))),
+    () => (place.remove(), q.classList.remove('live')),
+  ))
+  // it has its full height before the picture is here, so nothing moves when it comes
+  const place = Object.assign(document.createElement('div'), { className: 'door' })
+  q.prepend(place)
+  q.classList.add('live')
+  needs.push([q.closest('section'), open])
   all.forEach((b, i) =>
     b.addEventListener('click', () => {
       all.forEach((x) => x.setAttribute('aria-pressed', x === b))
@@ -991,7 +1174,7 @@ $$('.poll').forEach((q) => {
       clearTimeout(onward)
       hold = performance.now() + 7000 // it ends sooner, when the scene does
       $('.react', q)?.remove()
-      doors.then(() => (scene ? scene.pick(i) : face()))
+      open().then(() => (scene ? scene.pick(i) : face()))
     }),
   )
 })
@@ -1042,7 +1225,7 @@ for (const card of $$('.film')) {
   }
   start.addEventListener('click', () => {
     shut?.()
-    const v = Object.assign(document.createElement('video'), { src: card.dataset.film, poster: still.poster, controls: true, playsInline: true, autoplay: true, className: 'full' })
+    const v = Object.assign(document.createElement('video'), { src: card.dataset.film, poster: still.dataset.poster, controls: true, playsInline: true, autoplay: true, className: 'full' })
     v.setAttribute('aria-label', card.dataset.name)
     const x = Object.assign(document.createElement('button'), { type: 'button', className: 'x', innerHTML: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13"/></svg>' })
     x.setAttribute('aria-label', 'Close the film')
@@ -1097,7 +1280,8 @@ function row(deck) {
   let near = false
   const reel = (k) => $('video', cards[k])
   const veils = cards.map((c, i) => {
-    const v = Object.assign(new Image(), { className: 'veil', alt: '', decoding: 'async', draggable: false, src: reel(i).getAttribute('poster') })
+    const v = Object.assign(new Image(), { className: 'veil', alt: '', decoding: 'async', loading: 'lazy', draggable: false })
+    v.src = reel(i).dataset.poster
     reel(i).after(v)
     return v
   })
@@ -1272,10 +1456,12 @@ bar.hidden = false
 window.chatOn = true
 window.chat = { get state() { return state }, get follow() { return follow }, hurry, ask, pause }
 history.scrollRestoration = 'manual'
-await Promise.race([document.fonts?.load('500 26px "Instrument Sans"'), new Promise((r) => setTimeout(r, 700))])
+await Promise.race([document.fonts?.load('500 26px "Instrument Sans"'), new Promise((r) => setTimeout(r, 900))])
 sections[0].classList.add('here')
 measure()
 if (sections.some((x) => '#' + x.id === location.hash) && location.hash !== '#hello') jump(location.hash.slice(1), true)
 else play(0)
 document.body.classList.add('ready')
-import('./sounds.js?v=1').then((s) => (Object.assign(hear, { knock: s.knock, rip: s.rip, groan: s.groan, step: s.step, stamp: s.stamp, dial: s.dial, shake: s.shake, load: s.load, hang: s.hang, gust: s.gust, latch: s.latch, slam: s.slam, mumble: s.mumble }), (fwoop = s.came), (whoosh = s.sent), (flick = s.turned), (pling = s.reacted), (vote = s.voted)), () => {})
+const later = window.requestIdleCallback || ((f) => setTimeout(f, 600))
+seen(photo, 6000).then(() => later(() => import('./sounds.js?v=2').then((s) => (Object.assign(hear, { knock: s.knock, rip: s.rip, groan: s.groan, step: s.step, stamp: s.stamp, dial: s.dial, shake: s.shake, load: s.load, hang: s.hang, gust: s.gust, latch: s.latch, slam: s.slam, mumble: s.mumble }), (fwoop = s.came), (whoosh = s.sent), (flick = s.turned), (pling = s.reacted), (vote = s.voted)), () => {}), { timeout: 2500 }))
+setTimeout(() => later(() => $$('img', picker).forEach((i) => ((i.fetchPriority = 'low'), (i.loading = 'eager')))), 6000)
