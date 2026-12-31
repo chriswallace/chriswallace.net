@@ -422,6 +422,7 @@ async function play(n) {
   offer(false)
   over(false)
   s.classList.add('here')
+  typing.classList.add('in')
   prime(s)
   const load = () => !calm() && $$('.deck', s).forEach((d) => ($('video', d).preload = 'auto'))
   // the next chapter, when this one has what it needs
@@ -1339,7 +1340,7 @@ $$('.poll').forEach((q) => {
   }
   const face = () => $('.react', q) || react(q, all[1].getAttribute('aria-pressed') === 'true' ? 1 : 3)
   let doors = null
-  const open = () => (doors ||= q.scene = import('./door.js?v=7').then(
+  const open = () => (doors ||= q.scene = import('./door.js?v=8').then(
     ({ door }) => (place.remove(), (scene = door(q, { calm, say: hear, done: ended }))),
     () => (place.remove(), q.classList.remove('live')),
   ))
@@ -1718,5 +1719,5 @@ if (sections.some((x) => '#' + x.id === location.hash) && location.hash !== '#he
 else greet(true)
 document.body.classList.add('ready')
 const later = window.requestIdleCallback || ((f) => setTimeout(f, 600))
-seen(photo, 6000).then(() => later(() => import('./sounds.js?v=7').then((s) => (Object.assign(hear, { knock: s.knock, rip: s.rip, groan: s.groan, step: s.step, stamp: s.stamp, dial: s.dial, shake: s.shake, load: s.load, hang: s.hang, gust: s.gust, latch: s.latch, slam: s.slam, mumble: s.mumble, rustle: s.rustle, drift: s.drift }), (fwoop = s.came), (whoosh = s.sent), (flick = s.turned), (pling = s.reacted), (vote = s.voted)), () => {}), { timeout: 2500 }))
+seen(photo, 6000).then(() => later(() => import('./sounds.js?v=8').then((s) => (Object.assign(hear, { knock: s.knock, rip: s.rip, groan: s.groan, step: s.step, stamp: s.stamp, dial: s.dial, shake: s.shake, load: s.load, hang: s.hang, gust: s.gust, latch: s.latch, slam: s.slam, mumble: s.mumble, rustle: s.rustle, drift: s.drift }), (fwoop = s.came), (whoosh = s.sent), (flick = s.turned), (pling = s.reacted), (vote = s.voted)), () => {}), { timeout: 2500 }))
 setTimeout(() => later(() => $$('img', picker).forEach((i) => ((i.fetchPriority = 'low'), (i.loading = 'eager')))), 6000)
