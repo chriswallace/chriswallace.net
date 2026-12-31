@@ -4,11 +4,22 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## About This Project
 
-Personal site for Chris Wallace (designer and founder, now building Homebase Assistant). The public site is a single standalone page, `index.html`, served through Jekyll 4.3. The Tailwind CSS v3 and GSAP pipeline described below belongs to the previous multi-page site and is no longer used by the page.
+Personal site for Chris Wallace (designer and founder, now building Homebase Assistant). The public site is a single standalone page, `index.html`, served by GitHub Pages from `master`. The Tailwind CSS v3 and GSAP pipeline described below belongs to the previous multi-page site and is no longer used by the page.
 
-## The current page: the orbit portfolio (December 20, 2026)
+## The current page: the chat (December 30, 2026)
 
-Since PR #65 `index.html` is no longer the desktop described under Architecture below. It is a small shell for the pixel portfolio in `assets/folio/`: the landing screen with the engraved compass and Boot (`spray.js`, `machine-audio.js`), the flight into the orbit, a short loading intro, and a timeline of six chapters drawn as rings around a planet (`orbit.js`, `memories.js`, `marks.js`, `site.js`), whose links open project windows (`#inspector`). The long desktop description below is kept for its history and for the words Chris chose, but it does not describe this page.
+`index.html` is a plain chat, like iMessage, on cream paper. Chris tells his life story in short messages, and his films, pictures, products and posters come as messages too. The reader presses a question to go on, or Fast mode to skip to the end. Everything it loads is in `assets/chat/`: `chat.css`, `chat.js`, `door.js` (the Hide or Run card), `sounds.js`, `fonts/` and `media/`. It has no build step. The sections below describe earlier pages and are kept for their history. Their files are still in the repository, but the page does not load them.
+
+- **The words are Chris's.** They are all in `index.html`. Change them only when he asks. Keep the plain words, with no slogans.
+- Each `<section>` is a chapter, and its `data-ask` is the question that leads to the next one. `data-note` and `data-emoji` on a message are what shows while it types. An emoji needs its two files in `media/emoji/` (Noto Emoji Animation, CC BY 4.0).
+- A new typing emoji, film or picture goes in `media/`. Paths in `index.html` and in the scripts start from the page (`assets/chat/media/`).
+- What he settled: no 3D scenes, no fullscreen scenes, no bubbles around media, text on the left, the same line breaks when a message gets smaller, and no counts on the Hide or Run card, because there is nothing that counts real picks.
+- Without the script, or if it fails, the whole story shows. With reduced motion, films wait and stills show.
+- Bump the `?v=` of a changed file, in `index.html` and in the `import()` lines of `chat.js`: GitHub Pages caches files for ten minutes.
+
+## An earlier page: the orbit portfolio (December 20, 2026)
+
+From PR #65 to December 30, 2026 `index.html` was no longer the desktop described under Architecture below. It is a small shell for the pixel portfolio in `assets/folio/`: the landing screen with the engraved compass and Boot (`spray.js`, `machine-audio.js`), the flight into the orbit, a short loading intro, and a timeline of six chapters drawn as rings around a planet (`orbit.js`, `memories.js`, `marks.js`, `site.js`), whose links open project windows (`#inspector`). The long desktop description below is kept for its history and for the words Chris chose, but it does not describe this page.
 
 **Speed.** The first screen loads only `site.css`, six small scripts, the Shoulders font (preloaded), `compass.webp` (lossless; it was a 217 KB PNG) and the seal. Keep it that way:
 - The project windows' code and styles (`clip-player`, `woodie`, `palm`, `overdrive`, `.js` and `.css`) load on demand through `loadViewer()` in `site.js`: when the timeline appears, on hover, focus or press of a link, or at once for an address that names a project. Do not put them back in `<head>`.

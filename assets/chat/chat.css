@@ -1,0 +1,2052 @@
+/* Type: Instrument Sans (Instrument), under the SIL Open Font License. */
+@font-face {
+  font-family: 'Instrument Sans';
+  src: url(fonts/instrument-sans.woff2) format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+:root {
+  --paper: #f1ebdb;
+  --plate: #fcf9f0; /* a message */
+  --ink: #15120f;
+  --cream: #fbf6e9; /* words on a dark color */
+  --red: #d7301a;
+  --green: #105c40;
+  --yellow: #f1c141;
+  --cobalt: #2f4ab1;
+  --pink: #f2a7d2;
+  --lilac: #d7c8e5;
+  --olive: #aeab26;
+  --ground: var(--paper);
+  --live: var(--red); /* the message in focus: the color of its chapter */
+  --on-live: var(--cream);
+  --you: var(--ink);
+  --on-you: var(--cream);
+  --type: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --fast: 120ms;
+  --slow: 320ms;
+  --gutter: max(16px, calc(50vw - 290px));
+  --tail: 0px;
+  --round: 20px;
+  /* An older message, and the newest one. */
+  --say: 16px;
+  --now: clamp(19px, 5.2vw, 21px);
+  color-scheme: light;
+}
+@media (min-width: 700px) {
+  :root {
+    --say: 17px;
+    --now: 22px;
+  }
+}
+/* The page is always cream. Each chapter has a color for its message in focus (--live) and
+   one behind its scene (--scene). */
+#lift,
+#now {
+  --live: var(--cobalt);
+}
+#tenup {
+  --live: var(--pink);
+  --on-live: var(--ink);
+}
+#woodies,
+#contact {
+  --live: var(--green);
+}
+#roblox {
+  --live: var(--lilac);
+  --on-live: var(--ink);
+}
+#pendium {
+  --live: var(--olive);
+  --on-live: var(--ink);
+}
+
+[hidden] {
+  display: none !important;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
+html {
+  background: var(--paper);
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 400 14px/1.45 var(--type);
+  letter-spacing: -0.006em;
+  font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 700ms ease;
+}
+h1,
+h2,
+p,
+figure,
+ol {
+  margin: 0;
+  padding: 0;
+}
+img,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+:focus,
+:focus-visible {
+  outline: none;
+}
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 3px;
+}
+::selection {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* ---- His mark --------------------------------------------------------------- */
+/* The chat goes up behind it and off the screen. */
+header {
+  position: fixed;
+  z-index: 3;
+  inset: 0 0 auto;
+  height: 0;
+  display: grid;
+  justify-items: center;
+}
+h1 {
+  font-size: inherit;
+}
+.unseen {
+  position: absolute;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* His face, where a chat shows who you are talking to. */
+.avatar {
+  display: block;
+  margin-top: 10px;
+  border-radius: 50%;
+  outline-offset: 3px;
+}
+.avatar[hidden] {
+  display: none;
+}
+.ring,
+.disc {
+  display: block;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+}
+.ring {
+  box-shadow: 0 0 0 3px var(--paper); /* so it stands clear of the pictures that pass under it */
+  transform-origin: 50% 0;
+}
+.disc {
+  position: relative;
+  clip-path: circle(50%);
+}
+.disc img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.avatar:not(.wood):not(.brawl) .bark,
+.avatar.wood:not(.brawl) .mug {
+  visibility: hidden;
+}
+.leaf {
+  position: fixed;
+  z-index: 5;
+  width: 15px;
+  height: 15px;
+  border-radius: 0 78% 0 78%;
+  pointer-events: none;
+}
+/* The photo on its way there. */
+.fly {
+  position: fixed;
+  z-index: 4;
+  pointer-events: none;
+}
+.fly img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.live .card.me.gone {
+  display: none;
+}
+
+/* ---- The chat ---------------------------------------------------------------- */
+main {
+  height: 100%;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+  scrollbar-width: none;
+  -webkit-tap-highlight-color: transparent;
+}
+main::-webkit-scrollbar {
+  display: none;
+}
+#chat {
+  position: relative;
+  isolation: isolate;
+  padding: 24px var(--gutter) 40px;
+}
+section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+/* A bubble is a small panel with a tail. */
+.msg {
+  position: relative;
+  z-index: 0;
+  max-width: 90%;
+  margin-bottom: 6px;
+  padding: 0.62em 0.84em calc(0.66em + var(--tail));
+  font-size: var(--say);
+  font-weight: 500;
+  line-height: 1.24;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+  transition: color var(--slow) ease;
+}
+.msg::before,
+.msg::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  background: var(--plate);
+  transition: background-color var(--slow) ease;
+}
+.msg::before {
+  inset: 0 0 var(--tail);
+  border-radius: 0.8em;
+}
+.msg::after {
+  left: 1em;
+  bottom: 0;
+  width: 0.75em;
+  height: calc(var(--tail) + 1px);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+.msg.focus:not(.card):not(.deck):not(.poll):not(.person):not(.you) {
+  color: var(--on-live);
+}
+.msg.focus:not(.card):not(.deck):not(.poll):not(.person):not(.you)::before,
+.msg.focus:not(.card):not(.deck):not(.poll):not(.person):not(.you)::after {
+  background: var(--live);
+}
+.msg.you {
+  align-self: flex-end;
+  color: var(--on-you);
+  transform-origin: 100% 100%;
+}
+.msg.you::before,
+.msg.you::after {
+  background: var(--you);
+}
+.msg.you::after {
+  left: auto;
+  right: 1em;
+  transform: scaleX(-1);
+}
+.msg em {
+  font-style: normal;
+}
+.msg a {
+  display: inline-block;
+  margin-right: 0.8em;
+}
+.msg a:last-child {
+  margin-right: 0;
+}
+/* ---- A film or a picture: a card in the chat -------------------------------------- */
+.card {
+  width: 84%;
+  padding: 6px 6px calc(6px + var(--tail));
+}
+.card video,
+.card img {
+  width: 100%;
+  height: auto;
+  border-radius: 7px;
+}
+
+/* ---- The posters: a pile. The front one turns away and goes in behind the others. --- */
+.deck {
+  --w: min(59vw, calc((100vh - 320px) * 0.707));
+  width: calc(var(--w) * 1.22 + 28px);
+  max-width: 100%;
+  padding: 14px 14px calc(14px + var(--tail));
+  cursor: grab;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.pile {
+  position: relative;
+  perspective: 1300px;
+  transform-style: preserve-3d;
+}
+.pile::before {
+  content: '';
+  display: block;
+  width: var(--w);
+  aspect-ratio: 864 / 1222;
+}
+.sheet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--w);
+  aspect-ratio: 864 / 1222;
+  background: var(--plate);
+  transform-style: preserve-3d;
+  transition: transform 800ms cubic-bezier(0.3, 0.8, 0.25, 1);
+}
+.sheet::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  transform: rotateY(180deg);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.sheet video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.sheet,
+.sheet::after {
+  border-radius: 4px;
+}
+html:not(.live) .pile {
+  display: grid;
+  gap: 16px;
+}
+html:not(.live) .pile::before {
+  display: none;
+}
+html:not(.live) .sheet {
+  position: relative;
+}
+#room {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  margin: auto;
+  max-width: 900px;
+  cursor: pointer;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+figcaption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+html:not(.live) {
+  overflow: auto;
+}
+
+/* ---- A poll ------------------------------------------------------------------------ */
+.poll {
+  width: min(84%, 340px);
+}
+.poll figcaption {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  white-space: normal;
+}
+.poll button {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 8px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 8px;
+  background: var(--paper);
+  font-weight: 600;
+  transition: transform var(--fast) var(--ease-out);
+}
+.poll figcaption + button {
+  margin-top: 13px;
+}
+.poll button:active {
+  transform: scale(0.97);
+}
+.poll button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--cobalt);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 520ms var(--ease-out);
+}
+.poll button[aria-pressed='true'] {
+  color: var(--cream);
+}
+.poll button[aria-pressed='true']::before {
+  transform: none;
+}
+.poll button span {
+  position: relative;
+}
+.poll button::after {
+  position: relative;
+  content: '';
+  font-size: 0.8em;
+}
+.poll button[aria-pressed='true']::after {
+  content: 'You';
+}
+
+
+/* ---- Reactions ------------------------------------------------------------------------- */
+.react {
+  position: absolute;
+  z-index: 2;
+  top: -13px;
+  right: -13px;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid var(--paper);
+  background: var(--ink);
+  color: var(--cream);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+.you .react {
+  right: auto;
+  left: -13px;
+  background: var(--plate);
+  color: var(--ink);
+}
+.react svg,
+#picker svg {
+  width: 15px;
+  height: 15px;
+}
+.react[data-k='heart'],
+.you .react[data-k='heart'] {
+  color: #ff5a3c;
+}
+#picker {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  padding: 4px;
+  border-radius: 26px;
+  background: var(--ink);
+  color: var(--cream);
+}
+#picker button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 700;
+  transition: background-color var(--fast) ease, transform var(--fast) var(--ease-out);
+}
+#picker button svg {
+  width: 19px;
+  height: 19px;
+}
+#picker button[aria-pressed='true'] {
+  background: var(--red);
+}
+#picker button:active {
+  transform: scale(0.88);
+}
+.puff {
+  position: absolute;
+  z-index: 3;
+  color: #ff5a3c;
+  pointer-events: none;
+}
+/* Under what the reader sent: Delivered, then Read. */
+.sent {
+  position: absolute;
+  right: 4px;
+  top: calc(100% - 4px);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 14px;
+  color: color-mix(in srgb, var(--ink) 72%, var(--paper));
+}
+.msg.you {
+  margin: 10px 0 20px;
+}
+
+/* Messages that have not come yet. */
+.live section:not(.here),
+.live section.here .msg:not(.in) {
+  display: none;
+}
+
+/* Typing: three blocks that go up and down. */
+#typing {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 66px;
+  padding: 0 20px var(--tail);
+}
+#typing i {
+  width: 8px;
+  height: 20px;
+  background: currentColor;
+  transform: scaleY(0.4);
+  animation: type 1s ease-in-out infinite;
+}
+#typing span {
+  margin-left: 8px;
+  font-size: 0.78em;
+  line-height: 20px;
+  white-space: nowrap;
+}
+#typing:not(.noted) span {
+  display: none;
+}
+#typing i:nth-child(2) {
+  animation-delay: 140ms;
+}
+#typing i:nth-child(3) {
+  animation-delay: 280ms;
+}
+@keyframes type {
+  0%,
+  60%,
+  100% {
+    transform: scaleY(0.4);
+  }
+  28% {
+    transform: none;
+  }
+}
+.calm #typing i {
+  animation: none;
+}
+
+/* ---- The chapters ------------------------------------------------------------- */
+#bar {
+  position: fixed;
+  z-index: 3;
+  inset: auto 0 0;
+  height: 0;
+  color: var(--ink);
+}
+#fast,
+#ask {
+  position: absolute;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  height: 48px;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  transition: transform var(--fast) var(--ease-out), background-color var(--slow) ease;
+}
+#fast {
+  left: var(--gutter);
+  padding: 0 16px;
+  gap: 9px;
+  font-size: 13px;
+  background: var(--plate);
+  border-radius: var(--round);
+}
+/* The next question, ready to send. */
+#ask {
+  right: var(--gutter);
+  height: 54px;
+  padding: 0 7px 0 19px;
+  gap: 14px;
+  font-size: clamp(14px, 4.1vw, 19px);
+  white-space: nowrap;
+  background: var(--you);
+  color: var(--on-you);
+  border-radius: 16px;
+}
+#ask svg {
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  padding: 11px;
+  border-radius: 9px;
+  background: var(--red);
+  color: var(--cream);
+}
+#fast:active,
+#ask:active {
+  transform: scale(0.96);
+}
+@media (hover: hover) and (pointer: fine) {
+  #ask:hover svg {
+    transform: translateY(-2px);
+  }
+  #picker button:not([aria-pressed='true']):hover {
+    background: #3a3530;
+  }
+}
+@media (min-width: 700px) {
+  .scene {
+    width: min(420px, calc((100vh - 300px) * 1.1));
+  }
+  .slot {
+    aspect-ratio: 1.1;
+  }
+  .card {
+    width: 420px;
+  }
+  .deck {
+    --w: min(300px, calc((100vh - 330px) * 0.707));
+  }
+  #fast {
+    left: 24px;
+  }
+}
+@media (max-width: 699px) {
+  #fast span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* The name of a chapter, for the menu and for a screen reader. */
+.name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- His products: the same pile, each with its name ------------------------------- */
+.apps {
+  --w: min(59vw, 280px, calc((100vh - 320px) * 0.79));
+}
+.apps .pile::before,
+.apps .sheet {
+  aspect-ratio: 1 / 1.27;
+}
+.apps .sheet {
+  background: var(--ink);
+  color: var(--cream);
+}
+.apps .sheet img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 4px 4px 0 0;
+  pointer-events: none;
+}
+.apps .sheet b,
+.apps .sheet span {
+  display: block;
+  padding: 0 14px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.apps .sheet b {
+  margin-top: 10px;
+}
+.apps .sheet span {
+  font-size: 12.5px;
+  font-weight: 400;
+}
+
+/* ---- Media has no bubble: it stands on the page -------------------------------------- */
+.card,
+.deck {
+  margin: 6px 0 18px;
+  padding: 0;
+}
+.card::before,
+.card::after,
+.deck::before,
+.deck::after {
+  display: none;
+}
+.card video,
+.card img {
+  display: block;
+  border-radius: var(--round);
+}
+.deck {
+  width: calc(var(--w) * 1.22);
+}
+.sheet,
+.sheet::after,
+.sheet video {
+  border-radius: 9px;
+}
+.apps .sheet img {
+  border-radius: 9px 9px 0 0;
+}
+
+/* ---- The newest message is large. It gets smaller as it moves up and gets older. ------ */
+p.msg,
+#typing {
+  transform-origin: 0 0;
+}
+.msg.you {
+  transform-origin: 100% 0;
+}
+p.msg.new,
+#typing {
+  font-size: var(--now);
+  letter-spacing: -0.011em;
+  word-spacing: 0.02em;
+}
+p.msg:not(.new) {
+  letter-spacing: -0.011em;
+  word-spacing: 0.02em;
+}
+#typing span {
+  font-size: 17px;
+  letter-spacing: -0.006em;
+}
+.poll {
+  line-height: 1.3;
+}
+.poll figcaption {
+  text-wrap: balance;
+}
+.poll::before {
+  border-radius: 16px;
+}
+.sent {
+  font-size: 11.5px;
+  letter-spacing: 0;
+}
+#ask {
+  font-size: clamp(16px, 4.4vw, 19px);
+  letter-spacing: -0.014em;
+}
+
+/* ---- Bubbles: round, with no tail. The text is in the middle and its lines are even. ---- */
+.msg {
+  margin-bottom: 7px;
+}
+.msg::after {
+  display: none;
+}
+p.msg {
+  padding: 0.64em 0.92em;
+  text-align: left;
+  text-wrap: wrap;
+}
+.msg::before {
+  border-radius: 1.24em;
+}
+.card,
+.deck {
+  margin: 7px 0 14px;
+}
+.poll {
+  width: min(84%, 320px);
+  padding: 18px 16px 16px;
+}
+.poll::before {
+  border-radius: 28px;
+}
+.poll figcaption {
+  padding: 0 4px;
+}
+.poll button {
+  border-radius: 24px;
+}
+.poll button {
+  padding: 0 18px;
+}
+#ask {
+  border-radius: 27px;
+  padding-left: 23px;
+}
+#ask svg {
+  border-radius: 50%;
+}
+#fast {
+  border-radius: 24px;
+}
+.sent {
+  top: calc(100% + 2px);
+  right: 14px;
+}
+.msg.you {
+  margin: 10px 0 24px;
+}
+
+/* ---- He is typing: three balls, no bubble yet. The last one keeps jumping to the front. - */
+#typing {
+  gap: 0;
+  height: 50px;
+  padding: 16px 0 0 10px;
+  color: var(--ink) !important;
+}
+#typing::before {
+  display: none;
+}
+#typing i {
+  position: relative;
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin-right: -15px;
+  border-radius: 50%;
+  background: var(--red);
+  transform: none;
+  animation: hop 1.65s linear infinite;
+}
+#typing i:nth-child(2) {
+  background: var(--yellow);
+  animation-delay: -1.1s;
+}
+#typing i:nth-child(3) {
+  background: var(--cobalt);
+  animation-delay: -0.55s;
+}
+#typing span {
+  margin-left: 66px;
+  color: color-mix(in srgb, var(--ink) 74%, var(--paper));
+  font-weight: 500;
+}
+@keyframes hop {
+  0% {
+    transform: translate(0, 0) scale(1.14, 0.8);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  12% {
+    transform: translate(19px, -22px) scale(0.94, 1.08);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+  }
+  24% {
+    transform: translate(38px, 0) scale(1.24, 0.72);
+    animation-timing-function: ease-out;
+  }
+  30%,
+  37% {
+    transform: translate(38px, 0) scale(1);
+    animation-timing-function: cubic-bezier(0.3, 0.9, 0.4, 1.2);
+  }
+  56%,
+  70% {
+    transform: translate(19px, 0) scale(1);
+    animation-timing-function: cubic-bezier(0.3, 0.9, 0.4, 1.2);
+  }
+  89%,
+  95% {
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    transform: translate(0, 0) scale(1.14, 0.8);
+  }
+}
+.calm #typing i:nth-child(2) {
+  transform: translate(19px, 0);
+}
+.calm #typing i:nth-child(3) {
+  transform: translate(38px, 0);
+}
+@media (prefers-reduced-motion: reduce) {
+  #typing i:nth-child(2) {
+    transform: translate(19px, 0);
+  }
+  #typing i:nth-child(3) {
+    transform: translate(38px, 0);
+  }
+}
+@media (min-width: 700px) {
+  .poll {
+    width: 340px;
+  }
+}
+
+.react {
+  top: -17px;
+  right: -17px;
+}
+.you .react {
+  left: -19px;
+}
+
+.msg {
+  margin-bottom: 8px;
+}
+#typing span {
+  font-size: 16px;
+}
+#typing i {
+  width: 13px;
+  height: 13px;
+  margin-right: -13px;
+}
+.card,
+.deck {
+  margin-bottom: 14px;
+}
+
+/* The reader's turn: no message stands out. */
+.asking .msg.focus:not(.card):not(.deck):not(.poll):not(.person):not(.you) {
+  color: var(--ink);
+}
+.asking .msg.focus:not(.card):not(.deck):not(.poll):not(.person):not(.you)::before {
+  background: var(--plate);
+}
+
+/* ---- Animated emoji ------------------------------------------------------------------ */
+.react,
+.you .react {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.react img {
+  width: 30px;
+  height: 30px;
+}
+#picker button img {
+  width: 29px;
+  height: 29px;
+}
+#picker button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--cream) 26%, var(--ink));
+}
+.puff img {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+#typing img {
+  display: none;
+  flex: none;
+  width: 34px;
+  height: 34px;
+}
+#typing.noted {
+  padding: 8px 0 0 4px;
+}
+#typing.noted img {
+  display: block;
+}
+#typing.noted i {
+  display: none;
+}
+#typing.noted span {
+  margin-left: 10px;
+}
+/* An emoji sent alone is large and has no bubble. */
+.card.emo {
+  width: 72px;
+  margin: 2px 0 10px 2px;
+}
+.card.emo img {
+  width: 72px;
+  height: 72px;
+  border-radius: 0;
+}
+
+/* ---- Two pictures: the page before, and the new one on top of it ---------------------- */
+.card.pair {
+  width: 92%;
+  aspect-ratio: 1.27;
+}
+.pair img {
+  position: absolute;
+  height: auto;
+  border-radius: 9px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 10px 26px -8px rgb(30 24 10 / 0.42);
+}
+.pair img:first-child {
+  left: 1%;
+  top: 11%;
+  width: 46%;
+  transform: rotate(-3deg);
+}
+.pair img:last-child {
+  right: 0;
+  top: 2%;
+  width: 71%;
+  transform: rotate(1.5deg);
+}
+@media (min-width: 700px) {
+  .card.pair {
+    width: 480px;
+  }
+  .card.emo {
+    width: 84px;
+  }
+  .card.emo img {
+    width: 84px;
+    height: 84px;
+  }
+}
+
+/* ---- A row of cards: it starts at the messages and runs off to the right ---------------- */
+.deck {
+  --w: min(70vw, calc((100vh - 300px) * 0.707));
+  --tall: 1.4144;
+  width: 100vw;
+  max-width: none;
+  margin: 8px calc(-1 * var(--gutter)) 18px;
+  padding: 0;
+  cursor: default;
+  touch-action: auto;
+}
+.apps {
+  --w: min(70vw, calc((100vh - 364px) * 0.8));
+  --tall: 1.25;
+}
+.deck .pile {
+  position: relative;
+  display: block;
+  height: calc(var(--w) * var(--tall));
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  perspective: none;
+  transform-style: flat;
+}
+.apps .pile {
+  height: calc(var(--w) * var(--tall) + 60px);
+}
+.deck .pile::-webkit-scrollbar,
+.deck .pile::before {
+  display: none;
+}
+.deck .pile.held {
+  scroll-snap-type: none;
+  cursor: grabbing;
+}
+.stage {
+  position: sticky;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+.pile > i {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  scroll-snap-align: start;
+  pointer-events: none;
+}
+.deck .sheet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--w);
+  height: calc(var(--w) * var(--tall));
+  aspect-ratio: auto;
+  background: none;
+  color: var(--ink);
+  transform-origin: 0 100%;
+  transform-style: flat;
+  transition: none;
+  cursor: pointer;
+  will-change: transform;
+}
+.deck .sheet::after {
+  display: none;
+}
+.deck .sheet video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 18px;
+  background: var(--plate);
+  pointer-events: none;
+}
+/* The name of a product and the way to it show under it while it is in focus. */
+.apps .tag {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 2px;
+  right: 0;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  opacity: var(--on, 1);
+}
+.apps .sheet p {
+  margin: 0;
+  min-width: 0;
+  white-space: nowrap;
+}
+.apps .sheet p b,
+.apps .sheet p span {
+  display: block;
+  margin: 0;
+  padding: 0;
+  font-size: 16px;
+  line-height: 21px;
+}
+.apps .sheet p span {
+  font-size: 14px;
+  line-height: 19px;
+  color: color-mix(in srgb, var(--ink) 74%, var(--paper));
+}
+.apps .tag a {
+  flex: none;
+  height: 44px;
+  padding: 0 14px 0 17px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 22px;
+  background: var(--plate);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform var(--fast) ease-out;
+}
+.apps .tag a:active {
+  transform: scale(0.96);
+}
+@media (hover: hover) and (pointer: fine) {
+  .apps .tag a:hover {
+    background: var(--ink);
+    color: var(--cream);
+  }
+}
+.live .apps .sheet:not(.top) .tag a {
+  visibility: hidden;
+}
+.deck:focus-visible {
+  outline: none;
+}
+.deck:focus-visible .sheet.top video {
+  outline: 3px solid var(--cobalt);
+  outline-offset: -3px;
+}
+.calm .sheet.top video {
+  pointer-events: auto;
+}
+
+/* ---- The old and the new DMV page, side by side. A shadow shows only while they move. ---- */
+.card.pair {
+  display: grid;
+  align-items: stretch;
+  width: 100%;
+  aspect-ratio: auto;
+  perspective: 1000px;
+}
+.pair img,
+.pair img:first-child,
+.pair img:last-child {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: none;
+  border-radius: 12px;
+  box-shadow: none;
+}
+.pair img:first-child {
+  z-index: 1;
+}
+
+.star {
+  position: absolute;
+  z-index: 2;
+  color: #ffab00;
+  pointer-events: none;
+}
+.star svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* ---- A picture with a play button, and the film in its place ------------------------- */
+.film .go,
+.film .x {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--cream);
+  color: var(--ink);
+  transition: transform var(--fast) var(--ease-out);
+}
+.film .go {
+  inset: 0;
+  margin: auto;
+  width: 58px;
+  height: 58px;
+}
+.film .go svg {
+  margin-left: 4px;
+}
+.film .x {
+  top: 10px;
+  right: 10px;
+  width: 44px;
+  height: 44px;
+  background: var(--ink);
+  color: var(--cream);
+}
+.film .go:active,
+.film .x:active {
+  transform: scale(0.92);
+}
+@media (hover: hover) and (pointer: fine) {
+  .film .go:hover,
+  .film .x:hover {
+    transform: scale(1.06);
+  }
+}
+.film {
+  transform-origin: 0 0;
+}
+.film.open,
+.card.pair {
+  width: 100%;
+  max-width: none;
+}
+.film .full {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+}
+.film.open > video:not(.full),
+.film.open .go,
+html:not(.live) .film .go {
+  display: none;
+}
+@media (min-width: 700px) {
+  .deck {
+    --w: min(400px, calc((100vh - 320px) * 0.707));
+  }
+  .apps {
+    --w: min(440px, calc((100vh - 370px) * 0.8));
+  }
+  .apps .sheet p {
+    font-size: 17px;
+  }
+}
+/* Without scripts the cards stand in a row that scrolls. */
+html:not(.live) .deck .pile {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: none;
+  padding: 0 var(--gutter);
+}
+html:not(.live) .deck .sheet {
+  position: relative;
+  flex: none;
+}
+@media (min-width: 700px) {
+  .card.pair,
+  .card.film.open {
+    width: 100%;
+  }
+  .film .go {
+    width: 72px;
+    height: 72px;
+  }
+}
+
+/* ---- More room at the sides of a bubble, and a reaction that sits on its corner ----------- */
+p.msg {
+  padding-left: 1.1em;
+  padding-right: 1.1em;
+}
+.react,
+.react img {
+  width: 26px;
+  height: 26px;
+}
+.react {
+  top: -10px;
+  right: -8px;
+}
+.you .react {
+  width: 26px;
+  height: 26px;
+  right: auto;
+  left: -11px;
+}
+
+/* ---- Hide or Run: zombies behind frosted glass ------------------------------------------ */
+.poll.live {
+  padding-top: 0;
+  isolation: isolate;
+}
+.poll.live::before {
+  display: none;
+}
+.poll.live > figcaption,
+.poll.live > .end,
+.poll.live > button {
+  z-index: 3;
+}
+.door {
+  margin: 0 -16px;
+  aspect-ratio: 1 / 0.96;
+  max-height: 44svh;
+}
+.glass {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.glass canvas {
+  display: block;
+  max-width: none;
+  width: 100%;
+  height: 100%;
+  border-radius: 28px;
+}
+.out {
+  position: absolute;
+  z-index: 2;
+  max-width: none;
+  pointer-events: none;
+}
+.poll.live figcaption,
+.poll.live .end {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 2.6em;
+  margin: 0;
+  padding: 0 4px;
+}
+.poll.live .end {
+  display: none;
+  min-height: calc(2.6em / 1.24);
+  font-size: 1.24em;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.poll[data-pick] figcaption {
+  display: none;
+}
+.poll[data-pick] .end {
+  display: flex;
+}
+.poll[data-pick='run'] {
+  color: var(--cream);
+}
+
+/* The answers, and how many people gave each one */
+.poll.live button {
+  --rest: var(--paper);
+  background: var(--rest);
+  min-height: 48px;
+  color: inherit;
+  transition: transform var(--fast) var(--ease-out), background-color 600ms;
+}
+.poll.live button::before {
+  background: rgb(21 18 15 / 0.12);
+  transform: translateX(calc(var(--part, 0%) - 100%));
+  transition: transform 1100ms var(--ease-out);
+}
+.poll.live button::after {
+  display: none;
+}
+.poll.live button small,
+.poll.live button b {
+  position: relative;
+  font-variant-numeric: tabular-nums;
+}
+.poll.live button small {
+  flex: 1;
+  margin-left: 9px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.poll.live button b {
+  font-size: 1.1em;
+  font-weight: 600;
+  font-variant-numeric: normal;
+}
+.poll.live button[aria-pressed='true'] {
+  color: inherit;
+}
+.poll[data-pick='hide'] button[aria-pressed='true']::before {
+  background: #ff6a43;
+}
+.poll[data-pick='run'] button {
+  --rest: rgb(255 255 255 / 0.12);
+}
+.poll[data-pick='run'] button::before {
+  background: rgb(255 255 255 / 0.15);
+}
+.poll[data-pick='run'] button[aria-pressed='true']::before {
+  background: #1d7352;
+}
+
+
+/* ---- The photo after the wave: small enough that the hello under it shows too ------------ */
+.card.me {
+  width: min(58%, 260px, calc((100vh - 330px) * 0.745));
+}
+
+/* ---- His contact card: the portrait, his name on it, and three ways to reach him --------- */
+.person {
+  width: min(100%, 340px, calc(100vh - 270px));
+  max-width: none;
+  margin: 14px 0;
+  padding: 0;
+  line-height: 1.2;
+}
+.person::before {
+  display: none;
+}
+.poster {
+  overflow: hidden;
+  border-radius: 32px;
+  background: #0b0a0c; /* his shirt, so the picture has no lower edge */
+  color: var(--cream);
+}
+.face {
+  position: relative;
+  aspect-ratio: 340 / 360;
+}
+.face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: 50% 100%;
+}
+.face::after {
+  content: '';
+  position: absolute;
+  inset: 58% 0 -1px;
+  background: linear-gradient(rgb(11 10 12 / 0), rgb(11 10 12 / 0.62) 45%, #0b0a0c 92%);
+}
+.person figcaption {
+  position: absolute;
+  z-index: 1;
+  inset: auto 20px 2px;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  white-space: normal;
+}
+.person b,
+.person figcaption span {
+  display: block;
+}
+.person b {
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+.person figcaption span {
+  margin-top: 5px;
+  font-size: 15px;
+  color: color-mix(in srgb, var(--cream) 74%, #0b0a0c);
+  user-select: text;
+}
+.person nav {
+  display: flex;
+  gap: 8px;
+  padding: 16px;
+}
+.person a {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 50px;
+  border-radius: 25px;
+  background: color-mix(in srgb, var(--cream) 15%, #0b0a0c);
+  color: var(--cream);
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform var(--fast) var(--ease-out), background-color var(--fast) ease;
+}
+.person .mail {
+  flex: 1;
+  gap: 9px;
+  background: var(--red);
+}
+.person .mark {
+  flex: none;
+  width: 50px;
+}
+.person a:active {
+  transform: scale(0.96);
+}
+.person a:focus-visible {
+  outline-color: var(--cream);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .person .mail:hover {
+    background: color-mix(in srgb, var(--red) 88%, #000);
+  }
+  .person .mark:hover {
+    background: color-mix(in srgb, var(--cream) 25%, #0b0a0c);
+  }
+}
+/* A phone on its side: the picture at the left, the rest beside it. */
+@media (max-height: 519px) {
+  .person {
+    width: min(100%, 480px);
+  }
+  .poster {
+    position: relative;
+    padding: 26px 0 0 44%;
+  }
+  .face {
+    position: static;
+    aspect-ratio: auto;
+  }
+  .face img {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 44%;
+    object-position: 50% 30%;
+  }
+  .face::after {
+    display: none;
+  }
+  .person figcaption {
+    position: static;
+    padding: 0 20px;
+  }
+}
+
+/* The end: from the first message again. */
+#again {
+  position: absolute;
+  right: var(--gutter);
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  height: 48px;
+  padding: 0 20px 0 17px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 24px;
+  background: var(--plate);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.014em;
+  transition: transform var(--fast) var(--ease-out);
+}
+#again:active {
+  transform: scale(0.96);
+}
+@media (hover: hover) and (pointer: fine) {
+  #again svg {
+    transition: transform var(--slow) var(--ease-out);
+  }
+  #again:hover svg {
+    transform: rotate(-70deg);
+  }
+}
+
+/* ---- Hide or Run: white buttons, in every state ------------------------------------------ */
+.poll.live button,
+.poll[data-pick='run'] button {
+  --rest: #fff;
+  color: var(--ink);
+  box-shadow: 0 0 0 1px rgb(21 18 15 / 0.07), 0 3px 8px -3px rgb(21 18 15 / 0.2);
+}
+.poll.live button::before,
+.poll[data-pick='run'] button::before {
+  background: rgb(21 18 15 / 0.09);
+}
+.poll[data-pick='run'] button[aria-pressed='true']::before {
+  background: #7fd0a4;
+}
+
+/* ---- The new DMV page on top of the old one ----------------------------------------------- */
+.card.pair {
+  display: grid;
+  width: 84%;
+  max-width: none;
+  margin: 16px 0 24px;
+  perspective: 1000px;
+}
+.pair img,
+.pair img:first-child,
+.pair img:last-child {
+  grid-area: 1 / 1;
+  height: auto;
+}
+.pair img:last-child {
+  transform: rotate(-4deg);
+}
+.dust {
+  position: absolute;
+  z-index: 0;
+  border-radius: 50%;
+  background: #cfc4a8;
+  pointer-events: none;
+}
+@media (min-width: 700px) {
+  .card.pair {
+    width: 420px;
+  }
+}
+
+/* ---- The Chapters button is its word alone, on every screen ------------------------------- */
+#fast {
+  padding: 0 18px;
+}
+#fast span {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  font-size: 15px;
+}
+
+/* A film is cut a hair inside its frame, so no light line shows at its side. */
+.card video {
+  clip-path: inset(0.75px round var(--round));
+}
+
+/* The buttons stay white, so their words stay dark, the chosen one too. */
+.poll.live[data-pick] button,
+.poll.live[data-pick] button[aria-pressed='true'] {
+  color: var(--ink);
+}
+
+/* ---- What people wrote about the DMV site ------------------------------------------------- */
+.tweets {
+  display: grid;
+  gap: 8px;
+  width: min(88%, 360px);
+  max-width: none;
+  margin: 7px 0 14px;
+  padding: 0;
+  letter-spacing: 0;
+}
+.tweets::before {
+  display: none;
+}
+.tweets a,
+.tweets a:last-child {
+  display: block;
+  margin: 0;
+  padding: 11px 16px 13px;
+  background: #fff;
+  color: var(--ink);
+  border-radius: var(--round);
+  text-decoration: none;
+  transition: transform var(--fast) var(--ease-out);
+}
+.tweets a:nth-child(even) {
+  translate: 14px 0;
+}
+.tweets a:active {
+  transform: scale(0.97);
+}
+.tweets span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  line-height: 1.3;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--ink) 66%, #fff);
+}
+.tweets svg {
+  flex: none;
+  margin-right: 1px;
+  color: var(--ink);
+}
+.tweets b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.tweets i {
+  font-style: normal;
+}
+.tweets time {
+  margin-left: auto;
+  font-size: 11.5px;
+}
+.tweets q {
+  display: block;
+  margin-top: 4px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.28;
+  letter-spacing: -0.012em;
+  text-wrap: pretty;
+  quotes: none;
+}
+.tweets q::before,
+.tweets q::after {
+  content: none;
+}
+
+/* ---- Fast mode and the question share one line on a phone ---------------------------------- */
+@media (max-width: 479px) {
+  #ask {
+    height: 48px;
+    padding: 0 5px 0 17px;
+    gap: 9px;
+    font-size: clamp(14px, 4.1vw, 16.5px);
+  }
+  #ask svg {
+    width: 36px;
+    height: 36px;
+    padding: 10px;
+  }
+  #fast {
+    padding: 0 13px;
+  }
+  #fast span {
+    font-size: 14px;
+  }
+}
+
+/* On the film, a light line reads better. */
+.go:focus-visible {
+  outline-color: var(--cream);
+}
+
+.poll.live button small {
+  white-space: nowrap;
+}
+@media (max-width: 345px) {
+  .poll.live button {
+    padding: 0 12px;
+    font-size: 14px;
+  }
+  .poll.live button small {
+    margin-left: 5px;
+    font-size: 11px;
+    letter-spacing: -0.01em;
+  }
+}
+
+/* ---- Four Woodies. The second one takes his place at the top. ------------------------- */
+.card.woods {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: min(78%, 330px, calc(100vh - 300px));
+}
+.woods img {
+  aspect-ratio: 1;
+}
+
+/* ---- Homebase Assistant: a square. It stays low enough to be seen whole. --------------- */
+.card.square {
+  width: min(84%, 420px, calc(100vh - 260px));
+}
+.square video {
+  aspect-ratio: 1;
+}
+
+/* ---- His photo is always behind a mask: the picture itself has no corners of its own. -- */
+.card.me .frame {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--round);
+}
+.card.me img,
+.fly .shot,
+.disc img {
+  border-radius: 0;
+}
+.fly.mask {
+  will-change: transform, clip-path;
+}
+
+/* ---- Ink: every underline is one stroke of a pen ------------------------------------------- */
+:root {
+  --ink-1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath d='M1.0 10.31Q1.0 10.31 4.8 8.86Q8.6 7.40 12.4 7.08Q16.2 6.76 20.0 6.66Q23.8 6.56 27.7 6.46Q31.5 6.36 35.3 6.26Q39.1 6.16 42.9 6.05Q46.7 5.95 50.5 5.84Q54.3 5.73 58.1 5.63Q61.9 5.52 65.7 5.42Q69.5 5.32 73.3 5.23Q77.2 5.14 81.0 5.07Q84.8 4.99 88.6 4.94Q92.4 4.89 96.2 4.87Q100.0 4.84 103.8 4.85Q107.6 4.85 111.4 4.89Q115.2 4.93 119.0 5.00Q122.8 5.07 126.7 5.17Q130.5 5.27 134.3 5.40Q138.1 5.52 141.9 5.67Q145.7 5.82 149.5 5.98Q153.3 6.15 157.1 6.32Q160.9 6.50 164.7 6.68Q168.5 6.86 172.3 7.04Q176.2 7.23 180.0 7.42Q183.8 7.61 187.6 7.81Q191.4 8.02 195.2 8.25Q199.0 8.49 199.0 9.02Q199.0 9.56 195.2 9.73Q191.4 9.90 187.6 10.04Q183.8 10.17 180.0 10.30Q176.2 10.42 172.3 10.55Q168.5 10.67 164.7 10.79Q160.9 10.90 157.1 11.02Q153.3 11.14 149.5 11.25Q145.7 11.36 141.9 11.46Q138.1 11.56 134.3 11.65Q130.5 11.74 126.7 11.81Q122.8 11.88 119.0 11.94Q115.2 11.99 111.4 12.03Q107.6 12.07 103.8 12.09Q100.0 12.12 96.2 12.13Q92.4 12.14 88.6 12.15Q84.8 12.16 81.0 12.17Q77.2 12.18 73.3 12.19Q69.5 12.21 65.7 12.25Q61.9 12.29 58.1 12.34Q54.3 12.40 50.5 12.49Q46.7 12.57 42.9 12.68Q39.1 12.80 35.3 12.94Q31.5 13.08 27.7 13.25Q23.8 13.42 20.0 13.62Q16.2 13.81 12.4 13.80Q8.6 13.78 4.8 12.65Z'/%3E%3C/svg%3E");
+  --ink-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath d='M1.0 10.18Q1.0 10.18 4.8 9.05Q8.6 7.91 12.4 7.68Q16.2 7.44 20.0 7.39Q23.8 7.33 27.7 7.28Q31.5 7.22 35.3 7.17Q39.1 7.12 42.9 7.08Q46.7 7.04 50.5 7.01Q54.3 6.99 58.1 6.98Q61.9 6.98 65.7 7.00Q69.5 7.02 73.3 7.06Q77.2 7.11 81.0 7.18Q84.8 7.24 88.6 7.33Q92.4 7.42 96.2 7.52Q100.0 7.63 103.8 7.74Q107.6 7.85 111.4 7.97Q115.2 8.08 119.0 8.19Q122.8 8.30 126.7 8.40Q130.5 8.49 134.3 8.57Q138.1 8.65 141.9 8.71Q145.7 8.77 149.5 8.82Q153.3 8.86 157.1 8.88Q160.9 8.90 164.7 8.91Q168.5 8.92 172.3 8.92Q176.2 8.93 180.0 8.93Q183.8 8.94 187.6 8.96Q191.4 8.98 195.2 9.04Q199.0 9.11 199.0 9.67Q199.0 10.23 195.2 10.57Q191.4 10.90 187.6 11.17Q183.8 11.45 180.0 11.67Q176.2 11.90 172.3 12.10Q168.5 12.29 164.7 12.46Q160.9 12.63 157.1 12.78Q153.3 12.93 149.5 13.06Q145.7 13.19 141.9 13.30Q138.1 13.42 134.3 13.53Q130.5 13.63 126.7 13.73Q122.8 13.82 119.0 13.90Q115.2 13.99 111.4 14.05Q107.6 14.12 103.8 14.18Q100.0 14.23 96.2 14.26Q92.4 14.30 88.6 14.31Q84.8 14.33 81.0 14.33Q77.2 14.32 73.3 14.30Q69.5 14.28 65.7 14.24Q61.9 14.20 58.1 14.16Q54.3 14.11 50.5 14.06Q46.7 14.00 42.9 13.95Q39.1 13.90 35.3 13.85Q31.5 13.80 27.7 13.77Q23.8 13.73 20.0 13.71Q16.2 13.69 12.4 13.50Q8.6 13.31 4.8 12.24Z'/%3E%3C/svg%3E");
+  --ink-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath d='M1.0 8.66Q1.0 8.66 4.8 7.10Q8.6 5.53 12.4 5.21Q16.2 4.89 20.0 4.83Q23.8 4.78 27.7 4.73Q31.5 4.68 35.3 4.64Q39.1 4.60 42.9 4.57Q46.7 4.53 50.5 4.51Q54.3 4.48 58.1 4.45Q61.9 4.43 65.7 4.41Q69.5 4.39 73.3 4.38Q77.2 4.37 81.0 4.36Q84.8 4.36 88.6 4.37Q92.4 4.38 96.2 4.41Q100.0 4.44 103.8 4.49Q107.6 4.54 111.4 4.62Q115.2 4.70 119.0 4.81Q122.8 4.93 126.7 5.07Q130.5 5.22 134.3 5.40Q138.1 5.58 141.9 5.80Q145.7 6.02 149.5 6.26Q153.3 6.51 157.1 6.78Q160.9 7.05 164.7 7.34Q168.5 7.64 172.3 7.95Q176.2 8.26 180.0 8.58Q183.8 8.91 187.6 9.24Q191.4 9.58 195.2 9.95Q199.0 10.33 199.0 10.89Q199.0 11.45 195.2 11.53Q191.4 11.61 187.6 11.67Q183.8 11.72 180.0 11.77Q176.2 11.81 172.3 11.85Q168.5 11.89 164.7 11.92Q160.9 11.95 157.1 11.96Q153.3 11.98 149.5 11.99Q145.7 11.99 141.9 11.98Q138.1 11.96 134.3 11.93Q130.5 11.90 126.7 11.85Q122.8 11.79 119.0 11.73Q115.2 11.67 111.4 11.59Q107.6 11.52 103.8 11.45Q100.0 11.37 96.2 11.31Q92.4 11.24 88.6 11.19Q84.8 11.14 81.0 11.11Q77.2 11.08 73.3 11.08Q69.5 11.09 65.7 11.12Q61.9 11.15 58.1 11.22Q54.3 11.29 50.5 11.39Q46.7 11.49 42.9 11.62Q39.1 11.76 35.3 11.91Q31.5 12.07 27.7 12.24Q23.8 12.41 20.0 12.58Q16.2 12.76 12.4 12.69Q8.6 12.62 4.8 11.30Z'/%3E%3C/svg%3E");
+  --ink-4: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath d='M1.0 10.73Q1.0 10.73 4.8 9.32Q8.6 7.90 12.4 7.61Q16.2 7.33 20.0 7.26Q23.8 7.20 27.7 7.15Q31.5 7.09 35.3 7.03Q39.1 6.98 42.9 6.92Q46.7 6.87 50.5 6.81Q54.3 6.75 58.1 6.69Q61.9 6.63 65.7 6.56Q69.5 6.50 73.3 6.43Q77.2 6.36 81.0 6.30Q84.8 6.23 88.6 6.18Q92.4 6.12 96.2 6.07Q100.0 6.02 103.8 5.99Q107.6 5.96 111.4 5.94Q115.2 5.93 119.0 5.94Q122.8 5.94 126.7 5.97Q130.5 6.00 134.3 6.05Q138.1 6.10 141.9 6.17Q145.7 6.24 149.5 6.32Q153.3 6.41 157.1 6.51Q160.9 6.61 164.7 6.71Q168.5 6.82 172.3 6.94Q176.2 7.05 180.0 7.18Q183.8 7.30 187.6 7.44Q191.4 7.58 195.2 7.75Q199.0 7.92 199.0 8.42Q199.0 8.93 195.2 9.16Q191.4 9.39 187.6 9.59Q183.8 9.79 180.0 9.99Q176.2 10.19 172.3 10.38Q168.5 10.57 164.7 10.76Q160.9 10.95 157.1 11.13Q153.3 11.31 149.5 11.48Q145.7 11.64 141.9 11.79Q138.1 11.94 134.3 12.06Q130.5 12.18 126.7 12.28Q122.8 12.38 119.0 12.46Q115.2 12.53 111.4 12.58Q107.6 12.63 103.8 12.66Q100.0 12.69 96.2 12.70Q92.4 12.72 88.6 12.73Q84.8 12.73 81.0 12.74Q77.2 12.76 73.3 12.78Q69.5 12.80 65.7 12.83Q61.9 12.87 58.1 12.92Q54.3 12.98 50.5 13.06Q46.7 13.15 42.9 13.25Q39.1 13.36 35.3 13.49Q31.5 13.63 27.7 13.78Q23.8 13.93 20.0 14.10Q16.2 14.27 12.4 14.24Q8.6 14.20 4.8 13.05Z'/%3E%3C/svg%3E");
+  --ink-5: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath d='M1.0 8.93Q1.0 8.93 4.8 7.72Q8.6 6.50 12.4 6.41Q16.2 6.31 20.0 6.43Q23.8 6.55 27.7 6.66Q31.5 6.76 35.3 6.85Q39.1 6.94 42.9 7.01Q46.7 7.08 50.5 7.13Q54.3 7.19 58.1 7.22Q61.9 7.26 65.7 7.29Q69.5 7.32 73.3 7.34Q77.2 7.37 81.0 7.39Q84.8 7.41 88.6 7.44Q92.4 7.47 96.2 7.52Q100.0 7.56 103.8 7.61Q107.6 7.67 111.4 7.74Q115.2 7.82 119.0 7.91Q122.8 8.00 126.7 8.11Q130.5 8.22 134.3 8.34Q138.1 8.46 141.9 8.58Q145.7 8.71 149.5 8.84Q153.3 8.97 157.1 9.10Q160.9 9.22 164.7 9.35Q168.5 9.47 172.3 9.58Q176.2 9.70 180.0 9.81Q183.8 9.92 187.6 10.03Q191.4 10.14 195.2 10.28Q199.0 10.42 199.0 10.96Q199.0 11.49 195.2 11.76Q191.4 12.03 187.6 12.25Q183.8 12.48 180.0 12.68Q176.2 12.89 172.3 13.08Q168.5 13.27 164.7 13.45Q160.9 13.63 157.1 13.79Q153.3 13.95 149.5 14.10Q145.7 14.24 141.9 14.36Q138.1 14.49 134.3 14.58Q130.5 14.68 126.7 14.75Q122.8 14.81 119.0 14.85Q115.2 14.89 111.4 14.89Q107.6 14.89 103.8 14.87Q100.0 14.84 96.2 14.79Q92.4 14.74 88.6 14.66Q84.8 14.59 81.0 14.50Q77.2 14.42 73.3 14.32Q69.5 14.23 65.7 14.13Q61.9 14.04 58.1 13.95Q54.3 13.86 50.5 13.78Q46.7 13.71 42.9 13.64Q39.1 13.58 35.3 13.53Q31.5 13.48 27.7 13.44Q23.8 13.40 20.0 13.38Q16.2 13.35 12.4 13.11Q8.6 12.87 4.8 11.50Z'/%3E%3C/svg%3E");
+}
+.msg em,
+#fast span {
+  position: relative;
+  white-space: nowrap;
+}
+.msg em::after,
+#fast span::after {
+  content: '';
+  position: absolute;
+  left: -0.1em;
+  right: -0.14em;
+  bottom: -0.14em;
+  height: 0.46em;
+  background: currentColor;
+  -webkit-mask: var(--stroke, var(--ink-1)) 0 0 / 100% 100% no-repeat;
+  mask: var(--stroke, var(--ink-1)) 0 0 / 100% 100% no-repeat;
+  pointer-events: none;
+}
+.msg em {
+  --stroke: var(--ink-4);
+}
+.msg em::after {
+  right: 0;
+}
+#fast span::after {
+  --stroke: var(--ink-3);
+  clip-path: inset(0 100% 0 -2px);
+  transition: clip-path 260ms var(--ease-out);
+}
+@keyframes ink {
+  from {
+    clip-path: inset(0 100% 0 -2px);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  #fast:hover span::after {
+    clip-path: inset(0 -2px 0 -2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #fast span::after {
+    transition: none;
+  }
+}
+
+/* ---- Candy Digital: three projects in a row, wider than they are tall --------------------- */
+.games {
+  --w: min(80vw, calc((100vh - 364px) * 1.5));
+  --tall: 0.6667;
+}
+@media (min-width: 700px) {
+  .games {
+    --w: min(500px, calc((100vh - 370px) * 1.5));
+  }
+}
+
+/* ---- The college website: a page that loads as it did in 2005 ----------------------------- */
+.card.modem {
+  width: 84%;
+  max-width: none;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #fff;
+}
+.card.modem img {
+  width: 100%;
+  height: auto;
+  border-radius: 0;
+}
+@media (min-width: 700px) {
+  .card.modem {
+    width: 460px;
+  }
+}
+
+/* ---- Fast mode --------------------------------------------------------------------------- */
+#fast {
+  gap: 7px;
+  padding: 0 18px 0 14px;
+  transition: transform var(--fast) var(--ease-out), background-color var(--fast) ease;
+}
+#fast[hidden] {
+  display: none;
+}
+#fast span::after {
+  content: none;
+}
+#fast[aria-pressed='true'] {
+  background: var(--yellow);
+}
+#fast svg {
+  flex: none;
+}
+@keyframes bolt {
+  from {
+    transform: rotate(-14deg) scale(1.12);
+  }
+  to {
+    transform: rotate(12deg) scale(1.12);
+  }
+}
+#fast[aria-pressed='true'] svg {
+  animation: bolt 90ms linear infinite alternate;
+}
+@media (hover: hover) and (pointer: fine) {
+  #fast:not([aria-pressed]):hover svg {
+    animation: bolt 90ms linear 5 alternate;
+  }
+}
+@media (max-width: 479px) {
+  #fast {
+    gap: 5px;
+    padding: 0 13px 0 10px;
+  }
+}
+#fast.small {
+  width: 48px;
+  padding: 0;
+  justify-content: center;
+}
+#fast.small span {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  #fast svg {
+    animation: none !important;
+  }
+}
+
+/* ---- The Woodie takes his place: the circle at its largest ------------------------------- */
+.avatar.brawl {
+  position: relative;
+  width: 56px;
+  height: 56px;
+}
+.brawl .ring,
+.brawl .disc {
+  width: 142px;
+  height: 142px;
+}
+.brawl .ring {
+  position: absolute;
+  top: 0;
+  left: -43px;
+  box-shadow: 0 0 0 7.6px var(--paper);
+}
+.brawl .disc {
+  clip-path: none;
+}
+.brawl .disc img {
+  visibility: hidden;
+}
+.bout {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---- Roblox: as wide as the row of films above it ---------------------------------------- */
+.card.wide {
+  width: min(80vw, calc((100vh - 364px) * 1.5));
+}
+@media (min-width: 700px) {
+  .card.wide {
+    width: min(500px, calc((100vh - 370px) * 1.5));
+  }
+}
+
+/* ---- The rows: a still picture lies on each film until it plays --------------------------- */
+.deck .sheet .veil {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: cover;
+  border-radius: 18px;
+  pointer-events: none;
+  transition: opacity 260ms linear;
+}
+.deck .sheet .veil.off {
+  opacity: 0;
+  transition-duration: 420ms;
+}
+.calm .deck .sheet .veil {
+  display: none;
+}
+
+/* ---- The boardroom: a stick figure film --------------------------------------------------- */
+.card.skit {
+  width: min(100%, calc((100vh - 330px) * 1.5));
+  max-width: none;
+}
+.card.skit video {
+  width: 100%;
+  height: auto;
+  background: #fdfaf1;
+}
+@media (min-width: 700px) {
+  .card.skit {
+    width: min(540px, calc((100vh - 370px) * 1.5));
+  }
+}

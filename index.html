@@ -3,19 +3,18 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Chris Wallace — Product designer and AI builder</title>
-    <meta name="description" content="Chris Wallace is a product designer and AI builder who uses AI to craft brands, products and experiences. Staff product designer at Homebase, founder of Pendium." />
+    <title>Chris Wallace | Product designer and AI builder</title>
+    <meta name="description" content="Chris Wallace is an AI-enabled product designer, design engineer, and builder." />
+    <meta name="theme-color" content="#f1ebdb" />
     <link rel="canonical" href="https://chriswallace.net/" />
-    <meta name="theme-color" content="#1f2120" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://chriswallace.net/" />
-    <meta property="og:title" content="Chris Wallace — Product designer and AI builder" />
-    <meta
-      property="og:description"
-      content="Product designer and AI builder. See the work, from hand-built websites to AI products, on an interactive pixel planet."
-    />
-    <meta property="og:image" content="https://chriswallace.net/assets/folio/share.jpg" />
-    <meta property="og:image:alt" content="A blue pixel planet and the work of Chris Wallace." />
+    <meta property="og:title" content="Chris Wallace | Product designer and AI builder" />
+    <meta property="og:description" content="Chris Wallace is an AI-enabled product designer, design engineer, and builder." />
+    <meta property="og:image" content="https://chriswallace.net/assets/chat/share.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Chris Wallace, with the first message of a chat: Hi, I’m Chris. I’m a product builder, designer, and engineer." />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json">
       {
@@ -50,246 +49,210 @@
     </script>
     <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg" />
     <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png" />
-
-    <!-- Only what the landing screen and the timeline need. The project windows'
-         code and Arden's 3D head load on demand (see loadViewer and loadArden). -->
-    <link rel="preload" href="assets/fonts/shoulders.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="assets/folio/site.css?v=gpu1" />
-    <script defer src="assets/folio/memories.js?v=gpu1"></script>
-    <script defer src="assets/folio/orbit.js?v=gpu1"></script>
-    <script defer src="assets/folio/machine-audio.js?v=ringfade2"></script>
-    <script defer src="assets/folio/site.js?v=pendium2"></script>
-    <script defer src="assets/folio/marks.js?v=gpu1"></script>
-    <script defer src="assets/folio/editions.js?v=words1"></script>
-    <script defer src="assets/folio/spray.js?v=gpu1"></script>
+    <script>
+      // The messages wait for their turn only while the script can bring them in. If it
+      // has not started in four seconds, or it fails, the whole story shows.
+      ;(function (root) {
+        root.classList.add('live')
+        var all = function () { if (!window.chatOn) root.classList.remove('live') }
+        addEventListener('error', all, true)
+        addEventListener('unhandledrejection', all)
+        setTimeout(all, 4000)
+      })(document.documentElement)
+    </script>
+    <link rel="preload" href="assets/chat/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="assets/chat/chat.css?v=1" />
+    <!-- Animated emoji: Noto Emoji Animation by Google, CC BY 4.0, made smaller. See media/emoji/CREDITS.txt -->
+    <link rel="preload" as="image" href="assets/chat/media/emoji/1f44b.webp" media="(prefers-reduced-motion: no-preference)" />
   </head>
-  <body>
-    <div id="machine">
-      <canvas id="ink" aria-hidden="true"></canvas>
-      <img id="plate" src="assets/folio/compass.webp" fetchpriority="high" alt="" hidden />
-      <canvas id="dividers" aria-hidden="true"></canvas>
-      <a id="boot" href="#terminal" aria-label="Enter Chris Wallace’s portfolio" aria-keyshortcuts="Enter"></a>
-    </div>
-    <p id="prologue" aria-live="polite" aria-atomic="true" hidden>
-      <span class="era"><span class="period"></span>·<span class="era-name"></span></span>
-      <span class="line"></span>
-    </p>
-    <button id="skip-flight" aria-keyshortcuts="Escape" hidden>Skip intro ↗</button>
-    <button id="sound" aria-label="Play audio" hidden>
-      <svg viewBox="0 0 32 20" width="32" height="20" fill="currentColor" aria-hidden="true">
-        <g class="levels">
-          <rect x="1" y="7" width="1.6" height="6" rx=".8"/>
-          <rect x="5" y="3" width="1.6" height="14" rx=".8"/>
-          <rect x="9" y="5" width="1.6" height="10" rx=".8"/>
-          <rect x="13" y="7" width="1.6" height="6" rx=".8"/>
-        </g>
-        <path class="pause" d="M22 5h2.5v10H22zm5.5 0H30v10h-2.5z"/>
-        <path class="play" d="M22 4.5 31 10l-9 5.5z"/>
-      </svg>
-    </button>
-    <main id="terminal" hidden>
-      <header>
-        <h1>
-          <span class="unseen">Chris Wallace, product designer and AI builder</span>
-          <button id="identity" aria-label="Chris Wallace, show next role" disabled>
-            <img src="assets/folio/seal.svg" alt="" width="35" height="46" />
-            <canvas width="600" height="192" aria-hidden="true"></canvas>
-          </button>
-        </h1>
-        <div class="actions glass">
-          <a href="mailto:chris@chriswallace.net" class="contact">Contact ↗</a>
-          <a class="reset" href="#top" aria-label="Reboot" title="Reboot"
-            ><svg
-              width="17"
-              height="17"
-              viewBox="0 0 20 20"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              aria-hidden="true"
-            >
-              <path d="M10 1v8M6 4a7.5 7.5 0 1 0 8 0" /></svg
-          ></a>
-        </div>
-      </header>
-      <section id="sky" aria-label="Design history">
-        <canvas
-          id="orbit"
-          tabindex="0"
-          aria-keyshortcuts="P S"
-          aria-label="Click or press Space to reveal the next memory. Drag or use left and right arrows to move through time. P toggles motion. S shuffles colors and rings."
-        ></canvas>
+  <body id="page">
+    <header>
+      <h1>
+        <span class="unseen">Chris Wallace</span>
+        <a class="avatar" href="#hello" aria-label="Back to the first message" hidden><span class="ring"><span class="disc"><img class="mug" src="assets/chat/media/chris-face-small.webp" width="168" height="168" alt="" /><img class="bark" src="assets/chat/media/woodie-1243-small.webp" width="168" height="168" alt="" /></span></span></a>
+      </h1>
+    </header>
+
+
+    <main id="top" tabindex="0" aria-label="Messages from Chris. Press Space for the next message, or P to pause.">
+      <div id="chat" role="log">
+      <section id="hello" data-ask="What’s your approach?">
+        <figure class="msg card me" data-note="welcome to my chat" data-emoji="1f44b" data-wait="2400"><span class="frame"><img src="assets/chat/media/chris-studio.webp" width="960" height="1200" alt="Chris smiles at his desk. A guitar and a framed print hang on the wall behind him" /></span></figure>
+        <p class="msg">Hi, I’m Chris. I’m a product builder, designer, and engineer.</p>
+        <p class="msg">In 20+ years, I’ve built a lot of digital products.</p>
       </section>
-      <footer>
-        <div id="story" aria-live="polite" aria-atomic="true">
-          <button data-note="note-first" aria-haspopup="dialog" aria-controls="note" hidden><span>A cancer diagnosis, college dropout, baby on the way,</span><br /><span>married my high school sweetheart.</span></button>
-          <button data-note="note-agency" aria-haspopup="dialog" aria-controls="note" hidden><span>I co-founded a web design agency</span><br /><span>for digital publishers and media.</span></button>
-          <button data-note="note-woodies" aria-haspopup="dialog" aria-controls="note" hidden><span>I rallied a team of artists and blockchain engineers.</span><br /><span>We sold nearly 10,000 Woodies and planted a million trees.</span></button>
-          <button data-note="note-candy" aria-haspopup="dialog" aria-controls="note" hidden><span>I led product design for a digital collectible company,</span><br /><span>working with DC Comics and MLB.</span></button>
-          <button data-note="note-roblox" aria-haspopup="dialog" aria-controls="note" hidden><span>I designed an avatar bundle submission flow</span><br /><span>for Roblox Studio.</span></button>
-          <button data-note="note-now" aria-haspopup="dialog" aria-controls="note"><span>I design AI tools for small businesses.</span><br /><span>After hours, I build apps and games with AI.</span></button>
+
+      <section id="work" data-ask="Ok, so what’s your origin story?">
+        <p class="msg">This is how I think about design and building.</p>
+        <figure class="msg deck" data-note="hanging posters…" data-emoji="2728" data-label="Six posters on how I think">
+          <div class="pile" tabindex="-1">
+            <div class="sheet"><video src="assets/chat/media/think-asks.mp4" poster="assets/chat/media/think-asks.webp" width="864" height="1222" muted playsinline preload="none" aria-label="Poster: I start with questions. I learn how people really work, then I design for that. A question mark made of questions"></video></div>
+            <div class="sheet"><video src="assets/chat/media/think2-sense.mp4" poster="assets/chat/media/think2-sense.webp" data-still="6.2" width="864" height="1222" muted playsinline preload="none" aria-label="Poster: I think in systems. I optimize experiences for delight and trust. Loose screens line up"></video></div>
+            <div class="sheet"><video src="assets/chat/media/think2-ships.mp4" poster="assets/chat/media/think2-ships.webp" width="864" height="1222" muted playsinline preload="none" aria-label="Poster: Designing is building. I often design in code. It helps me validate ideas faster. A drawn globe turns into code"></video></div>
+            <div class="sheet"><video src="assets/chat/media/think2-agents.mp4" poster="assets/chat/media/think2-agents.webp" data-still="4.6" width="864" height="1222" muted playsinline preload="none" aria-label="Poster: I build with AI. Agents do the heavy lifting. I use my judgment. Twelve small robots wake up at their desks"></video></div>
+            <div class="sheet"><video src="assets/chat/media/think-grows.mp4" poster="assets/chat/media/think-grows.webp" data-still="5.4" width="864" height="1222" muted playsinline preload="none" aria-label="Poster: I help teams grow. I show people how I work, so they can build this way too. Faces grow like flowers from five heads"></video></div>
+            <div class="sheet"><video src="assets/chat/media/think-surfaces.mp4" poster="assets/chat/media/think-surfaces.webp" width="864" height="1222" muted playsinline preload="none" aria-label="Poster: I build audiences on new surfaces. I make things for them before there are rules. A crowd of faces looks at a television that becomes a phone"></video></div>
+          </div>
+          <figcaption><h2>How I think</h2> <span class="years">6 posters</span></figcaption>
+        </figure>
+      </section>
+
+      <section id="webmaster" data-ask="What came next?">
+        <div class="name"><h2>The Webmaster</h2> <span class="years">2005-2009</span></div>
+        <p class="msg">I got cancer, dropped out of college, married my high school sweetheart.</p>
+        <p class="msg">We had our first kid by the time I was 20.</p>
+        <p class="msg">I got my first web design job at the college where both my parents worked.</p>
+        <p class="msg">I met with the president, pitched him on hiring me, and he agreed.</p>
+        <figure class="msg card skit" data-note="crossing my fingers…" data-emoji="1f91e">
+          <video src="assets/chat/media/boardroom2.mp4" poster="assets/chat/media/boardroom2.webp" width="1320" height="880" muted loop playsinline preload="none" aria-label="A stick figure cartoon. Chris walks into a boardroom, where the president sits at the far end of the table. Chris: gib me job. I gib you website. The president: uh, ok. deal. Chris: ok, gotta go to chemo. bye"></video>
+        </figure>
+        <p class="msg">So I built their new website for free while I did chemo.</p>
+        <figure class="msg card modem" data-note="dialing up…|loading one picture at a time…" data-emoji="1f4bb|1f40c">
+          <img src="assets/chat/media/college-2005.webp" width="1320" height="848" alt="The Saint Louis Christian College home page in 2005: a navy header, a row of menu links and a photo of a basketball game" />
+        </figure>
+        <p class="msg" data-note="printing business cards…" data-emoji="1f5a8_fe0f">My first job title was “Webmaster.”</p>
+      </section>
+
+      <section id="lift" data-ask="What happened next?">
+        <div class="name"><h2>Lift UX</h2> <span class="years">2009 to 2017</span></div>
+        <p class="msg" data-note="filling the tank…" data-emoji="1f697">I designed e-commerce websites and was a design engineer for Enterprise Rent-A-Car.</p>
+        <p class="msg">In 2009, I co-founded Lift UX, a web design agency working with digital publishers and media companies.</p>
+        <p class="msg" data-note="locking the doors…" data-emoji="1f512">We built AMC Story Sync for <em>The Walking Dead</em>.</p>
+        <figure class="msg card" data-note="rewinding the tape…" data-emoji="1f3ac">
+          <video src="assets/chat/media/story-sync.mp4" poster="assets/chat/media/story-sync.webp" width="1120" height="630" muted loop playsinline preload="none" aria-label="Story Sync on a laptop, in step with the episode on the television behind it"></video>
+        </figure>
+        <p class="msg">It was a companion app that connected people to each live episode. It got an Emmy nomination in 2013.</p>
+        <figure class="msg poll" data-note="opening the poll…" data-emoji="1f5f3_fe0f">
+          <figcaption>Something is at the door.<br />What do you do?</figcaption>
+          <button type="button" aria-pressed="false"><span>Hide</span></button>
+          <button type="button" aria-pressed="false"><span>Try to run</span></button>
+        </figure>
+      </section>
+
+      <section id="tenup" data-ask="And after 10up?">
+        <div class="name"><h2>10up</h2> <span class="years">2017 to 2021</span></div>
+        <p class="msg" data-note="setting out 20 more chairs…" data-emoji="1f605">10up acquired Lift UX, the agency I co-founded. I led the design team and grew it from 5 people to more than 25.</p>
+        <p class="msg" data-note="taking a number…" data-emoji="1f39f_fe0f">We redesigned the California DMV website.</p>
+        <figure class="msg card pair">
+          <img src="assets/chat/media/dmv-new.webp" width="1040" height="806" alt="The new California DMV home page, with a drawing of the Golden Gate Bridge and the words How can we help you today?" />
+          <img src="assets/chat/media/dmv-2020.webp" width="1040" height="806" alt="The California DMV home page before the redesign." />
+        </figure>
+        <p class="msg">It had 34 million views in its first week.</p>
+        <p class="msg">People wrote love stories about it on Twitter.</p>
+        <div class="msg tweets" data-note="reading the replies…" data-emoji="1f440">
+          <a href="https://x.com/troutgirl/status/1293007070766096385" target="_blank" rel="noopener"><span><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" /></svg><b>Joyce Park</b> <i>@troutgirl</i><time>Aug 10, 2020</time></span><q>Since I often complain about crap websites, I want to note: the new California DMV site is 🔥🔥🔥</q></a>
+          <a href="https://x.com/julianeon/status/1293016330572984320" target="_blank" rel="noopener"><span><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" /></svg><b>Julian</b> <i>@julianeon</i><time>Aug 10, 2020</time></span><q>Nice catch - it looks great!  I would never have thought to look to the DMV for good design.</q></a>
+          <a href="https://x.com/troutgirl/status/1293016763253182464" target="_blank" rel="noopener"><span><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" /></svg><b>Joyce Park</b> <i>@troutgirl</i><time>Aug 10, 2020</time></span><q>I&#39;m pretty sure they hired some kind of tech SWAT team to work on this!</q></a>
+          <a href="https://x.com/maxwindiff/status/1363302955999354880" target="_blank" rel="noopener"><span><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" /></svg><b>Max Ng</b> <i>@maxwindiff</i><time>Feb 20, 2021</time></span><q>Can&#39;t believe I&#39;m saying this, but the new website of @CA_DMV is really well done!</q></a>
         </div>
-        <nav id="timeline" aria-label="My design history">
-          <button><span>Webmaster</span></button>
-          <button data-project="agency"><span>Agency</span></button>
-          <button data-project="woodies"><span>Woodies</span></button>
-          <button data-project="candy"><span>Candy</span></button>
-          <button data-project="roblox"><span>Roblox</span></button>
-          <button aria-current="step"><span>Now</span></button>
-        </nav>
-        <div id="startup" hidden>
-          <span id="status">One ring for each chapter</span>
-          <div id="loading-track" aria-hidden="true"></div>
-          <button id="skip">Skip intro ↗</button>
-        </div>
-        <nav class="work-pair agency" data-chapter="agency" aria-label="Agency work" hidden>
-          <a class="glass" href="#lift" aria-haspopup="dialog">
-            <img src="assets/folio/chips/sync.webp" width="24" height="24" loading="lazy" decoding="async" alt="" />
-            <span>Walking Dead Story Sync<small>2x Emmy-nominated work</small></span>
-          </a>
-          <a class="glass" href="#dmv" aria-haspopup="dialog">
-            <img src="assets/folio/chips/dmv.webp" width="24" height="24" loading="lazy" decoding="async" alt="" />
-            <span>California DMV Redesign<small>Covid era dinosaur modernization</small></span>
-          </a>
-        </nav>
-        <nav class="work-pair woodies" data-chapter="woodies" aria-label="Woodies work" hidden>
-          <a class="glass" href="#woodies" aria-haspopup="dialog">
-            <img src="assets/folio/chips/woodie.webp" width="24" height="24" loading="lazy" decoding="async" alt="" />
-            <span>Woodie #1188<small>3D avatar</small></span>
-          </a>
-          <a class="glass" href="#origin" aria-haspopup="dialog">
-            <img src="assets/folio/chips/origin.webp" width="24" height="24" loading="lazy" decoding="async" alt="" />
-            <span>Woodies Origin short film<small>3:39</small></span>
-          </a>
-        </nav>
-        <nav class="work-pair candy" data-chapter="candy" aria-label="Candy Digital work" hidden>
-          <a class="glass" href="#dynasty"
-            ><img src="assets/folio/chips/dynasty.webp" width="24" height="24" loading="lazy" decoding="async" alt="" /><span
-              >MLB Mobile Game</span
-            ></a
-          >
-          <a class="glass" href="#palm-quest"
-            ><img src="assets/folio/chips/palm-quest.webp" width="24" height="24" loading="lazy" decoding="async" alt="" /><span
-              >Palm Quest</span
-            ></a
-          >
-          <a class="glass" href="#overdrive"
-            ><img src="assets/folio/chips/overdrive.webp" width="24" height="24" loading="lazy" decoding="async" alt="" /><span
-              >DC Overdrive</span
-            ></a
-          >
-          <a class="glass" href="#marketplace"
-            ><img src="assets/folio/chips/marketplace.webp" width="24" height="24" loading="lazy" decoding="async" alt="" /><span
-              >Candy.com</span
-            ></a
-          >
-        </nav>
-        <nav class="work-pair" data-chapter="roblox" aria-label="Roblox work" hidden>
-          <a class="glass" href="#roblox" aria-haspopup="dialog">
-            <img src="assets/folio/chips/roblox.webp" width="24" height="24" loading="lazy" decoding="async" alt="" />
-            <span>Avatar bundle workflow</span>
-          </a>
-        </nav>
-        <nav class="work-pair now" data-chapter="now" aria-label="Current work">
-          <a class="glass" href="#homebase" aria-haspopup="dialog"
-            ><img src="assets/images/dock/homebase.svg" width="24" height="24" loading="lazy" decoding="async" alt="" /><span
-              >Homebase<small>Staff Product Designer</small></span
-            ></a
-          >
-          <a class="glass" href="#pendium" aria-haspopup="dialog"
-            ><img src="assets/folio/chips/pendium.webp" width="24" height="24" loading="lazy" decoding="async" alt="" /><span
-              >Pendium<small>Independent studio</small></span
-            ></a
-          >
-        </nav>
-      </footer>
-      <dialog id="note" aria-labelledby="note-title">
-        <button id="dismiss-note" class="glass" autofocus aria-label="Close story">
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-            <path d="M5 5l14 14M19 5 5 19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
-          </svg>
-        </button>
-        <article>
-          <div id="note-chapter"></div>
-          <h2 id="note-title"></h2>
-          <div id="note-first" hidden>
-            <p>Kind of a rough start. I negotiated my first web design job with the college my parents both worked at. I worked for free on their new website while I did chemo.</p>
-            <p>Photoshop and Dreamweaver were my jam. My first job title was “Webmaster.” I did all the things: graphic + web design and development.</p>
+      </section>
+
+      <section id="woodies" data-ask="And after Woodies?">
+        <div class="name"><h2>Woodies</h2> <span class="years">2021 to 2024</span></div>
+        <p class="msg">I gathered a team of artists and blockchain builders.</p>
+        <figure class="msg card woods" data-note="waking them up…" data-emoji="1f440">
+          <img src="assets/chat/media/woodie-2.webp" width="480" height="480" alt="A Woodie with three eyes, teal hair, yellow flowers and a white turtleneck, on light blue" />
+          <img class="lead" src="assets/chat/media/woodie-1243.webp" width="480" height="480" alt="Woodie 1243, with horns, red leaf hair on fire and a black mask with a blue grin" />
+          <img src="assets/chat/media/woodie-3.webp" width="480" height="480" alt="A Woodie with a blackbird on its pale hair and a caterpillar in one eye" />
+          <img src="assets/chat/media/woodie-4.webp" width="480" height="480" alt="A Woodie with branches in its red hair and crosses for eyes" />
+        </figure>
+        <p class="msg">That’s better.</p>
+        <p class="msg" data-note="watering…" data-emoji="1f331">We sold nearly 10,000 Woodies NFTs and planted a million trees.</p>
+        <figure class="msg card emo"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/chat/media/emoji/1f332-still.webp" /><img src="assets/chat/media/emoji/1f332.webp" width="104" height="104" alt="A tree" /></picture></figure>
+        <p class="msg">We made a short film, <em>Woodies Origin</em>, that gave them a world to live in.</p>
+        <figure class="msg card film" data-film="assets/chat/media/woodies-origin.mp4" data-name="Woodies Origin, the short film" data-note="dimming the lights…" data-emoji="1f37f">
+          <video src="assets/chat/media/origin.mp4" poster="assets/chat/media/origin.webp" width="1120" height="630" muted loop playsinline preload="none" aria-label="A scene from Woodies Origin: Arden, a boy made of wood, in an autumn forest"></video>
+          <button type="button" class="go" aria-label="Play Woodies Origin, 3 minutes 39 seconds"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M6 3.6v16.800c0 .9 1 1.500 1.800 1l13.400-8.400c.8-.5.8-1.500 0-2L7.800 2.600C7 2.100 6 2.700 6 3.600z" /></svg></button>
+        </figure>
+      </section>
+
+      <section id="candy" data-ask="Where did you go next?">
+        <div class="name"><h2>Candy Digital</h2> <span class="years">2024</span></div>
+        <p class="msg" data-note="opening a pack…" data-emoji="1f381">I led product design for a licensed digital collectibles company.</p>
+        <p class="msg">We worked with MLB and DC Comics.</p>
+        <figure class="msg deck apps games" data-note="warming up…" data-emoji="1f525" data-label="Three projects from Candy Digital">
+          <div class="pile">
+            <div class="sheet"><video src="assets/chat/media/candy-dynasty.mp4" poster="assets/chat/media/candy-dynasty-first.webp" data-still="1" width="960" height="640" muted playsinline preload="none" aria-label="A baseball card game on a phone: league play, a lineup and a schedule"></video><div class="tag"><p><b>MLB Dynasty</b><span>Baseball card game</span></p></div></div>
+            <div class="sheet"><video src="assets/chat/media/candy-overdrive.mp4" poster="assets/chat/media/candy-overdrive.webp" data-still="6.75" width="960" height="640" muted playsinline preload="none" aria-label="A Catwoman comic opens on a tablet, and the reader moves from panel to panel"></video><div class="tag"><p><b>DC Overdrive</b><span>Interactive comic book reader</span></p></div></div>
+            <div class="sheet"><video src="assets/chat/media/candy-palm.mp4" poster="assets/chat/media/candy-palm.webp" data-still="1" width="960" height="640" muted playsinline preload="none" aria-label="A temple in the jungle opens, and a list of quests appears in glowing yellow type"></video><div class="tag"><p><b>Palm Quest</b><span>Quests on the Palm Network</span></p></div></div>
           </div>
-          <div id="note-agency" hidden>
-            <p>At Lift UX, we built a second screen for <em>The Walking Dead</em>. Fans could vote in polls on AMC Story Sync as an episode unfolded on TV.</p>
-            <p>At 10up, I led a team of 25 as a design executive. We redesigned the California DMV website, which had 34 million views in its first week.</p>
+        </figure>
+        <p class="msg">This is where I started to incorporate AI heavily in my design process.</p>
+      </section>
+
+      <section id="roblox" data-ask="What else do you build?">
+        <div class="name"><h2>Roblox</h2> <span class="years">2025</span></div>
+        <p class="msg" data-note="picking a jacket…" data-emoji="1f60e">Roblox. I designed a publishing flow for avatars with clothing and accessories.</p>
+        <figure class="msg card wide" data-note="packing it all in one box…" data-emoji="1f4e6">
+          <video src="assets/chat/media/roblox.mp4" poster="assets/chat/media/roblox.webp" width="1120" height="700" muted loop playsinline preload="none" aria-label="A creator checks each item of an avatar, puts them in a bundle and submits it"></video>
+        </figure>
+        <p class="msg">Creators had trouble submitting many items quickly, so I asked about their pain points.</p>
+        <p class="msg">Then I designed one flow for the body, clothes and accessories together.</p>
+      </section>
+
+      <section id="pendium" data-ask="What is your day job?">
+        <p class="msg" data-note="making more coffee…" data-emoji="2615">After hours, I build apps and games with AI.</p>
+        <p class="msg">Pendium is an AI-powered software factory. I run it with my agents.</p>
+        <p class="msg">These are five of its products.</p>
+        <figure class="msg deck apps" data-note="clearing the desk…|lining up all five…" data-emoji="1f9f9|1f3af" data-label="Five products from Pendium">
+          <div class="pile" tabindex="-1">
+            <div class="sheet"><video src="assets/chat/media/emeri-city.mp4" poster="assets/chat/media/emeri-city.webp" width="800" height="1000" muted playsinline preload="none" aria-label="A white bird flies over a city at night, as at the top of emeri.org"></video><div class="tag"><p><b>Emeri</b><span>AI training</span></p><a href="https://emeri.org/" target="_blank" rel="noopener" draggable="false" aria-label="Visit Emeri, opens in a new tab">Visit<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg></a></div></div>
+            <div class="sheet"><video src="assets/chat/media/hollerback-request.mp4" poster="assets/chat/media/hollerback-request.webp" data-still="9.5" width="800" height="1000" muted playsinline preload="none" aria-label="A tradesman works on an air conditioner. In chat bubbles, Hollerback books an AC repair for Tuesday at ten"></video><div class="tag"><p><b>Hollerback</b><span>AI receptionist</span></p><a href="https://hollerback.dev/" target="_blank" rel="noopener" draggable="false" aria-label="Visit Hollerback, opens in a new tab">Visit<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg></a></div></div>
+            <div class="sheet"><video src="assets/chat/media/film-lofty.mp4" poster="assets/chat/media/film-lofty.webp" width="800" height="1000" muted playsinline preload="none" aria-label="A pixel tower, where the rooms light up one by one"></video><div class="tag"><p><b>Lofty Ambitions</b><span>Tower game</span></p><a href="https://pendium.co/lofty-ambitions/" target="_blank" rel="noopener" draggable="false" aria-label="Visit Lofty Ambitions, opens in a new tab">Visit<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg></a></div></div>
+            <div class="sheet"><video src="assets/chat/media/film-treetop.mp4" poster="assets/chat/media/film-treetop.webp" width="800" height="1000" muted playsinline preload="none" aria-label="A lookout tower, from sunset to a night with stars"></video><div class="tag"><p><b>Treetop</b><span>Mac app</span></p><a href="https://pendium.co/treetop/" target="_blank" rel="noopener" draggable="false" aria-label="Visit Treetop, opens in a new tab">Visit<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg></a></div></div>
+            <div class="sheet"><video src="assets/chat/media/film-omello.mp4" poster="assets/chat/media/film-omello.webp" width="800" height="1000" muted playsinline preload="none" aria-label="A friendly yellow llama hops and blinks"></video><div class="tag"><p><b>Omello</b><span>iPhone app</span></p><a href="https://pendium.co/omello/" target="_blank" rel="noopener" draggable="false" aria-label="Visit Omello, opens in a new tab">Visit<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg></a></div></div>
           </div>
-          <div id="note-woodies" hidden>
-            <p>NFTs were cool back then. So we designed one of the most compelling story-based IPs in Web3. The roadmap included 3D characters and physical merch.</p>
-            <p>We also worked with Woodblock on <em>Woodies Origin</em>, a short film that gave those characters a world to live in.</p>
+          <figcaption><h2>Pendium</h2> <span class="years">2026</span></figcaption>
+        </figure>
+      </section>
+
+      <section id="now" data-ask="And outside of work?">
+        <div class="name"><h2>Homebase</h2> <span class="years">Now</span></div>
+        <p class="msg" data-note="asking who is free…" data-emoji="1f514">I design AI tools for small businesses.</p>
+        <p class="msg">I lead design for Homebase Assistant.</p>
+        <figure class="msg card square" data-note="finding a cover…" data-emoji="1f50e">
+          <video src="assets/chat/media/assistant-square.mp4" poster="assets/chat/media/assistant-square.webp" width="880" height="880" muted loop playsinline preload="none" aria-label="Homebase Assistant on a phone, messaging three servers to cover a shift"></video>
+        </figure>
+        <p class="msg">It is an AI agent inside the app that small businesses use for time tracking, scheduling, payroll and HR.</p>
+      </section>
+
+      <section id="contact">
+        <div class="name"><h2>Kirkwood</h2> <span class="years">Missouri</span></div>
+        <p class="msg" data-note="queueing for a match…" data-emoji="1f3c6">I enjoy competitive gaming with Overwatch.</p>
+        <p class="msg" data-note="walking home…" data-emoji="1f3e0">I live in Kirkwood, Missouri, with my wife and three kids.</p>
+        <p class="msg" data-note="tying my shoes…" data-emoji="1f45f">I like to take walks around the city.</p>
+        <p class="msg">I’m always excited to meet others exploring technology and design. Say hi!</p>
+        <figure class="msg person" data-note="finding a pen…" data-emoji="270d_fe0f">
+          <div class="poster">
+            <div class="face">
+              <img src="assets/chat/media/chris-card.webp" width="1020" height="1080" alt="Chris Wallace" />
+              <figcaption><b>Chris Wallace</b><span>chris@chriswallace.net</span></figcaption>
+            </div>
+            <nav aria-label="Get in touch with Chris Wallace">
+              <a class="mail" href="mailto:chris@chriswallace.net"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4.5h15v11h-15zM3 5l7 6 7-6" /></svg><span>Email me</span></a>
+              <a class="mark" href="https://www.linkedin.com/in/chriswallace2" aria-label="LinkedIn"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M3 8.5h4V21H3zM5 2.5A2.25 2.25 0 1 1 5 7 2.25 2.25 0 0 1 5 2.5zM9.5 8.5h3.8v1.7h.06c.53-1 1.83-2.05 3.76-2.05C21.1 8.150 22 10.8 22 14.2V21h-4v-6c0-1.43-.03-3.27-2-3.27s-2.3 1.56-2.3 3.17V21H9.5z" /></svg></a>
+              <a class="mark" href="https://x.com/chriswallace" aria-label="X"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" /></svg></a>
+            </nav>
           </div>
-          <div id="note-candy" hidden>
-            <p>I got to develop futuristic interfaces and optimize our e-commerce flows. One big area of focus was onboarding physical collectors to digital, educating them on the benefits.</p>
-            <p>This is where I started prototyping with AI and experimenting with new workflows.</p>
-          </div>
-          <div id="note-roblox" hidden>
-            <p>Creators struggled with submitting multiple assets quickly and efficiently. I interviewed them and learned what the biggest problems were.</p>
-            <p>I tested multiple design approaches and crafted a workflow within Avatar Auto-Setup that allowed submitting a full avatar bundle with accessories/clothing.</p>
-          </div>
-          <div id="note-now" hidden>
-            <p>Married to my high school sweetheart, I’m also a dad of three (not-so-little) kids and a designer, builder, and entrepreneur. I’ve bought, sold, and run companies to the tune of tens of millions of dollars.</p>
-            <p>At Homebase, I design Homebase Assistant, a purpose-built AI agent embedded in our time tracking, scheduling, payroll and HR app.</p>
-          </div>
-        </article>
-      </dialog>
-      <dialog id="inspector" aria-labelledby="filename">
-        <button id="close" aria-label="Close window" autofocus>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" /></svg>
-        </button>
-        <div id="stack">
-          <button class="peek" tabindex="-1" hidden><img alt="" /></button>
-          <button class="peek" tabindex="-1" hidden><img alt="" /></button>
-          <div id="front"><div id="content"></div></div>
-        </div>
-        <div id="titlebar">
-          <span id="filename" aria-live="polite" aria-atomic="true">
-            <span id="project"></span><span id="file"></span>
-          </span>
-          <nav id="tools" aria-label="Project files" hidden>
-            <button id="prev" aria-label="Previous item" aria-keyshortcuts="ArrowLeft">
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 4-6 6 6 6" /></svg>
-            </button>
-            <div id="thumbnails"></div>
-            <button id="next" aria-label="Next item" aria-keyshortcuts="ArrowRight">
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 4 6 6-6 6" /></svg>
-            </button>
-          </nav>
-          <div id="viewer-actions">
-            <a class="external" href="https://pendium.co/" target="_blank" rel="noopener">Website ↗</a>
-            <button class="external" id="back-to-site" hidden>← Launch site</button>
-            <button id="device" hidden aria-label="Switch to phone view">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="6" y="2" width="12" height="20" rx="2" />
-                <path d="M11 19h2" />
-              </svg>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="2" y="4" width="20" height="14" rx="2" />
-                <path d="M12 18v3M8 21h8" />
-              </svg>
-            </button>
-          </div>
-        </div>
-      </dialog>
+        </figure>
+      </section>
+      </div>
     </main>
-    <noscript
-      ><style>
-        #machine {
-          display: none;
-        }
-        body {
-          color: white;
-          padding: 10vw;
-        }
-      </style>
-      Chris Wallace · <a href="assets/folio/coverage.mp4">Homebase</a> ·
-      <a href="assets/folio/pendium/studio-film.mp4">Pendium</a> ·
-      <a href="mailto:chris@chriswallace.net">Email</a>
-    </noscript>
+
+    <div id="bar" hidden>
+      <button id="fast" type="button" aria-label="Fast mode: skip to the end">
+        <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M9.6.8 2.900 9.100h4.300L6 15.200l7.100-8.700H8.700z" stroke="currentColor" stroke-width="1" stroke-linejoin="round" /></svg>
+        <span>Fast mode</span>
+      </button>
+      <button id="ask" type="button" hidden>
+        <span></span>
+        <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 1l6 6-1.4 1.4L9 4.8V15H7V4.8L3.4 8.4 2 7z" /></svg>
+      </button>
+      <button id="again" type="button" hidden>
+        <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.6 6.2A5.7 5.7 0 1 1 2.5 9.9M2.3 2.3v4h4" /></svg>
+        <span>Start again</span>
+      </button>
+    </div>
+    <script type="module" src="assets/chat/chat.js?v=1"></script>
   </body>
 </html>
