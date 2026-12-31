@@ -110,7 +110,7 @@ function center(m, quick = false, back = false) {
   main.scrollTop = Math.max(0, Math.round(main.scrollTop + (tall ? r.top - from - (back ? CEIL : 16) : r.bottom - from - main.clientHeight + FLOOR)))
   aim = main.scrollTop
   const move = before - chat.getBoundingClientRect().top
-  if (!quick && !calm() && Math.abs(move) > 1) glide = chat.animate([{ transform: `translateY(${move}px)` }, { transform: 'none' }], { duration: 560, easing: GLIDE })
+  if (!quick && !calm() && Math.abs(move) > 1) glide = chat.animate([{ transform: `translateY(${move}px)` }, { transform: 'none' }], tempo || { duration: 560, easing: GLIDE })
   clearTimeout(look)
   look = setTimeout(check, 900)
 }
@@ -118,6 +118,7 @@ function center(m, quick = false, back = false) {
 let look = 0
 function check() {
   if (!follow || !newest?.isConnected) return
+  if (glide?.playState === 'running' || $('.flow', chat)) return void (look = setTimeout(check, 300))
   const r = newest.getBoundingClientRect()
   const room = main.getBoundingClientRect()
   if (r.height && (r.bottom < room.top + 20 || r.top > room.bottom - 20)) {
@@ -507,6 +508,9 @@ function over(on) {
   if (on === !redo.hidden) return
   redo.hidden = !on
   speed.hidden = on // nothing is left to skip
+  if (on && !calm()) empty()
+  send.hidden = on
+  if (!on && !calm()) send.animate([{ opacity: 0, transform: 'translateY(30px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(0.3, 1.3, 0.5, 1)' })
   if (on && !calm()) redo.animate([{ opacity: 0, transform: 'translateY(26px) scale(0.92)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(0.3, 1.5, 0.5, 1)' })
 }
 redo.addEventListener('click', () => {
@@ -548,6 +552,7 @@ const photo = $('.card.me')
 const avatar = $('.avatar')
 const FACE = { x: 0.5, y: 0.4, d: 740 / 960 } // the middle of his face in the photo, and the size of the circle, in photo widths
 let flight = null
+let tempo = null // the chat moves with the words when the photo leaves
 const LEAVE = 'cubic-bezier(0.65, 0, 0.2, 1)' // the words wait a moment, so the face is out of the way
 function seat(on, still = false) {
   if (on === photo.classList.contains('gone')) return
@@ -572,10 +577,12 @@ function seat(on, still = false) {
   if (still || calm() || !seen) return
   // The words under it move up into its place.
   stood = from
+  tempo = { duration: 860, delay: 40, easing: LEAVE, fill: 'backwards' }
+  setTimeout(() => (tempo = null))
   const moved = chat.getBoundingClientRect().top - from
   others.forEach((m, i) => {
     const y = tops[i] - (m.getBoundingClientRect().top - moved)
-    m.animate([{ transform: `translateY(${y}px)` }, { transform: 'none' }], { duration: 860, delay: 40 + i * 30, easing: LEAVE, fill: 'backwards' })
+    m.animate([{ transform: `translateY(${y}px)` }, { transform: 'none' }], { duration: 860, delay: 40, easing: LEAVE, fill: 'backwards' })
   })
   const b = $('.mug', avatar).getBoundingClientRect()
   const [w, t] = [a.width, a.height]
@@ -853,20 +860,26 @@ function wear(on) {
 const words = $('span', send)
 let keys = 0
 let hint = 0
+let asks = true // the page opens with a message in the box
 function offer(on, line = sections[at].dataset.ask) {
   if (on) {
     words.textContent = line
     words.className = ''
     send.setAttribute('aria-label', 'Send: ' + line)
   }
-  if (on === !send.hidden) return
+  if (on === asks) return
+  asks = on
   clearTimeout(keys)
   clearTimeout(hint)
   send.classList.remove('point')
-  if (!on && !calm()) empty()
-  send.hidden = !on
   document.body.classList.toggle('asking', on)
-  if (!on) return
+  if (!on) {
+    send.classList.remove('full')
+    words.className = ''
+    words.replaceChildren()
+    send.setAttribute('aria-label', 'Next message')
+    return
+  }
   const text = words.textContent
   const done = Object.assign(document.createElement('b'), { textContent: '' })
   const left = Object.assign(document.createElement('i'), { textContent: text }) // it holds the place, so nothing moves
@@ -881,10 +894,9 @@ function offer(on, line = sections[at].dataset.ask) {
   if (calm()) return put(text.length)
   put(0)
   clearTimeout(keys)
-  keys = setTimeout(put, 380, 1)
-  send.animate([{ opacity: 0, transform: 'translateY(30px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(0.3, 1.3, 0.5, 1)' })
+  keys = setTimeout(put, 200, 1)
 }
-/** The message is sent: the empty box goes away. */
+/** At the end of the chat the empty box goes away. */
 function empty() {
   const box = send.cloneNode(true)
   box.removeAttribute('id')
@@ -976,6 +988,7 @@ function met() {
   sections[0].prepend(p)
   hug(p)
 }
+let low = 0
 /** The reader sends it: it flies up from the button into the chat. */
 function ask() {
   if (state !== 'asking') return
@@ -998,7 +1011,13 @@ function ask() {
   light(p)
   center(p)
   whoosh?.()
-  if (!calm()) flow(p, b, field, size, hello ? 820 : at ? 560 : 960)
+  if (!calm()) {
+    const time = hello ? 820 : at ? 560 : 960
+    flow(p, b, field, size, time)
+    bar.classList.add('under') // the message leaves over the box
+    clearTimeout(low)
+    low = setTimeout(() => bar.classList.remove('under'), time)
+  }
   main.focus({ preventScroll: true })
   // Delivered, then Read. Now and then he reacts to the question.
   const note = Object.assign(document.createElement('span'), { className: 'sent', textContent: 'Delivered' })
@@ -1019,7 +1038,7 @@ let fwoop = null
 let flick = null
 let pling = null
 let vote = null
-send.addEventListener('click', ask)
+send.addEventListener('click', () => (state === 'asking' ? ask() : hurry()))
 
 /** Go to a chapter. All that comes before it is there to scroll back to. */
 function jump(to, first = false) {
@@ -1197,7 +1216,7 @@ document.addEventListener('click', (e) => {
 // middle has the focus.
 function scrolled() {
   due = 0
-  if (main.scrollTop < aim - 70) follow = false
+  if (main.scrollTop < Math.min(aim, main.scrollHeight - main.clientHeight) - 70) follow = false
   else if (main.scrollTop > aim - 30) follow = true
   if (follow) return light(newest)
   const mid = line()
@@ -1319,7 +1338,7 @@ $$('.poll').forEach((q) => {
   }
   const face = () => $('.react', q) || react(q, all[1].getAttribute('aria-pressed') === 'true' ? 1 : 3)
   let doors = null
-  const open = () => (doors ||= q.scene = import('./door.js?v=5').then(
+  const open = () => (doors ||= q.scene = import('./door.js?v=6').then(
     ({ door }) => (place.remove(), (scene = door(q, { calm, say: hear, done: ended }))),
     () => (place.remove(), q.classList.remove('live')),
   ))
@@ -1698,5 +1717,5 @@ if (sections.some((x) => '#' + x.id === location.hash) && location.hash !== '#he
 else greet(true)
 document.body.classList.add('ready')
 const later = window.requestIdleCallback || ((f) => setTimeout(f, 600))
-seen(photo, 6000).then(() => later(() => import('./sounds.js?v=5').then((s) => (Object.assign(hear, { knock: s.knock, rip: s.rip, groan: s.groan, step: s.step, stamp: s.stamp, dial: s.dial, shake: s.shake, load: s.load, hang: s.hang, gust: s.gust, latch: s.latch, slam: s.slam, mumble: s.mumble, rustle: s.rustle, drift: s.drift }), (fwoop = s.came), (whoosh = s.sent), (flick = s.turned), (pling = s.reacted), (vote = s.voted)), () => {}), { timeout: 2500 }))
+seen(photo, 6000).then(() => later(() => import('./sounds.js?v=6').then((s) => (Object.assign(hear, { knock: s.knock, rip: s.rip, groan: s.groan, step: s.step, stamp: s.stamp, dial: s.dial, shake: s.shake, load: s.load, hang: s.hang, gust: s.gust, latch: s.latch, slam: s.slam, mumble: s.mumble, rustle: s.rustle, drift: s.drift }), (fwoop = s.came), (whoosh = s.sent), (flick = s.turned), (pling = s.reacted), (vote = s.voted)), () => {}), { timeout: 2500 }))
 setTimeout(() => later(() => $$('img', picker).forEach((i) => ((i.fetchPriority = 'low'), (i.loading = 'eager')))), 6000)

@@ -2379,3 +2379,11 @@ html:not(.live) #bar {
     max-width: 0;
   }
 }
+
+/* ---- The message box stays ------------------------------------------------------------------ */
+main {
+  position: relative;
+}
+#bar.under {
+  z-index: 0;
+}
