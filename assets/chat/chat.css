@@ -2387,3 +2387,27 @@ main {
 #bar.under {
   z-index: 0;
 }
+
+/* ---- A film always has a picture: a very small one from the page, then its poster ----------- */
+video[data-poster],
+.card.skit video[data-poster],
+.deck .sheet video[data-poster] {
+  background: var(--f, none) center / cover no-repeat, var(--p) center / cover no-repeat;
+}
+/* whole pixels, on a layer of its own: Safari left a pixel of the cursor behind */
+#ask u {
+  height: 20px;
+  translate: none;
+  margin: 0 -3px 0 1px;
+  will-change: opacity;
+}
+
+/* ---- An emoji in a line of text ------------------------------------------------------------- */
+.msg .glyph img {
+  display: inline-block;
+  width: 1.25em;
+  height: 1.25em;
+  margin: -0.2em 0.06em;
+  vertical-align: -0.06em;
+  border-radius: 0;
+}

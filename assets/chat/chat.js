@@ -380,6 +380,7 @@ function prime(s, soon = false) {
     if (soon) i.fetchPriority = 'low'
     i.loading = 'eager'
   }
+  for (const v of $$('video[data-poster]', s)) v.style.setProperty('--f', `url(${new URL(v.dataset.poster, document.baseURI)})`)
   for (const v of $$('video[data-poster]', s)) if (calm() || !v.closest('.deck')) v.poster = v.dataset.poster
   for (const m of $$('[data-emoji]', s)) for (const c of m.dataset.emoji.split('|')) fetchFace(c)
   for (const [x, f] of needs) if (x === s) f()
@@ -1338,7 +1339,7 @@ $$('.poll').forEach((q) => {
   }
   const face = () => $('.react', q) || react(q, all[1].getAttribute('aria-pressed') === 'true' ? 1 : 3)
   let doors = null
-  const open = () => (doors ||= q.scene = import('./door.js?v=6').then(
+  const open = () => (doors ||= q.scene = import('./door.js?v=7').then(
     ({ door }) => (place.remove(), (scene = door(q, { calm, say: hear, done: ended }))),
     () => (place.remove(), q.classList.remove('live')),
   ))
@@ -1717,5 +1718,5 @@ if (sections.some((x) => '#' + x.id === location.hash) && location.hash !== '#he
 else greet(true)
 document.body.classList.add('ready')
 const later = window.requestIdleCallback || ((f) => setTimeout(f, 600))
-seen(photo, 6000).then(() => later(() => import('./sounds.js?v=6').then((s) => (Object.assign(hear, { knock: s.knock, rip: s.rip, groan: s.groan, step: s.step, stamp: s.stamp, dial: s.dial, shake: s.shake, load: s.load, hang: s.hang, gust: s.gust, latch: s.latch, slam: s.slam, mumble: s.mumble, rustle: s.rustle, drift: s.drift }), (fwoop = s.came), (whoosh = s.sent), (flick = s.turned), (pling = s.reacted), (vote = s.voted)), () => {}), { timeout: 2500 }))
+seen(photo, 6000).then(() => later(() => import('./sounds.js?v=7').then((s) => (Object.assign(hear, { knock: s.knock, rip: s.rip, groan: s.groan, step: s.step, stamp: s.stamp, dial: s.dial, shake: s.shake, load: s.load, hang: s.hang, gust: s.gust, latch: s.latch, slam: s.slam, mumble: s.mumble, rustle: s.rustle, drift: s.drift }), (fwoop = s.came), (whoosh = s.sent), (flick = s.turned), (pling = s.reacted), (vote = s.voted)), () => {}), { timeout: 2500 }))
 setTimeout(() => later(() => $$('img', picker).forEach((i) => ((i.fetchPriority = 'low'), (i.loading = 'eager')))), 6000)
