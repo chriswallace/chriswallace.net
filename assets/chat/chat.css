@@ -185,12 +185,9 @@ h1 {
 .avatar.wood:not(.brawl) .mug {
   visibility: hidden;
 }
-.leaf {
+.leaves {
   position: fixed;
   z-index: 5;
-  width: 15px;
-  height: 15px;
-  border-radius: 0 78% 0 78%;
   pointer-events: none;
 }
 /* The photo on its way there. */
@@ -2237,37 +2234,6 @@ main {
   text-wrap: balance;
 }
 
-/* ---- The years of a phase, between the messages ----------------------------------------- */
-.name:not(.unseen) {
-  position: static;
-  align-self: center;
-  width: auto;
-  height: auto;
-  margin: 6px 0 18px;
-  overflow: visible;
-  clip-path: none;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: 0;
-  color: color-mix(in srgb, var(--ink) 66%, var(--paper));
-  font-variant-numeric: tabular-nums;
-}
-.name:not(.unseen) h2 {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-.live .here > .name {
-  animation: dated 420ms ease-out;
-}
-@keyframes dated {
-  from {
-    opacity: 0;
-  }
-}
 /* ---- Fast -------------------------------------------------------------------------------- */
 #chat {
   padding: 78px var(--gutter) 88px; /* the script sets the same */
@@ -2369,4 +2335,14 @@ html:not(.live) #typing {
   .box {
     left: var(--gutter);
   }
+}
+
+/* ---- Films never show a player of their own ------------------------------------------------ */
+video:not([controls])::-webkit-media-controls,
+video:not([controls])::-webkit-media-controls-start-playback-button,
+video:not([controls])::-webkit-media-controls-overlay-play-button {
+  display: none !important;
+}
+[data-every] video {
+  pointer-events: none; /* its card takes the touch */
 }

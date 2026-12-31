@@ -482,7 +482,7 @@ async function play(n) {
       await rest(2300, id)
       if (id !== run) return
       takeover(m)
-      await rest(calm() ? 700 : 2600, id)
+      await rest(calm() ? 700 : 3500, id)
       if (id !== run) return
       continue
     }
@@ -623,111 +623,190 @@ function seat(on, still = false) {
 }
 addEventListener('resize', () => (flight?.(), brawl?.()))
 
-/** A Woodie wants his place. It shakes in the chat, jumps up, and pushes him out of the circle. */
+/** The Woodie gets his place. Leaves squeeze out around his picture until they cover it, then let go and float down. */
 const WOODS = sections.findIndex((s) => s.id === 'woodies')
-let taken = false // the Woodie has won
-const grand = ['chris-face-large', 'woodie-1243-head'].map(() => new Image()) // for the push, when the circle is large
+let taken = false // the Woodie is at the top now
+const grand = ['chris-face-large', 'woodie-1243-head'].map(() => new Image()) // for when the circle is large
 needs.push([sections[WOODS], () => ['chris-face-large', 'woodie-1243-head'].forEach((n, i) => (grand[i].src = `assets/chat/media/${n}.webp`, i && ($('.bark', avatar).loading = 'eager')))])
 const sharp = (i, small) => (grand[i].complete && grand[i].naturalWidth ? grand[i] : small)
 let brawl = null
-function takeover(m) {
+function takeover() {
   taken = true
-  const wood = $('.lead', m)
-  const a = wood.getBoundingClientRect()
-  if (calm() || avatar.hidden || flight || a.bottom < 0 || a.top > innerHeight) return wear(true)
+  if (calm() || avatar.hidden || flight) return wear(true)
   const [ring, mug, bark] = [$('.ring', avatar), $('.mug', avatar), $('.bark', avatar)]
-  const all = []
-  const run = (el, frames, o) => (all.push(el.animate(frames, o)), all.at(-1))
-  const T = 2700
-  const [JUMP, HIT, WIN] = [520, 960, 1800]
-  const BIG = 2.1
-  const FULL = 56 / 142 // the circle is laid out at its largest, 142 wide, and only ever made smaller, so the faces stay sharp
-  avatar.classList.add('brawl')
-  // The card in the chat gets restless.
-  run(wood, Array.from({ length: 13 }, (_, i) => ({ transform: i % 12 ? `rotate(${(i % 2 ? 1 : -1) * (1 + i * 0.5)}deg) scale(${1 + i * 0.006})` : 'none' })), { duration: JUMP })
-  // The circle grows and shakes: a little while he waits, hard while they push, and it settles when it is over.
+  const T = 5000
+  const [OUT, FULL_UP, SWAP, GO, HOME] = [220, 1240, 1330, 1500, 3000] // leaves start, cover him, he changes, they let go, the circle is small again
+  const BIG = 1.9
+  const LAID = 56 / 142 // the circle is laid out at 142 wide and only ever made smaller, so the faces stay sharp
   const mix = (x, y, u) => x + (y - x) * u
   const part = (t, x, y) => Math.max(0, Math.min(1, (t - x) / (y - x)))
   const soft = (u) => u * u * (3 - 2 * u)
-  const shake = []
-  for (let t = 0; t <= T; t += 45) {
-    const hard = t < HIT ? mix(0, 3, part(t, 150, HIT)) : t < WIN ? 3.6 : 6 * (1 - part(t, WIN, WIN + 420)) ** 2
-    const size = t < WIN ? mix(1, BIG, soft(part(t, 160, 640))) : t < WIN + 90 ? mix(BIG, BIG * 1.2, part(t, WIN, WIN + 90)) : t < WIN + 260 ? mix(BIG * 1.2, BIG, part(t, WIN + 90, WIN + 260)) : mix(BIG, 1, soft(part(t, T - 480, T)))
-    const side = (t / 45) % 2 ? 1 : -1
-    shake.push({ transform: `translate(${(side * hard * 0.55).toFixed(2)}px, ${(((t / 45) % 3) - 1) * hard * 0.3}px) rotate(${(side * hard).toFixed(2)}deg) scale(${(size * FULL).toFixed(4)})`, offset: t / T })
+  const spring = (u) => (u >= 1 ? 1 : 1 + 2.2 * (u - 1) ** 3 + 1.2 * (u - 1) ** 2) // goes a little too far, then back
+  const seed = (i, k) => (((i + 1) * k * 7919) % 997) / 997
+  // How large the circle is, and how it is pressed: every leaf that gets out makes it give a little.
+  const press = (t) => {
+    const on = part(t, OUT, FULL_UP) * (1 - part(t, GO, GO + 260))
+    return Math.sin(t / 47) * 0.028 * on
   }
-  shake.at(-1).offset = 1
-  shake.at(-1).transform = `scale(${FULL})`
-  run(ring, shake, { duration: T, fill: 'both' }) // the leaves fall for longer: the circle keeps its last size until they are gone
-  // Who has how much of the circle. He pushes back twice.
-  const held = [[0, 0], [HIT, 0], [HIT + 110, 0.44], [HIT + 260, 0.28], [HIT + 390, 0.66], [HIT + 560, 0.47], [HIT + 730, 0.55], [WIN, 1.02], [T, 1.02]]
-  const S = Math.round(142 * Math.min(3, devicePixelRatio || 1))
+  const size = (t) => {
+    if (t < GO - 150) return mix(1, BIG, soft(part(t, 0, 620)))
+    if (t < GO + 160) return mix(BIG, BIG * (t < GO ? 0.93 : 1.09), soft(part(t, t < GO ? GO - 150 : GO, t < GO ? GO : GO + 160))) * 1
+    return mix(BIG * 1.09, 1, soft(part(t, GO + 960, HOME)))
+  }
+  avatar.classList.add('brawl')
+  const steps = Array.from({ length: 95 }, (_, i) => (i / 94) * T)
+  const beat = ring.animate(
+    steps.map((t) => ({ transform: `scale(${(size(t) * LAID * (1 + press(t))).toFixed(4)}, ${(size(t) * LAID * (1 - press(t))).toFixed(4)})`, offset: t / T })),
+    { duration: T, fill: 'both' },
+  )
+
+  // The face, on a picture of its own, so that it can be large and sharp
+  const dpr = Math.min(2, devicePixelRatio || 1)
+  const S = Math.round(142 * dpr)
   const bout = Object.assign(document.createElement('canvas'), { className: 'bout', width: S, height: S })
-  const pen = bout.getContext('2d')
-  pen.imageSmoothingQuality = 'high'
-  pen.arc(S / 2, S / 2, S / 2, 0, Math.PI * 2)
-  const t0 = performance.now()
-  const draw = () => {
-    const t = performance.now() - t0
-    const i = Math.max(0, held.filter(([x]) => x <= t).length - 1)
-    const [from, to] = [held[i], held[i + 1] || held[i]]
-    const p = mix(from[1], to[1], to === from ? 1 : soft(part(t, from[0], to[0])))
-    pen.clearRect(0, 0, S, S)
-    if (p < 1) pen.drawImage(sharp(0, mug), 0, -p * S, S, S)
-    if (p > 0) pen.drawImage(sharp(1, bark), 0, (1 - Math.min(1, p)) * S, S, S)
-    pen.globalCompositeOperation = 'destination-in' // only what is in the circle stays, with a smooth edge
-    pen.fill()
-    pen.globalCompositeOperation = 'source-over'
-    if (bout.isConnected && t < T) requestAnimationFrame(draw)
+  const face = bout.getContext('2d')
+  face.imageSmoothingQuality = 'high'
+  face.beginPath()
+  face.arc(S / 2, S / 2, S / 2, 0, Math.PI * 2)
+  let who = -1
+  const paint = (k) => {
+    if (who === k) return
+    who = k
+    face.globalCompositeOperation = 'source-over'
+    face.clearRect(0, 0, S, S)
+    face.drawImage(sharp(k, k ? bark : mug), 0, 0, S, S)
+    face.globalCompositeOperation = 'destination-in' // only what is in the circle stays, with a smooth edge
+    face.fill()
   }
   $('.disc', avatar).append(bout)
-  draw()
-  // It jumps out of its card, as a circle, to right under him.
-  const w = a.width
-  const [cx, cy, r] = [w * 0.546, w * 0.463, w * 0.52] // the same part of the picture as in the circle
+
+  // The leaves. All of them are drawn from the time alone.
   const b = avatar.getBoundingClientRect()
-  const wide = 56 * BIG
-  const x = b.left + b.width / 2 - a.left - cx
-  const y = b.top + wide * 1.42 - a.top - cy
-  const fly = Object.assign(document.createElement('div'), { className: 'fly' })
-  fly.style.cssText = `left:${a.left + cx - r}px;top:${a.top + cy - r}px;width:${2 * r}px;height:${2 * r}px`
-  const jump = sharp(1, bark).cloneNode()
-  jump.alt = ''
-  jump.removeAttribute('class')
-  fly.append(jump)
-  document.body.append(fly)
-  fly.style.zIndex = 2 // under the avatar
-  const time = { duration: HIT - JUMP + 180, delay: JUMP - 30, fill: 'both' }
-  const touch = (HIT - JUMP + 10) / time.duration // it is at the edge of the circle
-  const circle = `inset(0px 0px 0px 0px round ${r}px)`
-  const card = `inset(${Math.max(0, r - cy)}px ${Math.max(0, cx + r - w)}px ${Math.max(0, cy + r - w)}px ${Math.max(0, r - cx)}px round ${getComputedStyle(wood).borderRadius})`
-  run(fly, [{ transform: 'none', opacity: 0 }, { opacity: 1, offset: 0.02 }, { transform: `translateX(${x}px)`, opacity: 1, offset: touch }, { transform: `translateX(${x}px)`, opacity: 1, offset: 0.999 }, { transform: `translateX(${x}px)`, opacity: 0 }], { ...time, easing: 'ease-in-out' })
-  run(jump, [{ clipPath: card }, { clipPath: circle, offset: 0.3 }, { clipPath: circle }], time)
-  run(jump, [{ transform: 'none', easing: 'cubic-bezier(0.3, 0, 0.6, 1)' }, { transform: `translateY(${y}px) scale(${wide / (2 * r)})`, offset: touch, easing: 'cubic-bezier(0.2, 0.7, 0.4, 1)' }, { transform: `translateY(${y - wide * 0.92}px) scale(${wide / (2 * r)})` }], time)
-  // Leaves, when it wins.
-  const leaves = Array.from({ length: 18 }, (_, i) => {
-    const leaf = Object.assign(document.createElement('i'), { className: 'leaf' })
-    const turn = (i / 18) * Math.PI * 2 + 0.2
-    const far = 78 + ((i * 47) % 60)
-    leaf.style.cssText = `left:${b.left + b.width / 2 - 7}px;top:${b.top + wide / 2 - 7}px;background:var(--${['red', 'yellow', 'cobalt', 'ink'][i % 4]})`
-    document.body.append(leaf)
-    const [dx, dy] = [Math.cos(turn) * far, Math.sin(turn) * far * 0.8]
-    run(leaf, [{ opacity: 0, transform: 'scale(0.3)' }, { opacity: 1, transform: `translate(${dx * 0.7}px, ${dy * 0.7}px) rotate(${i * 40}deg)`, offset: 0.3, easing: 'ease-in' }, { opacity: 1, offset: 0.7 }, { opacity: 0, transform: `translate(${dx}px, ${dy + 130}px) rotate(${i * 40 + 260}deg) scale(0.8)` }], { duration: 1000 + ((i * 61) % 340), delay: WIN - 20, easing: 'ease-out', fill: 'both' })
-    return leaf
+  const [W, H] = [Math.min(innerWidth, 560), Math.min(innerHeight, 620)]
+  const [cx, top] = [W / 2, b.top]
+  const wood = Object.assign(document.createElement('canvas'), { className: 'leaves', width: W * dpr, height: H * dpr })
+  wood.style.cssText = `left:${b.left + b.width / 2 - W / 2}px;top:0;width:${W}px;height:${H}px`
+  document.body.append(wood)
+  const pen = wood.getContext('2d')
+  const blade = new Path2D('M0 0C.1-.3.42-.46.7-.3.86-.2.96-.08 1 0 .96.1.84.24.66.32.4.42.1.28 0 0Z') // from its stem at 0 to its tip at 1
+  const veins = new Path2D('M-.12 0C.2-.03.5.04.86 0M.3-.01.44-.17M.32 0 .47.18M.54.01.67-.13M.56.02.68.15')
+  const inks = ['#105c40', '#2e8a4f', '#7cab47', '#1d7352', '#aeab26', '#c9524f']
+  // each color is drawn once, and then only moved about
+  const LEN = 66 // the longest one
+  const cut = inks.map((ink) => {
+    const c = Object.assign(document.createElement('canvas'), { width: LEN * 1.24 * dpr, height: LEN * dpr })
+    const g = c.getContext('2d')
+    g.lineJoin = g.lineCap = 'round'
+    g.scale(LEN * dpr, LEN * dpr)
+    g.translate(0.16, 0.5)
+    g.fillStyle = ink
+    g.fill(blade)
+    g.strokeStyle = 'rgb(21 18 15 / 0.32)'
+    g.lineWidth = 0.028
+    g.stroke(veins)
+    g.strokeStyle = '#15120f'
+    g.lineWidth = 0.03
+    g.stroke(blade)
+    return c
   })
-  const say = [[JUMP, () => whoosh?.()], [HIT + 60, () => hear.knock?.(0)], [HIT + 350, () => hear.knock?.(1)], [WIN - 30, () => hear.stamp?.()]].map(([t, f]) => setTimeout(f, t))
+  const N = 44
+  const leaves = Array.from({ length: N }, (_, i) => {
+    const rim = i % 5 < 2 // these stand out all around. The others go over his face
+    const r = rim ? 1 : Math.sqrt(((i * 0.6180339) % 1) * 0.86 + 0.02)
+    const turn = i * 2.39996
+    return {
+      rim, r, turn,
+      point: rim ? turn + (seed(i, 3) - 0.5) * 0.7 : turn + 2.2 + seed(i, 5) * 1.6,
+      long: rim ? 0.62 + seed(i, 7) * 0.24 : 0.94 + seed(i, 11) * 0.22, // in radii of the circle
+      cut: cut[((i * 5) % 11) % 6],
+      out: OUT + (FULL_UP - 330 - OUT) * (rim ? seed(i, 13) * 0.8 : 0.16 + 0.84 * seed(i, 17)),
+      go: GO + (rim ? 180 + seed(i, 19) * 900 : seed(i, 19) * 420), // his face is free first
+      last: 1500 + seed(i, 23) * 850,
+      fall: 190 + seed(i, 29) * 330,
+      push: rim ? 26 + seed(i, 41) * 34 : 62 + seed(i, 41) * 78,
+      sway: (i % 2 ? 1 : -1) * (18 + seed(i, 31) * 30),
+      pace: 2.1 + seed(i, 37) * 1.1,
+    }
+  })
+  const draw = (t) => {
+    const s = size(t)
+    const R = 28 * s
+    const cy = top + R
+    pen.setTransform(dpr, 0, 0, dpr, 0, 0)
+    pen.clearRect(0, 0, W, H)
+    // under the leaves it is dark, so nothing of him shows between them
+    const dark = part(t, FULL_UP - 220, FULL_UP) * (1 - part(t, GO + 60, GO + 330))
+    if (dark) {
+      pen.globalAlpha = dark
+      pen.fillStyle = '#0b3d2b'
+      pen.beginPath()
+      pen.arc(cx, cy, R, 0, Math.PI * 2)
+      pen.fill()
+    }
+    for (const k of leaves) {
+      const u = part(t, k.out, k.out + 330)
+      const f = Math.min(1, (t - k.go) / k.last)
+      if (!u || f >= 1) continue
+      const long = k.long * 28 * (t < k.go ? s : size(k.go) * mix(1, 0.72, part(f, 0, 0.4)))
+      // out through a gap: long and thin at first, then it opens
+      const grown = spring(u)
+      const open = mix(0.16, 1, spring(part(u, 0.38, 1)))
+      const at = k.rim ? mix(0.55, 0.93, grown) : mix(1.02, k.r * 0.86, soft(u))
+      const shiver = Math.sin(t / 31 + k.turn * 5) * 0.05 * part(t, FULL_UP - 200, GO) * (f > 0 ? 0 : 1)
+      let x = cx + Math.cos(k.turn) * at * R
+      let y = cy + Math.sin(k.turn) * at * R
+      let angle = k.point + shiver
+      let flat = open
+      if (!k.rim) (x -= Math.cos(angle) * long * 0.5 * u), (y -= Math.sin(angle) * long * 0.5 * u) // its middle is at its place
+      let alpha = 1
+      if (f > 0) {
+        const sec = (f * k.last) / 1000
+        const away = 1 - Math.exp(-sec * 3.4) // a small push, soon used up by the air
+        const swing = Math.sin(sec * k.pace * 2)
+        x += Math.cos(k.turn) * k.push * away + k.sway * swing * Math.min(1, sec * 1.6)
+        y += Math.sin(k.turn) * k.push * 0.4 * away - 8 * away + k.fall * (sec - (1 - Math.exp(-sec * 1.9)) / 1.9) * 0.62 - Math.abs(swing) * 5
+        angle += Math.cos(sec * k.pace * 2) * Math.sign(k.sway) * 0.75 * Math.min(1, sec * 1.6) + sec * Math.sign(k.sway) * 0.3
+        flat = mix(1, 0.34 + 0.66 * Math.abs(Math.cos(sec * k.pace * 1.3)), Math.min(1, sec * 2)) // it turns in the air
+        alpha = 1 - part(f, 0.74, 1)
+      }
+      pen.save()
+      if (k.rim && f <= 0) {
+        // the stem is behind the circle
+        pen.beginPath()
+        pen.rect(0, 0, W, H)
+        pen.arc(cx, cy, R * 0.985, 0, Math.PI * 2, true)
+        pen.clip()
+      }
+      pen.globalAlpha = alpha
+      pen.translate(x, y)
+      pen.rotate(angle)
+      pen.scale(long * (0.25 + 0.75 * grown), long * flat)
+      pen.drawImage(k.cut, -0.16, -0.5, 1.24, 1)
+      pen.restore()
+    }
+    pen.globalAlpha = 1
+  }
+  let drawn = -1
+  const tick = () => {
+    if (!wood.isConnected) return
+    const t = beat.currentTime || 0
+    if (t !== drawn) (paint(t < SWAP ? 0 : 1), draw(t))
+    drawn = t
+    requestAnimationFrame(tick)
+  }
+  tick()
+  const say = [[OUT, () => hear.rustle?.((FULL_UP - OUT) / 1000)], [GO - 20, () => hear.drift?.()]].map(([t, f]) => setTimeout(f, t))
   const end = (brawl = () => {
     brawl = null
     say.forEach(clearTimeout)
-    all.forEach((k) => k.cancel())
-    fly.remove()
+    beat.cancel()
     bout.remove()
-    leaves.forEach((k) => k.remove())
+    wood.remove()
     avatar.classList.remove('brawl')
     avatar.classList.toggle('wood', taken) // no second pop
     chapter(current)
   })
-  Promise.all(all.map((k) => k.finished)).then(() => brawl === end && end(), () => {})
+  beat.finished.then(() => brawl === end && end(), () => {})
 }
 /** Whose face is at the top. */
 function wear(on) {
@@ -1143,7 +1222,9 @@ main.addEventListener('contextmenu', (e) => able(e) && matchMedia('(hover: none)
 addEventListener('keydown', (e) => e.key === 'Escape' && !picker.hidden && unpick())
 
 // ---- Hide or Run -------------------------------------------------------------------
-// A question like the ones in Story Sync: pick, and see what happens.
+// A question like the ones in Story Sync: pick, see how the audience voted, and see what happens.
+// The votes are samples: the card shows how the feature worked.
+const TOTAL = [7412, 4741]
 const hear = {}
 $$('.poll').forEach((q) => {
   const all = $$('button', q)
@@ -1157,7 +1238,7 @@ $$('.poll').forEach((q) => {
   }
   const face = () => $('.react', q) || react(q, all[1].getAttribute('aria-pressed') === 'true' ? 1 : 3)
   let doors = null
-  const open = () => (doors ||= q.scene = import('./door.js?v=2').then(
+  const open = () => (doors ||= q.scene = import('./door.js?v=3').then(
     ({ door }) => (place.remove(), (scene = door(q, { calm, say: hear, done: ended }))),
     () => (place.remove(), q.classList.remove('live')),
   ))
@@ -1168,8 +1249,29 @@ $$('.poll').forEach((q) => {
   needs.push([q.closest('section'), open])
   all.forEach((b, i) =>
     b.addEventListener('click', () => {
+      const first = !$('small', b)
       all.forEach((x) => x.setAttribute('aria-pressed', x === b))
-      all.forEach((x) => x.style.setProperty('--part', x === b ? '100%' : '0%'))
+      const votes = TOTAL.map((n, k) => n + (k === i))
+      const sum = votes[0] + votes[1]
+      all.forEach((x, k) => {
+        const part = Math.round((votes[k] / sum) * 100)
+        if (first) x.append(document.createElement('small'), document.createElement('b'))
+        x.offsetWidth
+        x.style.setProperty('--part', `${(votes[k] / sum) * 100}%`)
+        const write = (u) => {
+          $('small', x).textContent = `${Math.round(votes[k] * u).toLocaleString('en-US')} people`
+          $('b', x).textContent = `${Math.round(part * u)}%`
+        }
+        if (!first || calm()) return write(1)
+        const t0 = performance.now()
+        const count = (now) => {
+          const u = Math.max(0, Math.min(1, (now - t0) / 1000))
+          write(1 - (1 - u) ** 3)
+          if (u < 1) requestAnimationFrame(count)
+        }
+        write(0)
+        requestAnimationFrame(count)
+      })
       vote?.()
       clearTimeout(onward)
       hold = performance.now() + 7000 // it ends sooner, when the scene does
@@ -1194,8 +1296,22 @@ function chapter(s) {
 const films = $$('video')
 const loose = $$('.card video')
 const inView = new Set()
-const film = (v) => (!calm() && inView.has(v) ? v.play().catch(() => (v.controls = true)) : v.pause())
-if (still) films.forEach((v) => (v.controls = true))
+const barred = new Set() // the browser did not let these start by themselves. They start at the next touch
+const film = (v) => {
+  if (calm() || !inView.has(v)) return v.pause()
+  v.play().catch((e) => {
+    if (e.name === 'AbortError') return // it was stopped before it had started
+    v.dispatchEvent(new Event('barred'))
+    barred.add(v)
+  })
+}
+const letgo = () => {
+  const all = [...barred]
+  barred.clear()
+  all.forEach((v) => inView.has(v) && film(v))
+}
+;['touchend', 'click', 'keydown'].forEach((k) => addEventListener(k, letgo, { passive: true }))
+if (still) films.forEach((v) => !v.closest('[data-every]') && (v.controls = true)) // the posters never have them
 if ('IntersectionObserver' in window) {
   const watch = new IntersectionObserver(
     (list) =>
@@ -1279,6 +1395,8 @@ function row(deck) {
   let touched = false // the reader has moved it, so it no longer goes on by itself
   let near = false
   const reel = (k) => $('video', cards[k])
+  const every = deck.matches('[data-every]') // all of its films play, not only the one in front
+  const shown = new Set() // the cards on the screen
   const veils = cards.map((c, i) => {
     const v = Object.assign(new Image(), { className: 'veil', alt: '', decoding: 'async', loading: 'lazy', draggable: false })
     v.src = reel(i).dataset.poster
@@ -1287,7 +1405,7 @@ function row(deck) {
   })
   /** The film in front has a picture to show: let it be seen. */
   function lift(k) {
-    const off = () => k === top && veils[k].classList.add('off')
+    const off = () => !moving && (every || k === top) && veils[k].classList.add('off')
     const v = reel(k)
     v.requestVideoFrameCallback ? v.requestVideoFrameCallback(off) : v.addEventListener('timeupdate', off, { once: true })
   }
@@ -1318,7 +1436,8 @@ function row(deck) {
     if (wait > 0) return void (calmed = setTimeout(begin, wait))
     played = top
     const v = reel(top)
-    if (v.readyState) v.currentTime = 0
+    if (every) return (wind(), run_it())
+    if (v.readyState || v.dataset.from) v.currentTime = +v.dataset.from || 0
     if (top < last) reel(top + 1).preload = 'auto'
     lift(top)
     run_it()
@@ -1329,6 +1448,7 @@ function row(deck) {
     const was = top
     top = k
     cards.forEach((c, i) => c.classList.toggle('top', i === k))
+    if (every) return void (was >= 0 && (touched ? flick?.() : wind()))
     if (was >= 0) {
       if (played === was) played = -1
       inView.delete(reel(was))
@@ -1337,7 +1457,38 @@ function row(deck) {
       if (touched) flick?.()
     }
   }
+  // Where films may not start by themselves, each poster is a moving picture instead.
+  let moving = false
+  if (every)
+    cards.forEach((_, i) =>
+      reel(i).addEventListener('barred', () => {
+        if (moving) return
+        moving = true
+        cards.forEach((_, k) => (reel(k).pause(), veils[k].classList.remove('off')))
+        run_it()
+      }),
+    )
+  /** The next poster comes to the front when this one has gone around once. */
+  let turn = 0
+  function wind() {
+    clearTimeout(turn)
+    if (!touched && top < last && !calm()) turn = setTimeout(() => (touched ? 0 : near && !document.hidden ? go(top + 1) : wind()), 8400)
+  }
   function run_it() {
+    if (every) {
+      if (moving) return cards.forEach((_, i) => shown.has(i) && !veils[i].src.endsWith(reel(i).dataset.loop) && (veils[i].src = reel(i).dataset.loop))
+      cards.forEach((_, i) => {
+        const v = reel(i)
+        const on = near && shown.has(i)
+        if (on === inView.has(v) && on === !v.paused) return
+        on ? inView.add(v) : inView.delete(v)
+        if (on && !veils[i].classList.contains('off')) lift(i)
+        film(v)
+      })
+      // the others are ready before they come on the screen
+      if (near && !calm()) setTimeout(() => cards.forEach((_, i) => (reel(i).preload = 'auto')), 1200)
+      return
+    }
     const v = reel(top)
     if (!v) return
     if (v.ended) v.currentTime = 0
@@ -1440,6 +1591,13 @@ function row(deck) {
       },
       { threshold: 0.35 },
     ).observe(deck)
+  if (every && 'IntersectionObserver' in window) {
+    const look = new IntersectionObserver((l) => {
+      for (const e of l) e.isIntersecting ? shown.add(cards.indexOf(e.target)) : shown.delete(cards.indexOf(e.target))
+      if (played >= 0) run_it()
+    })
+    cards.forEach((c) => look.observe(c))
+  }
 }
 $$('.deck').forEach(row)
 
@@ -1463,5 +1621,5 @@ if (sections.some((x) => '#' + x.id === location.hash) && location.hash !== '#he
 else play(0)
 document.body.classList.add('ready')
 const later = window.requestIdleCallback || ((f) => setTimeout(f, 600))
-seen(photo, 6000).then(() => later(() => import('./sounds.js?v=2').then((s) => (Object.assign(hear, { knock: s.knock, rip: s.rip, groan: s.groan, step: s.step, stamp: s.stamp, dial: s.dial, shake: s.shake, load: s.load, hang: s.hang, gust: s.gust, latch: s.latch, slam: s.slam, mumble: s.mumble }), (fwoop = s.came), (whoosh = s.sent), (flick = s.turned), (pling = s.reacted), (vote = s.voted)), () => {}), { timeout: 2500 }))
+seen(photo, 6000).then(() => later(() => import('./sounds.js?v=3').then((s) => (Object.assign(hear, { knock: s.knock, rip: s.rip, groan: s.groan, step: s.step, stamp: s.stamp, dial: s.dial, shake: s.shake, load: s.load, hang: s.hang, gust: s.gust, latch: s.latch, slam: s.slam, mumble: s.mumble, rustle: s.rustle, drift: s.drift }), (fwoop = s.came), (whoosh = s.sent), (flick = s.turned), (pling = s.reacted), (vote = s.voted)), () => {}), { timeout: 2500 }))
 setTimeout(() => later(() => $$('img', picker).forEach((i) => ((i.fetchPriority = 'low'), (i.loading = 'eager')))), 6000)

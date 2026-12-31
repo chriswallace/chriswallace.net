@@ -190,6 +190,19 @@ export const hang = () => {
   setTimeout(() => l.disconnect(), 120)
 }
 
+/** Leaves that push out from a small gap: many short, dry brushes, thicker and thicker. */
+export const rustle = (long = 1) => {
+  for (let i = 0; i < 16; i++) {
+    const u = i / 16
+    puff(u ** 0.8 * long + ((i * 37) % 11) * 0.003, 0.05 + ((i * 53) % 7) * 0.008, 2300 + ((i * 7919) % 1900), 0.8, 0.05 + u * 0.13, 1500 + ((i * 331) % 900))
+  }
+}
+/** They let go: a soft breath, and a few last leaves. */
+export const drift = () => {
+  puff(0, 0.7, 1500, 0.7, 0.2, 420)
+  for (let i = 0; i < 7; i++) puff(0.25 + i * 0.17 + ((i * 29) % 5) * 0.02, 0.07, 2600 + ((i * 613) % 1300), 0.9, 0.08 - i * 0.008, 1700)
+}
+
 /** The chat races to its end: one long gust that climbs, then settles. */
 export const gust = (long = 3) => {
   puff(0, long * 0.55, 320, 0.9, 0.42, 2600)
