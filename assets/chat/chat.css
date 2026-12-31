@@ -2356,3 +2356,26 @@ video:not([controls])::-webkit-media-controls-overlay-play-button {
 [data-every] video {
   pointer-events: none; /* its card takes the touch */
 }
+
+/* ---- The first message is in the box when the page opens ------------------------------------ */
+html:not(.live) #bar {
+  display: none;
+}
+#ask .first b {
+  display: inline-block;
+  max-width: 13.4em;
+  overflow: hidden;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+#ask .first b:not(.typed) {
+  animation: typed 900ms steps(27) 380ms both;
+}
+#typing:not(.in) {
+  display: none;
+}
+@keyframes typed {
+  from {
+    max-width: 0;
+  }
+}

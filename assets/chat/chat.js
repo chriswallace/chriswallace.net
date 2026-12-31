@@ -853,10 +853,11 @@ function wear(on) {
 const words = $('span', send)
 let keys = 0
 let hint = 0
-function offer(on) {
+function offer(on, line = sections[at].dataset.ask) {
   if (on) {
-    words.textContent = sections[at].dataset.ask
-    send.setAttribute('aria-label', 'Send: ' + sections[at].dataset.ask)
+    words.textContent = line
+    words.className = ''
+    send.setAttribute('aria-label', 'Send: ' + line)
   }
   if (on === !send.hidden) return
   clearTimeout(keys)
@@ -933,17 +934,62 @@ function flow(p, text, field, size, time) {
   }
   step(from)
 }
+/** The chat begins with a message to him. It is in the box, and it goes by itself if nobody sends it. */
+const HELLO = words.textContent.trim()
+let greeting = false
+let soon = 0
+function greet(first = false) {
+  const id = ++run
+  at = 0
+  const s = sections[0]
+  s.classList.add('here')
+  prime(s)
+  typing.remove()
+  typing.classList.add('in')
+  boot = false
+  if (!first || calm()) offer(false)
+  else document.body.classList.add('asking')
+  over(false)
+  wear(false)
+  if (calm()) return (met(), play(0))
+  state = 'asking'
+  greeting = true
+  newest = null
+  const go = (wait) => (soon = setTimeout(() => id === run && greeting && ask(), wait))
+  if (!first) return (offer(true, HELLO), go(380 + HELLO.length * 42 + 800))
+  const b = $('b', words)
+  Promise.allSettled(b.getAnimations().map((k) => k.finished)).then(() => {
+    b.classList.add('typed')
+    main.after(bar) // the button comes after the chat
+    if (id !== run || !greeting) return
+    send.classList.add('full')
+    hint = setTimeout(() => greeting && send.classList.add('point'), 240)
+    go(700)
+  })
+}
+/** The first message is there already, when the reader starts further on. */
+function met() {
+  greeting = false
+  clearTimeout(soon)
+  if ($('.you.first')) return
+  const p = Object.assign(document.createElement('p'), { className: 'msg you first in', textContent: HELLO })
+  sections[0].prepend(p)
+  hug(p)
+}
 /** The reader sends it: it flies up from the button into the chat. */
 function ask() {
   if (state !== 'asking') return
+  const hello = greeting
+  greeting = false
+  clearTimeout(soon)
   shut?.(false)
   state = 'typing'
   const s = sections[at]
   const b = words.getBoundingClientRect()
   const field = send.getBoundingClientRect()
-  if (!at) seat(true)
-  const p = Object.assign(document.createElement('p'), { className: 'msg you in', textContent: s.dataset.ask })
-  s.append(p)
+  if (!at && !hello) seat(true)
+  const p = Object.assign(document.createElement('p'), { className: hello ? 'msg you first in' : 'msg you in', textContent: hello ? HELLO : s.dataset.ask })
+  hello ? s.prepend(p) : s.append(p)
   hug(p)
   const size = parseFloat(getComputedStyle(words).fontSize) / parseFloat(getComputedStyle(p).fontSize)
   offer(false)
@@ -952,20 +998,20 @@ function ask() {
   light(p)
   center(p)
   whoosh?.()
-  if (!calm()) flow(p, b, field, size, at ? 560 : 960)
+  if (!calm()) flow(p, b, field, size, hello ? 820 : at ? 560 : 960)
   main.focus({ preventScroll: true })
   // Delivered, then Read. Now and then he reacts to the question.
   const note = Object.assign(document.createElement('span'), { className: 'sent', textContent: 'Delivered' })
   $$('.sent').forEach((x) => x.remove())
   p.append(note)
   const id = ++run
-  rest(at ? 420 : 750, id).then(async () => {
+  rest(hello ? 640 : at ? 420 : 750, id).then(async () => {
     if (id !== run) return
     note.textContent = 'Read'
-    const back = [, 1, , 1, 2, , , 3, , 0][at]
+    const back = hello ? undefined : [, 1, , 1, 2, , , 3, , 0][at]
     if (back !== undefined) react(p, back)
     await rest(back === undefined ? 280 : 480, id)
-    if (id === run) play(at + 1)
+    if (id === run) play(hello ? 0 : at + 1)
   })
 }
 let whoosh = null
@@ -992,6 +1038,7 @@ function jump(to, first = false) {
   run++
   race = null
   typing.remove()
+  met()
   if (n) seat(true, first)
   if (n > WOODS) taken = true
   boot = false
@@ -1015,10 +1062,9 @@ function again() {
   seat(false)
   $$('.you').forEach((m) => m.remove())
   $$('.in, .here').forEach((m) => m.classList.remove('in', 'here'))
-  typing.classList.add('in')
   main.scrollTop = 0
   follow = true
-  play(0)
+  greet()
 }
 /** The next message, now. When the chat waits for the question, the button shows itself. */
 function hurry() {
@@ -1049,6 +1095,7 @@ function fast() {
   shut?.(false)
   offer(false)
   typing.remove()
+  met()
   seat(true, !photo.classList.contains('in'))
   glide?.cancel()
   state = 'typing'
@@ -1065,7 +1112,7 @@ function fast() {
     const left = waiting(s)
     left.forEach((m) => m.classList.add('in'))
     fresh.push(...left)
-    if (n < sections.length - 1 && !$('.you', s)) {
+    if (n < sections.length - 1 && !$('.you:not(.first)', s)) {
       const p = Object.assign(document.createElement('p'), { className: 'msg you in', textContent: s.dataset.ask })
       s.append(p)
       fresh.push(p)
@@ -1272,7 +1319,7 @@ $$('.poll').forEach((q) => {
   }
   const face = () => $('.react', q) || react(q, all[1].getAttribute('aria-pressed') === 'true' ? 1 : 3)
   let doors = null
-  const open = () => (doors ||= q.scene = import('./door.js?v=4').then(
+  const open = () => (doors ||= q.scene = import('./door.js?v=5').then(
     ({ door }) => (place.remove(), (scene = door(q, { calm, say: hear, done: ended }))),
     () => (place.remove(), q.classList.remove('live')),
   ))
@@ -1429,8 +1476,7 @@ function row(deck) {
   let touched = false // the reader has moved it, so it no longer goes on by itself
   let near = false
   const reel = (k) => $('video', cards[k])
-  const every = deck.matches('[data-every]') // all of its films play, not only the one in front
-  const shown = new Set() // the cards on the screen
+  const every = deck.matches('[data-every]') // its films go around, and each goes on from where it stopped
   const veils = cards.map((c, i) => {
     const v = Object.assign(new Image(), { className: 'veil', alt: '', decoding: 'async', loading: 'lazy', draggable: false })
     v.src = reel(i).dataset.poster
@@ -1482,7 +1528,7 @@ function row(deck) {
     const was = top
     top = k
     cards.forEach((c, i) => c.classList.toggle('top', i === k))
-    if (every) return void (was >= 0 && (touched ? flick?.() : wind()))
+    if (every) return void (was >= 0 && (run_it(), touched ? flick?.() : wind()))
     if (was >= 0) {
       if (played === was) played = -1
       inView.delete(reel(was))
@@ -1510,17 +1556,22 @@ function row(deck) {
   }
   function run_it() {
     if (every) {
-      if (moving) return cards.forEach((_, i) => shown.has(i) && !veils[i].src.endsWith(reel(i).dataset.loop) && (veils[i].src = reel(i).dataset.loop))
+      if (moving)
+        return cards.forEach((_, i) => {
+          const { loop, poster } = reel(i).dataset
+          const pic = i === top && near ? loop : poster
+          if (!veils[i].src.endsWith(pic)) veils[i].src = pic
+        })
       cards.forEach((_, i) => {
         const v = reel(i)
-        const on = near && shown.has(i)
+        const on = near && i === top
         if (on === inView.has(v) && on === !v.paused) return
         on ? inView.add(v) : inView.delete(v)
         if (on && !veils[i].classList.contains('off')) lift(i)
         film(v)
       })
-      // the others are ready before they come on the screen
-      if (near && !calm()) setTimeout(() => cards.forEach((_, i) => (reel(i).preload = 'auto')), 1200)
+      // the next one is ready before it comes to the front
+      if (near && top < last && !calm()) reel(top + 1).preload = 'auto'
       return
     }
     const v = reel(top)
@@ -1625,13 +1676,6 @@ function row(deck) {
       },
       { threshold: 0.35 },
     ).observe(deck)
-  if (every && 'IntersectionObserver' in window) {
-    const look = new IntersectionObserver((l) => {
-      for (const e of l) e.isIntersecting ? shown.add(cards.indexOf(e.target)) : shown.delete(cards.indexOf(e.target))
-      if (played >= 0) run_it()
-    })
-    cards.forEach((c) => look.observe(c))
-  }
 }
 $$('.deck').forEach(row)
 
@@ -1644,7 +1688,6 @@ function pause(v) {
 // ---- Start -----------------------------------------------------------------------
 root.classList.toggle('calm', still)
 root.classList.add('live')
-bar.hidden = false
 window.chatOn = true
 window.chat = { get state() { return state }, get follow() { return follow }, hurry, ask, pause }
 history.scrollRestoration = 'manual'
@@ -1652,8 +1695,8 @@ await Promise.race([document.fonts?.load('500 26px "Instrument Sans"'), new Prom
 sections[0].classList.add('here')
 measure()
 if (sections.some((x) => '#' + x.id === location.hash) && location.hash !== '#hello') jump(location.hash.slice(1), true)
-else play(0)
+else greet(true)
 document.body.classList.add('ready')
 const later = window.requestIdleCallback || ((f) => setTimeout(f, 600))
-seen(photo, 6000).then(() => later(() => import('./sounds.js?v=4').then((s) => (Object.assign(hear, { knock: s.knock, rip: s.rip, groan: s.groan, step: s.step, stamp: s.stamp, dial: s.dial, shake: s.shake, load: s.load, hang: s.hang, gust: s.gust, latch: s.latch, slam: s.slam, mumble: s.mumble, rustle: s.rustle, drift: s.drift }), (fwoop = s.came), (whoosh = s.sent), (flick = s.turned), (pling = s.reacted), (vote = s.voted)), () => {}), { timeout: 2500 }))
+seen(photo, 6000).then(() => later(() => import('./sounds.js?v=5').then((s) => (Object.assign(hear, { knock: s.knock, rip: s.rip, groan: s.groan, step: s.step, stamp: s.stamp, dial: s.dial, shake: s.shake, load: s.load, hang: s.hang, gust: s.gust, latch: s.latch, slam: s.slam, mumble: s.mumble, rustle: s.rustle, drift: s.drift }), (fwoop = s.came), (whoosh = s.sent), (flick = s.turned), (pling = s.reacted), (vote = s.voted)), () => {}), { timeout: 2500 }))
 setTimeout(() => later(() => $$('img', picker).forEach((i) => ((i.fetchPriority = 'low'), (i.loading = 'eager')))), 6000)
