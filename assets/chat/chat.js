@@ -630,6 +630,7 @@ const grand = ['chris-face-large', 'woodie-1243-head'].map(() => new Image()) //
 needs.push([sections[WOODS], () => ['chris-face-large', 'woodie-1243-head'].forEach((n, i) => (grand[i].src = `assets/chat/media/${n}.webp`, i && ($('.bark', avatar).loading = 'eager')))])
 const sharp = (i, small) => (grand[i].complete && grand[i].naturalWidth ? grand[i] : small)
 let brawl = null
+const perch = $('#woodies .lead') // its place in the grid. It is empty once the Woodie is at the top
 function takeover() {
   taken = true
   if (calm() || avatar.hidden || flight) return wear(true)
@@ -654,6 +655,35 @@ function takeover() {
     return mix(BIG * 1.09, 1, soft(part(t, GO + 960, HOME)))
   }
   avatar.classList.add('brawl')
+  // It gets restless in the grid, jumps out of it, and goes up into the leaves.
+  const a = perch.getBoundingClientRect()
+  const all = []
+  const run = (el, frames, o) => (all.push(el.animate(frames, o)), all.at(-1))
+  const [OFF, IN] = [640, SWAP] // it leaves its place, it is among the leaves
+  let fly = null
+  if (a.bottom > 0 && a.top < innerHeight) {
+    run(perch, Array.from({ length: 12 }, (_, i) => ({ transform: i % 11 ? `rotate(${(i % 2 ? 1 : -1) * (1 + i * 0.5)}deg) scale(${1 + i * 0.006})` : 'none' })), { duration: OFF - 180, delay: 180 })
+    const w = a.width
+    const [mx, my, r] = [w * 0.546, w * 0.463, w * 0.52] // the same part of the picture as in the circle
+    const c = avatar.getBoundingClientRect()
+    const wide = 56 * BIG
+    const [x, y] = [c.left + c.width / 2 - a.left - mx, c.top + wide / 2 - a.top - my]
+    fly = Object.assign(document.createElement('div'), { className: 'fly' })
+    fly.style.cssText = `left:${a.left + mx - r}px;top:${a.top + my - r}px;width:${2 * r}px;height:${2 * r}px`
+    const jump = sharp(1, bark).cloneNode()
+    jump.alt = ''
+    jump.removeAttribute('class')
+    fly.append(jump)
+    document.body.append(fly)
+    const time = { duration: IN - OFF, delay: OFF, fill: 'both' }
+    const circle = `inset(0px 0px 0px 0px round ${r}px)`
+    const card = `inset(${Math.max(0, r - my)}px ${Math.max(0, mx + r - w)}px ${Math.max(0, my + r - w)}px ${Math.max(0, r - mx)}px round ${getComputedStyle(perch).borderRadius})`
+    run(fly, [{ transform: 'none' }, { transform: `translateX(${x}px)` }], { ...time, easing: 'ease-in-out' })
+    run(fly, [{ opacity: 0 }, { opacity: 1, offset: 0.0001 }, { opacity: 1, offset: 0.99 }, { opacity: 0 }], time)
+    run(jump, [{ clipPath: card }, { clipPath: circle, offset: 0.4 }, { clipPath: circle }], time)
+    run(jump, [{ transform: 'none', easing: 'cubic-bezier(0.4, 0, 0.5, 1)' }, { transform: `translateY(${y}px) rotate(-8deg) scale(${(wide * 0.92) / (2 * r)})` }], time)
+    run(perch, [{ objectPosition: 'var(--gone)', backgroundColor: 'var(--spot)' }, { objectPosition: 'var(--gone)', backgroundColor: 'var(--spot)' }], { duration: T - OFF, delay: OFF, fill: 'forwards' })
+  }
   const steps = Array.from({ length: 95 }, (_, i) => (i / 94) * T)
   const beat = ring.animate(
     steps.map((t) => ({ transform: `scale(${(size(t) * LAID * (1 + press(t))).toFixed(4)}, ${(size(t) * LAID * (1 - press(t))).toFixed(4)})`, offset: t / T })),
@@ -795,11 +825,14 @@ function takeover() {
     requestAnimationFrame(tick)
   }
   tick()
-  const say = [[OUT, () => hear.rustle?.((FULL_UP - OUT) / 1000)], [GO - 20, () => hear.drift?.()]].map(([t, f]) => setTimeout(f, t))
+  const say = [[OFF, () => fly && whoosh?.()], [OUT, () => hear.rustle?.((FULL_UP - OUT) / 1000)], [GO - 20, () => hear.drift?.()]].map(([t, f]) => setTimeout(f, t))
   const end = (brawl = () => {
     brawl = null
     say.forEach(clearTimeout)
+    perch.classList.add('gone')
     beat.cancel()
+    all.forEach((k) => k.cancel())
+    fly?.remove()
     bout.remove()
     wood.remove()
     avatar.classList.remove('brawl')
@@ -810,6 +843,7 @@ function takeover() {
 }
 /** Whose face is at the top. */
 function wear(on) {
+  if (!brawl) perch.classList.toggle('gone', taken)
   if (brawl || on === avatar.classList.contains('wood')) return
   avatar.classList.toggle('wood', on)
   if (!calm() && !avatar.hidden && !flight) $('.ring', avatar).animate([{ transform: 'scale(0.72)' }, { transform: 'scale(1.1)', offset: 0.55 }, { transform: 'none' }], { duration: 320, easing: 'ease-out' })
@@ -1238,7 +1272,7 @@ $$('.poll').forEach((q) => {
   }
   const face = () => $('.react', q) || react(q, all[1].getAttribute('aria-pressed') === 'true' ? 1 : 3)
   let doors = null
-  const open = () => (doors ||= q.scene = import('./door.js?v=3').then(
+  const open = () => (doors ||= q.scene = import('./door.js?v=4').then(
     ({ door }) => (place.remove(), (scene = door(q, { calm, say: hear, done: ended }))),
     () => (place.remove(), q.classList.remove('live')),
   ))
@@ -1621,5 +1655,5 @@ if (sections.some((x) => '#' + x.id === location.hash) && location.hash !== '#he
 else play(0)
 document.body.classList.add('ready')
 const later = window.requestIdleCallback || ((f) => setTimeout(f, 600))
-seen(photo, 6000).then(() => later(() => import('./sounds.js?v=3').then((s) => (Object.assign(hear, { knock: s.knock, rip: s.rip, groan: s.groan, step: s.step, stamp: s.stamp, dial: s.dial, shake: s.shake, load: s.load, hang: s.hang, gust: s.gust, latch: s.latch, slam: s.slam, mumble: s.mumble, rustle: s.rustle, drift: s.drift }), (fwoop = s.came), (whoosh = s.sent), (flick = s.turned), (pling = s.reacted), (vote = s.voted)), () => {}), { timeout: 2500 }))
+seen(photo, 6000).then(() => later(() => import('./sounds.js?v=4').then((s) => (Object.assign(hear, { knock: s.knock, rip: s.rip, groan: s.groan, step: s.step, stamp: s.stamp, dial: s.dial, shake: s.shake, load: s.load, hang: s.hang, gust: s.gust, latch: s.latch, slam: s.slam, mumble: s.mumble, rustle: s.rustle, drift: s.drift }), (fwoop = s.came), (whoosh = s.sent), (flick = s.turned), (pling = s.reacted), (vote = s.voted)), () => {}), { timeout: 2500 }))
 setTimeout(() => later(() => $$('img', picker).forEach((i) => ((i.fetchPriority = 'low'), (i.loading = 'eager')))), 6000)

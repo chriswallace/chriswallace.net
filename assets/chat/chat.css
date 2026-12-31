@@ -2337,6 +2337,16 @@ html:not(.live) #typing {
   }
 }
 
+/* ---- The place of the Woodie that left the grid -------------------------------------------- */
+.woods .lead {
+  --gone: -2000px 0;
+  --spot: color-mix(in srgb, var(--ink) 7%, var(--paper));
+}
+.woods .lead.gone {
+  object-position: var(--gone);
+  background: var(--spot);
+}
+
 /* ---- Films never show a player of their own ------------------------------------------------ */
 video:not([controls])::-webkit-media-controls,
 video:not([controls])::-webkit-media-controls-start-playback-button,
